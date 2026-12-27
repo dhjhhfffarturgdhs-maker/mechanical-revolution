@@ -146,7 +146,7 @@ def block_models():
     for state in ("off", "on"):
         result[f"output_lamp_{state}"] = build(output_lamp(state == "on"), f"lamp_{state}")
         result[f"input_lamp_{state}"] = build(input_lamp(state == "on"), f"lamp_{state}")
-    result |= {"display_board": build(display_board(), "brass"), "chute_open": build(chute(False), "plate"), "chute_closed": build(chute(True), "plate"),
+    result |= {"chute_open": build(chute(False), "plate"), "chute_closed": build(chute(True), "plate"),
                "catapult": build(catapult(), "frame"), "drive_wheel": build(drive_wheel(), "frame")}
     result["steel_container"] = {"parent": "minecraft:block/orientable", "textures": {
         "front": own("container_front"), "side": own("container_side"), "top": own("container_top")}}
@@ -190,7 +190,7 @@ def block_state(name, states):
                       ({"power": ANY_POWER}, "radio_lamp_on"))
     if name == "smooth_lever":
         return layers(({}, "lever_body"), ({"power": "0"}, "lever_lamp_off"), ({"power": ANY_POWER}, "lever_lamp_on"))
-    if name in ("display_board", "steel_container", "drive_wheel", "rail_bogie", "coupler"):
+    if name in ("steel_container", "drive_wheel", "rail_bogie", "coupler"):
         return states.horizontal_state({"": name})
     if name == "catapult":
         return states.facing_state({"": name})

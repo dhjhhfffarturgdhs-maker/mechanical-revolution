@@ -6,7 +6,7 @@ import net.minecraft.world.level.block.state.BlockState;
 
 import dev.mechanicalrevolution.registry.ModBlockEntities;
 
-/** Stands behind blocks that only need something drawn on them: the handle of a lever or the text of a display board. */
+/** Stands behind blocks that only need something drawn on them, such as the handle of a lever. */
 public class ShownBlockEntity extends BlockEntity {
 	private float shown = Float.NaN;
 

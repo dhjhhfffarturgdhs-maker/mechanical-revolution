@@ -14,6 +14,7 @@ import dev.mechanicalrevolution.blockentity.Inspectable;
 import dev.mechanicalrevolution.blockentity.KineticBlockEntity;
 import dev.mechanicalrevolution.blockentity.RedstoneListener;
 import dev.mechanicalrevolution.blockentity.ServerTicking;
+import dev.mechanicalrevolution.electric.PowerPlug;
 import dev.mechanicalrevolution.mechanics.TorqueSource;
 import dev.mechanicalrevolution.power.ElectricMotor;
 import dev.mechanicalrevolution.registry.ModBlockEntities;
@@ -22,7 +23,7 @@ import dev.mechanicalrevolution.registry.ModBlockEntities;
 public class ElectricMotorBlockEntity extends KineticBlockEntity
 		implements ServerTicking, Adjustable, RedstoneListener, Inspectable {
 	private final ElectricMotor motor = new ElectricMotor(15_000, 400);
-	private final ElectricGrid grid = new ElectricGrid();
+	private final PowerPlug plug = new PowerPlug();
 	private int rpm = 128;
 	private boolean stopped;
 	private double available;
@@ -38,10 +39,10 @@ public class ElectricMotorBlockEntity extends KineticBlockEntity
 
 	@Override
 	public void serverTick(ServerLevel level) {
-		grid.update(level, worldPosition);
-		available = grid.available();
+		plug.update(level, worldPosition);
+		available = plug.available();
 		motor.setTargetRpm(stopped ? 0 : rpm);
-		grid.drain(motor.step(0.05, omega(), available));
+		plug.drain(motor.step(0.05, omega(), available));
 
 		if (level.getGameTime() % 20 == 0) {
 			sync();

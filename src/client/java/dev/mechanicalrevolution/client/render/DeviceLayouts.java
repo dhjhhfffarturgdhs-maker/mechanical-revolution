@@ -17,6 +17,7 @@ import dev.mechanicalrevolution.block.kinetic.FacingKineticBlock;
 import dev.mechanicalrevolution.block.redstone.DisplayBoardBlock;
 import dev.mechanicalrevolution.block.redstone.SmoothLeverBlock;
 import dev.mechanicalrevolution.blockentity.logistics.CatapultBlockEntity;
+import dev.mechanicalrevolution.blockentity.redstone.DisplayBoardBlockEntity;
 import dev.mechanicalrevolution.blockentity.redstone.ShownBlockEntity;
 import dev.mechanicalrevolution.client.gui.Panels;
 import dev.mechanicalrevolution.client.hud.Readings;
@@ -69,7 +70,11 @@ final class DeviceLayouts {
 		return List.of(new Readings.Line(Component.translatable("reading." + MechanicalRevolution.MOD_ID + ".signal", signal), Panels.WHITE));
 	}
 
-	private static void board(ShownBlockEntity board, float partial, PartCollector parts) {
+	private static void board(DisplayBoardBlockEntity board, float partial, PartCollector parts) {
+		if (!board.isRunning()) {
+			return;
+		}
+
 		Direction front = board.getBlockState().getValue(DisplayBoardBlock.FACING);
 		// Boards in the encyclopedia do not belong to any world and show an example.
 		List<Readings.Line> lines = board.getLevel() == null ? parts.example(board.getBlockPos().relative(front.getOpposite()))

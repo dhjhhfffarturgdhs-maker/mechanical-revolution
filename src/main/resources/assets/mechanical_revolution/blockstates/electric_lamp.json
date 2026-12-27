@@ -1,0 +1,108 @@
+{
+  "variants": {
+    "automatic=false,facing=up,lit=false": {
+      "model": "mechanical_revolution:block/electric_lamp_off"
+    },
+    "automatic=false,facing=down,lit=false": {
+      "model": "mechanical_revolution:block/electric_lamp_off",
+      "x": 180
+    },
+    "automatic=false,facing=north,lit=false": {
+      "model": "mechanical_revolution:block/electric_lamp_off",
+      "x": 90
+    },
+    "automatic=false,facing=south,lit=false": {
+      "model": "mechanical_revolution:block/electric_lamp_off",
+      "x": 90,
+      "y": 180
+    },
+    "automatic=false,facing=west,lit=false": {
+      "model": "mechanical_revolution:block/electric_lamp_off",
+      "x": 90,
+      "y": 270
+    },
+    "automatic=false,facing=east,lit=false": {
+      "model": "mechanical_revolution:block/electric_lamp_off",
+      "x": 90,
+      "y": 90
+    },
+    "automatic=false,facing=up,lit=true": {
+      "model": "mechanical_revolution:block/electric_lamp_on"
+    },
+    "automatic=false,facing=down,lit=true": {
+      "model": "mechanical_revolution:block/electric_lamp_on",
+      "x": 180
+    },
+    "automatic=false,facing=north,lit=true": {
+      "model": "mechanical_revolution:block/electric_lamp_on",
+      "x": 90
+    },
+    "automatic=false,facing=south,lit=true": {
+      "model": "mechanical_revolution:block/electric_lamp_on",
+      "x": 90,
+      "y": 180
+    },
+    "automatic=false,facing=west,lit=true": {
+      "model": "mechanical_revolution:block/electric_lamp_on",
+      "x": 90,
+      "y": 270
+    },
+    "automatic=false,facing=east,lit=true": {
+      "model": "mechanical_revolution:block/electric_lamp_on",
+      "x": 90,
+      "y": 90
+    },
+    "automatic=true,facing=up,lit=false": {
+      "model": "mechanical_revolution:block/electric_lamp_off_automatic"
+    },
+    "automatic=true,facing=down,lit=false": {
+      "model": "mechanical_revolution:block/electric_lamp_off_automatic",
+      "x": 180
+    },
+    "automatic=true,facing=north,lit=false": {
+      "model": "mechanical_revolution:block/electric_lamp_off_automatic",
+      "x": 90
+    },
+    "automatic=true,facing=south,lit=false": {
+      "model": "mechanical_revolution:block/electric_lamp_off_automatic",
+      "x": 90,
+      "y": 180
+    },
+    "automatic=true,facing=west,lit=false": {
+      "model": "mechanical_revolution:block/electric_lamp_off_automatic",
+      "x": 90,
+      "y": 270
+    },
+    "automatic=true,facing=east,lit=false": {
+      "model": "mechanical_revolution:block/electric_lamp_off_automatic",
+      "x": 90,
+      "y": 90
+    },
+    "automatic=true,facing=up,lit=true": {
+      "model": "mechanical_revolution:block/electric_lamp_on_automatic"
+    },
+    "automatic=true,facing=down,lit=true": {
+      "model": "mechanical_revolution:block/electric_lamp_on_automatic",
+      "x": 180
+    },
+    "automatic=true,facing=north,lit=true": {
+      "model": "mechanical_revolution:block/electric_lamp_on_automatic",
+      "x": 90
+    },
+    "automatic=true,facing=south,lit=true": {
+      "model": "mechanical_revolution:block/electric_lamp_on_automatic",
+      "x": 90,
+      "y": 180
+    },
+    "automatic=true,facing=west,lit=true": {
+      "model": "mechanical_revolution:block/electric_lamp_on_automatic",
+      "x": 90,
+      "y": 270
+    },
+    "automatic=true,facing=east,lit=true": {
+      "model": "mechanical_revolution:block/electric_lamp_on_automatic",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

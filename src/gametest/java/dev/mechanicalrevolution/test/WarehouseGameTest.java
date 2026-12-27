@@ -50,6 +50,7 @@ public class WarehouseGameTest {
 		helper.setBlock(pos, ModBlocks.PACKER.defaultBlockState().setValue(PackerBlock.FACING, front).setValue(PackerBlock.UNPACKING, unpacks));
 		PackerBlockEntity packer = helper.getBlockEntity(pos, PackerBlockEntity.class);
 		packer.setValue(number);
+		Batteries.full(helper, pos.above());
 		return packer;
 	}
 
@@ -62,6 +63,7 @@ public class WarehouseGameTest {
 		helper.setBlock(TERMINAL, ModBlocks.STOCK_TERMINAL);
 		StockTerminalBlockEntity terminal = helper.getBlockEntity(TERMINAL, StockTerminalBlockEntity.class);
 		terminal.setValue(number);
+		Batteries.full(helper, TERMINAL.above());
 		return terminal;
 	}
 
@@ -75,7 +77,7 @@ public class WarehouseGameTest {
 		chest(helper, STORE).setItem(3, new ItemStack(Items.IRON_INGOT, 64));
 		chest(helper, STORE).setItem(9, new ItemStack(Items.IRON_INGOT, 64));
 		chest(helper, STORE).setItem(20, new ItemStack(Items.COAL, 30));
-		helper.runAfterDelay(5, () -> {
+		helper.runAfterDelay(Batteries.NOTICED, () -> {
 			helper.assertTrue(terminal.stock(helper.getLevel()).amount(ItemVariant.of(Items.IRON_INGOT)) == 128, "the stock is wrong");
 			helper.assertTrue(terminal.order(helper.getLevel(), order("", Items.IRON_INGOT, 100)), "the order was refused");
 			helper.assertTrue(terminal.stock(helper.getLevel()).amount(ItemVariant.of(Items.IRON_INGOT)) == 28, "ordered goods are not reserved");
@@ -94,7 +96,7 @@ public class WarehouseGameTest {
 		packer(helper, STORE.south(), Direction.SOUTH, false, 902);
 		chest(helper, STORE).setItem(0, new ItemStack(Items.IRON_INGOT, 10));
 		chest(helper, STORE).setItem(1, ParcelItem.pack("", List.of(new ItemStack(Items.COAL))));
-		helper.runAfterDelay(5, () -> {
+		helper.runAfterDelay(Batteries.NOTICED, () -> {
 			helper.assertTrue(terminal.stock(helper.getLevel()).amount(ItemVariant.of(Items.IRON_INGOT)) == 10, "the chest counts twice");
 			helper.assertTrue(terminal.stock(helper.getLevel()).amounts().size() == 1, "a parcel cannot be ordered");
 			helper.assertFalse(terminal.order(helper.getLevel(), order("", Items.GOLD_INGOT, 5)), "there is no gold");
@@ -125,12 +127,12 @@ public class WarehouseGameTest {
 	public void aSignalRepeatsTheLastOrder(GameTestHelper helper) {
 		StockTerminalBlockEntity terminal = warehouse(helper, 904);
 		chest(helper, STORE).setItem(0, new ItemStack(Items.IRON_INGOT, 64));
-		helper.runAfterDelay(5, () -> terminal.order(helper.getLevel(), order("", Items.IRON_INGOT, 8)));
-		helper.runAfterDelay(150, () -> {
+		helper.runAfterDelay(Batteries.NOTICED, () -> terminal.order(helper.getLevel(), order("", Items.IRON_INGOT, 8)));
+		helper.runAfterDelay(200, () -> {
 			helper.assertTrue(count(helper, TARGET, Items.IRON_INGOT) == 8, "the first delivery is missing");
 			helper.setBlock(TERMINAL.east(), Blocks.REDSTONE_BLOCK);
 		});
-		helper.runAfterDelay(300, () -> {
+		helper.runAfterDelay(400, () -> {
 			helper.assertTrue(count(helper, TARGET, Items.IRON_INGOT) == 16, "the signal did not order once more, or more than once");
 			helper.succeed();
 		});
@@ -152,6 +154,24 @@ public class WarehouseGameTest {
 			Parcel first = ParcelItem.read(chest(helper, RECEIVER).getItem(0));
 			helper.assertTrue(first != null && first.address().equals("Порт") && first.content().size() == Parcel.SLOTS, "the first parcel is wrong");
 			helper.assertTrue(chest(helper, STORE).isEmpty(), "something was left");
+		});
+	}
+
+	@GameTest(maxTicks = 100)
+	public void withoutElectricityNothingHappens(GameTestHelper helper) {
+		StockTerminalBlockEntity terminal = warehouse(helper, 906);
+		chest(helper, STORE).setItem(0, new ItemStack(Items.IRON_INGOT, 10));
+
+		for (BlockPos device : List.of(SENDER, RECEIVER, TERMINAL)) {
+			helper.setBlock(device.above(), Blocks.AIR);
+		}
+
+		helper.setBlock(SENDER.north(), Blocks.REDSTONE_BLOCK);
+		helper.runAfterDelay(Batteries.NOTICED + 30, () -> {
+			helper.assertFalse(terminal.isRunning(), "the terminal has no accumulator");
+			helper.assertTrue(terminal.stock(helper.getLevel()).amounts().isEmpty(), "a packer without electricity does not belong to the warehouse");
+			helper.assertTrue(count(helper, STORE, Items.IRON_INGOT) == 10, "a packer without electricity must not pack");
+			helper.succeed();
 		});
 	}
 

@@ -16,6 +16,8 @@ public enum MachineKind {
 	MIXER("mixer", "mixing", 6, 2, 45, Extra.FLUID_IN, Extra.FLUID_OUT),
 	CRUSHER("crusher", "crushing", 1, 4, 110),
 	FURNACE("industrial_furnace", "alloying", 3, 3, 15, Extra.FUEL),
+	/** Uses the recipes of the industrial furnace. */
+	ELECTRIC_FURNACE("electric_furnace", null, 3, 3, 0, Extra.ELECTRIC),
 	WASHER("washing_machine", "washing", 1, 4, 25, Extra.FLUID_IN),
 	CENTRIFUGE("centrifuge", "centrifuging", 1, 4, 70, Extra.FLUID_IN, Extra.FLUID_OUT),
 	FORMER("metal_former", "forming", 1, 2, 90),
@@ -33,7 +35,7 @@ public enum MachineKind {
 
 	/** Special equipment of a machine. */
 	private enum Extra {
-		FLUID_IN, FLUID_OUT, FUEL, TEMPLATE, MODE, PLAN
+		FLUID_IN, FLUID_OUT, FUEL, ELECTRIC, TEMPLATE, MODE, PLAN
 	}
 
 	/** What a slot is for. */
@@ -72,9 +74,14 @@ public enum MachineKind {
 		return id;
 	}
 
-	/** Name of the recipe type, or null for machines that work on the world. */
+	/** Name of the recipe type, or null for machines that work on the world or use the recipes of another one. */
 	public @Nullable String recipeType() {
 		return recipeType;
+	}
+
+	/** The machine whose recipes it uses, usually itself. */
+	public MachineKind cookbook() {
+		return this == ELECTRIC_FURNACE ? FURNACE : this;
 	}
 
 	public int inputs() {
@@ -101,6 +108,11 @@ public enum MachineKind {
 
 	public int slotCount() {
 		return places.size();
+	}
+
+	/** Whether it runs on electricity instead of a shaft. */
+	public boolean isElectric() {
+		return extras.contains(Extra.ELECTRIC);
 	}
 
 	/** Torque in N·m while working. */

@@ -21,7 +21,7 @@ import dev.mechanicalrevolution.blockentity.Adjustable;
 import dev.mechanicalrevolution.blockentity.Inspectable;
 import dev.mechanicalrevolution.blockentity.ServerTicking;
 import dev.mechanicalrevolution.blockentity.SyncedBlockEntity;
-import dev.mechanicalrevolution.blockentity.power.EnergyStore;
+import dev.mechanicalrevolution.power.EnergyStore;
 import dev.mechanicalrevolution.registry.ModBlockEntities;
 
 /** Measures how full the block behind it is: with items, liquids or electricity. */

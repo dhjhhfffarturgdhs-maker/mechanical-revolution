@@ -8,10 +8,14 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.block.Block;
 
 import dev.mechanicalrevolution.block.aviation.AircraftPartBlock;
+import dev.mechanicalrevolution.block.electric.SolarBlock;
 import dev.mechanicalrevolution.block.kinetic.AxlePartBlock;
 import dev.mechanicalrevolution.block.kinetic.KineticBlock;
+import dev.mechanicalrevolution.block.kinetic.MachineBlock;
+import dev.mechanicalrevolution.blockentity.power.AccumulatorBlockEntity;
 import dev.mechanicalrevolution.machine.MachineKind;
 import dev.mechanicalrevolution.mechanics.MechanicalSpec;
+import dev.mechanicalrevolution.power.Appliance;
 import dev.mechanicalrevolution.registry.ModBlocks;
 
 /** Properties of a block, taken from the code that uses them, so that the encyclopedia can never be out of date. */
@@ -29,11 +33,22 @@ final class GuideNumbers {
 
 	static List<Component> of(Block block) {
 		List<Component> lines = new ArrayList<>();
+		String name = BuiltInRegistries.BLOCK.getKey(block).getPath();
 
-		if (block instanceof KineticBlock kinetic) {
+		for (Appliance appliance : Appliance.values()) {
+			if (appliance.id().equals(name)) {
+				lines.add(line("electric_use", appliance.watts()));
+			}
+		}
+
+		if (block instanceof SolarBlock solar) {
+			lines.add(line("electric_yield", solar.kind().watts()));
+		} else if (block == ModBlocks.ACCUMULATOR) {
+			lines.add(line("electric_capacity", AccumulatorBlockEntity.CAPACITY / 1000));
+		}
+
+		if (block instanceof KineticBlock kinetic && !(block instanceof MachineBlock machine && machine.axle() == MachineBlock.Axle.NONE)) {
 			MechanicalSpec spec = kinetic.mechanicalSpec(block.defaultBlockState());
-
-			String name = BuiltInRegistries.BLOCK.getKey(block).getPath();
 
 			for (MachineKind kind : MachineKind.values()) {
 				if (kind.id().equals(name)) {

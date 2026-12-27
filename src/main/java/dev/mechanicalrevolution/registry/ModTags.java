@@ -13,6 +13,9 @@ public final class ModTags {
 	/** Blocks the wrench picks up when the player sneaks. */
 	public static final TagKey<Block> WRENCH_PICKUP = block("wrench_pickup");
 
+	/** Blocks with a socket for power cables. */
+	public static final TagKey<Block> ELECTRIC = block("electric");
+
 	/** Blocks that hold on to each other when a structure starts to move. */
 	public static final TagKey<Block> FRAMES = block("frames");
 	/** Blocks that no mover can take along. */

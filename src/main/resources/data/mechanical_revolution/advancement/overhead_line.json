@@ -1,0 +1,35 @@
+{
+  "parent": "mechanical_revolution:electricity",
+  "display": {
+    "icon": {
+      "id": "mechanical_revolution:insulator",
+      "count": 1
+    },
+    "title": {
+      "translate": "advancement.mechanical_revolution.overhead_line.title"
+    },
+    "description": {
+      "translate": "advancement.mechanical_revolution.overhead_line.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "insulator": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "mechanical_revolution:insulator"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "insulator"
+    ]
+  ]
+}

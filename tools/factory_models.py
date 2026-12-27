@@ -76,7 +76,7 @@ SOLID_ITEMS = {"parcel": ("moving/parcel", {
 
 
 def block_models():
-    result = {"moving/parcel": build(parcel(), "parcel_side"), "moving/spindle": build(spindle(), "steel"), "packer": build(packer(False), "frame"), "packer_unpacking": build(packer(True), "frame")}
+    result = {"moving/parcel": build(parcel(), "parcel_side"), "moving/spindle": build(spindle(), "steel")}
     result |= {"packer_item": build(packer(False) + moved(parcel(), 0, 8.1, -8), "frame",
                                     {"gui": {"rotation": [30, 225, 0], "translation": [-1.4, -0.4, 0], "scale": [0.52, 0.52, 0.52]}}),
                "stock_terminal_off": build(stock_terminal(False), "frame"), "stock_terminal_on": build(stock_terminal(True), "frame"),
@@ -85,10 +85,6 @@ def block_models():
 
 
 def block_state(name, states):
-    if name == "packer":
-        return states.facing_state({"unpacking=false": "packer", "unpacking=true": "packer_unpacking"})
     if name == "assembler":
         return states.facing_state({"": "assembler"})
-    if name == "stock_terminal":
-        return states.horizontal_state({"lit=false": "stock_terminal_off", "lit=true": "stock_terminal_on"})
     return None

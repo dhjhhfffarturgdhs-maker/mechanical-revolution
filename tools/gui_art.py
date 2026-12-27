@@ -79,6 +79,13 @@ def machine_window():
                 sheet.fill(origin + 13, 200 + y, int(8.6 - distance), 1, ramp, low + (1 if y < 7 else 0))
 
     # Tank: a frame with marks and a clear window
+    # An empty and a full battery for electric machines.
+    for origin, ramp, low in ((152, "carbon", 1), (166, "green", 3)):
+        sheet.fill(origin + 5, 200, 4, 1, "steel", 5)
+        sheet.frame(origin + 2, 201, 10, 13, "steel", 1, 5, 4)
+        for bar in range(4):
+            sheet.fill(origin + 4, 203 + 3 * bar - (1 if bar == 3 else 0), 6, 2, ramp, low + (1 if bar % 2 else 0))
+
     sheet.frame(176, 0, 16, 54, "brass", 5, 3, 1)
     sheet.image.paste((0, 0, 0, 0), (177, 1, 191, 53))
     for step in range(1, 4):

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "W": "mechanical_revolution:copper_wire",
+    "N": "#c:nuggets/brass",
+    "B": "minecraft:brick",
+    "P": "#c:plates/iron"
+  },
+  "pattern": [
+    "WNW",
+    " B ",
+    " P "
+  ],
+  "result": {
+    "count": 4,
+    "id": "mechanical_revolution:insulator"
+  }
+}

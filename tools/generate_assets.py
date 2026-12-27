@@ -16,10 +16,13 @@ import aviation_art
 import aviation_models
 import content_aviation
 import content_decor
+import content_electric
 import content_goals
 import content_guide
 import decor_art
 import decor_models
+import electric_art
+import electric_models
 import extras_art
 import extras_models
 import factory_art
@@ -39,7 +42,7 @@ import works_models
 from content import BLOCKS, FLUIDS, ITEMS, NAMESPACE, translations
 from content import PARTS as CONTENT_PARTS
 
-PARTS = (kinetic_models, machine_models, logistics_models, motion_models, aviation_models, extras_models, works_models, factory_models, decor_models)
+PARTS = (kinetic_models, machine_models, logistics_models, motion_models, aviation_models, extras_models, works_models, factory_models, electric_models, decor_models)
 RESOURCES = pathlib.Path(__file__).resolve().parent.parent / "src/main/resources"
 ASSETS = RESOURCES / "assets" / NAMESPACE
 DATA = RESOURCES / "data"
@@ -66,9 +69,9 @@ def write(path, content):
 # -------------------------------------------------------------------------------------------------- textures
 
 def write_textures():
-    for folder, sprites in (("block", pixelart.BLOCKS | machine_art.BLOCKS | aviation_art.BLOCKS | extras_art.BLOCKS | works_art.BLOCKS | factory_art.BLOCKS
+    for folder, sprites in (("block", pixelart.BLOCKS | machine_art.BLOCKS | aviation_art.BLOCKS | extras_art.BLOCKS | works_art.BLOCKS | factory_art.BLOCKS | electric_art.BLOCKS
                              | decor_art.TEXTURES),
-                            ("item", pixelart.ITEMS | item_art.ITEMS | extras_art.ITEMS | works_art.ITEMS | factory_art.ITEMS), ("entity/equipment/humanoid", extras_art.EQUIPMENT)):
+                            ("item", pixelart.ITEMS | item_art.ITEMS | extras_art.ITEMS | works_art.ITEMS | factory_art.ITEMS | electric_art.ITEMS), ("entity/equipment/humanoid", extras_art.EQUIPMENT)):
         target = ASSETS / "textures" / folder
         target.mkdir(parents=True, exist_ok=True)
         for name, painter in sprites.items():
@@ -121,6 +124,12 @@ def facing_state(models_by_property, fronts=tuple(FRONTS)):
             key = ",".join(sorted(filter(None, (f"facing={front}", *properties.split(",")))))
             variants[key] = {"model": own(f"block/{name}"), **FRONTS[front]}
     return {"variants": variants}
+
+
+def upright_state(models_by_property):
+    """Block state for models that point up and can be fixed to any surface."""
+    return {"variants": {",".join(sorted(filter(None, (f"facing={facing}", *properties.split(","))))): {"model": own(f"block/{name}"), **turn}
+                         for properties, name in models_by_property.items() for facing, turn in FACINGS.items()}}
 
 
 def horizontal_state(models_by_property):
@@ -359,7 +368,7 @@ def define_recipes():
 
 def write_recipes():
     define_recipes()
-    for chapter in (recipes.power, recipes.machines, recipes.logistics, recipes.motion, recipes.aviation, recipes.extras, recipes.works, recipes.factory, decor_models.recipes,
+    for chapter in (recipes.power, recipes.machines, recipes.logistics, recipes.motion, recipes.aviation, recipes.extras, recipes.works, recipes.factory, recipes.electric, decor_models.recipes,
                     recipes.guide):
         chapter(sys.modules[__name__])
     for name, (recipe, unlocked_by) in RECIPES.items():
@@ -405,6 +414,7 @@ def write_tags():
     tag("block", own("frames"), [own("steel_truss"), *(own(f"{tier}_casing") for tier in CASINGS),
                                  *(own(name) for name in (*content_aviation.BLOCKS, "drive_wheel", "rail_bogie", "coupler", *content_decor.FRAMES))])
     decor_models.tags(sys.modules[__name__])
+    tag("block", own("electric"), [own(name) for name in content_electric.SOCKETS])
     tag("block", own("immovable"), [f"minecraft:{name}" for name in (
         "obsidian", "crying_obsidian", "respawn_anchor", "reinforced_deepslate", "spawner", "trial_spawner", "vault", "end_portal_frame",
         "end_portal", "nether_portal", "end_gateway", "beacon", "enchanting_table", "ender_chest")])

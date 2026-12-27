@@ -1,6 +1,6 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "mechanical_revolution:block/accumulator"
+    "model": "mechanical_revolution:block/accumulator_4"
   }
 }

@@ -1,4 +1,4 @@
-package dev.mechanicalrevolution.blockentity.power;
+package dev.mechanicalrevolution.power;
 
 /** Something that stores electricity, measured in joules. */
 public interface EnergyStore {

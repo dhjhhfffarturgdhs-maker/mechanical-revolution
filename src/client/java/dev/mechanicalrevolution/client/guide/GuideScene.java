@@ -29,11 +29,15 @@ import dev.mechanicalrevolution.block.aviation.HubBlock;
 import dev.mechanicalrevolution.blockentity.Demonstrable;
 import dev.mechanicalrevolution.blockentity.KineticBlockEntity;
 import dev.mechanicalrevolution.blockentity.aviation.AircraftPartBlockEntity;
+import dev.mechanicalrevolution.blockentity.electric.InsulatorBlockEntity;
+import dev.mechanicalrevolution.blockentity.electric.SolarBlockEntity;
 import dev.mechanicalrevolution.blockentity.logistics.ArmBlockEntity;
 import dev.mechanicalrevolution.blockentity.logistics.ConveyorBlockEntity;
 import dev.mechanicalrevolution.blockentity.logistics.CrateBlockEntity;
 import dev.mechanicalrevolution.blockentity.warehouse.PackerBlockEntity;
 import dev.mechanicalrevolution.client.kinetic.ClientKinetics;
+import dev.mechanicalrevolution.power.Sunlight;
+import dev.mechanicalrevolution.registry.ModBlocks;
 import dev.mechanicalrevolution.registry.ModComponents;
 
 /** A small arrangement of blocks that is not part of any world: a picture in the encyclopedia whose machines really work. */
@@ -43,6 +47,8 @@ final class GuideScene {
 	private static final double BELT_SPEED = 0.63;
 	private static final double SWING_SECONDS = 1.3;
 	private static final double ARM_REACH = 5;
+	/** Time in which the sun of the encyclopedia crosses about a third of the sky. */
+	private static final double SUN_SECONDS = 4;
 
 	/** One block. Water has no block model of its own and is drawn separately. */
 	record Placed(BlockPos pos, BlockState state, @Nullable BlockEntity blockEntity, boolean water) {
@@ -88,7 +94,23 @@ final class GuideScene {
 		}
 
 		scene.blocks.removeIf(scene::isHidden);
+		scene.hangWires();
 		return scene;
+	}
+
+	/** Joins all insulators with wires, one after the other in the order in which they are listed. */
+	private void hangWires() {
+		InsulatorBlockEntity last = null;
+
+		for (Placed placed : blocks) {
+			if (placed.blockEntity instanceof InsulatorBlockEntity insulator) {
+				if (last != null) {
+					InsulatorBlockEntity.connect(last, insulator, Integer.MAX_VALUE);
+				}
+
+				last = insulator;
+			}
+		}
 	}
 
 	/** Reads the name of an item. A number behind it says how many steps of an assembly line it has behind it. */
@@ -190,6 +212,8 @@ final class GuideScene {
 				belt.line().cargo().forEach(cargo -> cargo.place(onBelt - Math.floor(onBelt)));
 			} else if (placed.blockEntity instanceof PackerBlockEntity packer) {
 				packer.show(onBelt - Math.floor(onBelt));
+			} else if (placed.blockEntity instanceof SolarBlockEntity solar && placed.state.is(ModBlocks.SOLAR_TRACKER)) {
+				solar.show(Sunlight.GREATEST_TILT * Math.sin(seconds / SUN_SECONDS));
 			} else if (placed.blockEntity instanceof ArmBlockEntity arm) {
 				swing(arm, seconds / SWING_SECONDS);
 			}

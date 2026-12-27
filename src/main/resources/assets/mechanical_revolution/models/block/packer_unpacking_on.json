@@ -8,6 +8,7 @@
     "packer_in": "mechanical_revolution:block/packer_in",
     "packer_side": "mechanical_revolution:block/packer_side",
     "plate": "mechanical_revolution:block/plate_steel",
+    "signal_on": "mechanical_revolution:block/signal_on",
     "steel": "mechanical_revolution:block/steel_beam",
     "vent": "mechanical_revolution:block/vent_steel"
   },
@@ -2291,6 +2292,75 @@
           ]
         }
       }
+    },
+    {
+      "from": [
+        6.4,
+        14.5,
+        -0.25
+      ],
+      "to": [
+        9.6,
+        15.1,
+        0.1
+      ],
+      "faces": {
+        "down": {
+          "texture": "#signal_on",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#signal_on",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "north": {
+          "texture": "#signal_on",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#signal_on",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#signal_on",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#signal_on",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
+      },
+      "light_emission": 11
     }
   ]
 }

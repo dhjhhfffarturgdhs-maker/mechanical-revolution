@@ -117,6 +117,12 @@ public abstract class MachineBlockEntity extends KineticBlockEntity
 		return kind.torque();
 	}
 
+	/** How fast it can work right now, 1 at 64 RPM and 0 while it stands still. */
+	protected double workingSpeed() {
+		double rpm = Math.abs(rpm());
+		return rpm < SLOWEST_RPM ? 0.0 : Math.min(MAX_RATE, rpm / REFERENCE_RPM);
+	}
+
 	/** What the arrow in the window shows, from 0 to 1. */
 	protected double shownProgress() {
 		return progress;
@@ -153,9 +159,7 @@ public abstract class MachineBlockEntity extends KineticBlockEntity
 
 	@Override
 	public void serverTick(ServerLevel level) {
-		double rpm = Math.abs(rpm());
-		double rate = rpm < SLOWEST_RPM ? 0.0
-				: Math.min(MAX_RATE, rpm / REFERENCE_RPM) * ServerConfig.get().get(ServerConfig.Option.MACHINE_SPEED);
+		double rate = workingSpeed() * ServerConfig.get().get(ServerConfig.Option.MACHINE_SPEED);
 		busy = work(level, rate);
 
 		if (busy && rate > 0 && (level.getGameTime() + worldPosition.asLong()) % 12 == 0) {
@@ -321,7 +325,10 @@ public abstract class MachineBlockEntity extends KineticBlockEntity
 	@Override
 	public void inspect(BiConsumer<String, String> lines) {
 		lines.accept(busy ? "machine_busy" : "machine_idle", "");
-		lines.accept("needed_torque", String.format(Locale.ROOT, "%.0f", workingTorque()));
+
+		if (!kind.isElectric()) {
+			lines.accept("needed_torque", String.format(Locale.ROOT, "%.0f", workingTorque()));
+		}
 	}
 
 	@Override

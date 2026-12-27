@@ -1,0 +1,35 @@
+{
+  "parent": "mechanical_revolution:solar_power",
+  "display": {
+    "icon": {
+      "id": "mechanical_revolution:electric_furnace",
+      "count": 1
+    },
+    "title": {
+      "translate": "advancement.mechanical_revolution.electric_furnace.title"
+    },
+    "description": {
+      "translate": "advancement.mechanical_revolution.electric_furnace.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "electric_furnace": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "mechanical_revolution:electric_furnace"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "electric_furnace"
+    ]
+  ]
+}

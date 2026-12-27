@@ -53,6 +53,7 @@ public final class ServerConfig implements ConfigFile.Content {
 	private boolean overloadProtection = true;
 	private boolean partsBreak = true;
 	private boolean crashDamage = true;
+	private boolean electronicsNeedPower = true;
 
 	private ServerConfig() {
 		for (Option option : Option.values()) {
@@ -84,6 +85,11 @@ public final class ServerConfig implements ConfigFile.Content {
 		return crashDamage;
 	}
 
+	/** Whether screens, packers and cameras have to be connected to an accumulator. */
+	public boolean electronicsNeedPower() {
+		return electronicsNeedPower;
+	}
+
 	public NetworkSettings networkSettings() {
 		NetworkSettings standard = NetworkSettings.DEFAULT;
 		return new NetworkSettings(get(Option.STRESS_LIMIT), standard.overloadGraceTicks(), standard.tripCooldownTicks(),
@@ -108,6 +114,7 @@ public final class ServerConfig implements ConfigFile.Content {
 		overloadProtection = readFlag(json, "overloadProtection", overloadProtection);
 		partsBreak = readFlag(json, "partsBreak", partsBreak);
 		crashDamage = readFlag(json, "crashDamage", crashDamage);
+		electronicsNeedPower = readFlag(json, "electronicsNeedPower", electronicsNeedPower);
 	}
 
 	private static boolean readFlag(JsonObject json, String key, boolean standard) {
@@ -120,5 +127,6 @@ public final class ServerConfig implements ConfigFile.Content {
 		json.addProperty("overloadProtection", overloadProtection);
 		json.addProperty("partsBreak", partsBreak);
 		json.addProperty("crashDamage", crashDamage);
+		json.addProperty("electronicsNeedPower", electronicsNeedPower);
 	}
 }

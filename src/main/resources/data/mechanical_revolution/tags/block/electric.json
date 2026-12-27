@@ -1,0 +1,16 @@
+{
+  "values": [
+    "mechanical_revolution:power_cable",
+    "mechanical_revolution:insulator",
+    "mechanical_revolution:generator",
+    "mechanical_revolution:accumulator",
+    "mechanical_revolution:electric_motor",
+    "mechanical_revolution:solar_panel",
+    "mechanical_revolution:solar_tracker",
+    "mechanical_revolution:electric_lamp",
+    "mechanical_revolution:electric_furnace",
+    "mechanical_revolution:display_board",
+    "mechanical_revolution:stock_terminal",
+    "mechanical_revolution:packer"
+  ]
+}

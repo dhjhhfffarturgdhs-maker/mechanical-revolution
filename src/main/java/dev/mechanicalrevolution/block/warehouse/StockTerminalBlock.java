@@ -20,6 +20,7 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 import dev.mechanicalrevolution.block.SimpleEntityBlock;
+import dev.mechanicalrevolution.block.electric.Electronics;
 
 /** A desk with a screen where players order goods from a warehouse. */
 public class StockTerminalBlock extends SimpleEntityBlock {
@@ -33,12 +34,13 @@ public class StockTerminalBlock extends SimpleEntityBlock {
 
 	public StockTerminalBlock(Properties properties, Supplier<? extends BlockEntityType<?>> type) {
 		super(properties, type);
-		registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(LIT, false));
+		registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(LIT, false)
+				.setValue(Electronics.RUNNING, false));
 	}
 
 	@Override
 	protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-		builder.add(FACING, LIT);
+		builder.add(FACING, LIT, Electronics.RUNNING);
 	}
 
 	@Override

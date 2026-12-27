@@ -11,6 +11,7 @@ import sys
 import zlib
 
 import content_decor
+import content_electric
 import content_goals
 from content import BLOCKS, CREATIVE_ONLY, FLUIDS, INTERFACE, ITEMS, MADE_BY_BLOCKS, NAMESPACE, SAME_IN_BOTH, USED_DIRECTLY
 
@@ -27,7 +28,7 @@ KNOWN_TAGS = {
         *(f"{wood}_logs" for wood in ("oak", "spruce", "birch", "jungle", "acacia", "dark_oak", "mangrove", "cherry", "pale_oak")))),
     *(f"c:{name}" for name in (
         "rods/wooden", "rods/blaze", "ingots/iron", "ingots/copper", *(f"dyes/{colour}" for colour in content_decor.COLOURS), "leathers", "glass_panes", "dusts/redstone",
-        "gems/quartz", "storage_blocks/iron", "raw_materials/iron", "raw_materials/copper", "raw_materials/gold", "cobblestones",
+        "gems/quartz", "gems/lapis", "storage_blocks/iron", "raw_materials/iron", "raw_materials/copper", "raw_materials/gold", "cobblestones",
         "gravels", "stones", "seeds",
         *(f"ores/{ore}" for ore in ("iron", "copper", "gold", "coal", "redstone", "lapis", "diamond", "emerald", "quartz"))))}
 problems = []
@@ -424,8 +425,21 @@ def check_sounds():
                 check(header[header.index(b"\x01vorbis") + 11] == 1, f"{file.name} is not mono")
 
 
+def check_devices():
+    """Whatever has moving parts needs a renderer, and whatever takes electricity needs a socket."""
+    code = "".join(path.read_text(encoding="utf-8") for path in sorted((ROOT / "src/client/java").rglob("*Layouts.java")))
+    renderers = set(re.findall(r"Parts\(ModBlockEntities\.(\w+)\)", (ROOT / "src/client/java/dev/mechanicalrevolution/client/render/BlockRenderers.java").read_text(encoding="utf-8")))
+    moving = set(re.findall(r"ModBlocks\.(\w+)", code))
+    for kind, arguments in re.findall(r"BlockEntityType<[^;=]*> (\w+) = (?:register|processing)\((.*?)\);", java("registry/ModBlockEntities"), re.S):
+        blocks = moving & set(re.findall(r"ModBlocks\.(\w+)", arguments))
+        check(not blocks or kind in renderers, f"moving parts of {blocks} are never drawn: BlockRenderers does not know {kind}")
+    appliances = set(re.findall(r'^\t[A-Z_]+\("(\w+)", [\d.]+\)', java("power/Appliance"), re.M))
+    check(appliances and appliances <= set(content_electric.SOCKETS), f"no cable can be plugged into {appliances - set(content_electric.SOCKETS)}")
+    check(set(content_electric.SOCKETS) <= set(BLOCKS), f"unknown blocks with sockets: {set(content_electric.SOCKETS) - set(BLOCKS)}")
+
+
 def main():
-    for step in (check_registration, check_models, check_languages, check_recipes, check_assembly_lines, check_achievements, check_guide, check_blocks, check_sounds):
+    for step in (check_registration, check_models, check_languages, check_recipes, check_assembly_lines, check_achievements, check_guide, check_blocks, check_sounds, check_devices):
         step()
     if problems:
         print(*problems, sep="\n")

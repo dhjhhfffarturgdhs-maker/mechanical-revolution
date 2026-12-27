@@ -1,0 +1,35 @@
+{
+  "parent": "mechanical_revolution:electricity",
+  "display": {
+    "icon": {
+      "id": "mechanical_revolution:solar_panel",
+      "count": 1
+    },
+    "title": {
+      "translate": "advancement.mechanical_revolution.solar_power.title"
+    },
+    "description": {
+      "translate": "advancement.mechanical_revolution.solar_power.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "solar_panel": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "mechanical_revolution:solar_panel"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "solar_panel"
+    ]
+  ]
+}

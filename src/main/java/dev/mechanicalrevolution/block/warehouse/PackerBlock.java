@@ -25,6 +25,7 @@ import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
 import dev.mechanicalrevolution.MechanicalRevolution;
 import dev.mechanicalrevolution.block.SimpleEntityBlock;
 import dev.mechanicalrevolution.block.WrenchTarget;
+import dev.mechanicalrevolution.block.electric.Electronics;
 
 /** Has a storage behind it and a tunnel for parcels at its front. The wrench decides whether it packs or unpacks. */
 public class PackerBlock extends SimpleEntityBlock implements WrenchTarget {
@@ -34,12 +35,13 @@ public class PackerBlock extends SimpleEntityBlock implements WrenchTarget {
 
 	public PackerBlock(Properties properties, Supplier<? extends BlockEntityType<?>> type) {
 		super(properties, type);
-		registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(UNPACKING, false));
+		registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(UNPACKING, false)
+				.setValue(Electronics.RUNNING, false));
 	}
 
 	@Override
 	protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-		builder.add(FACING, UNPACKING);
+		builder.add(FACING, UNPACKING, Electronics.RUNNING);
 	}
 
 	/** Turns its back to a container that was clicked, its front to a belt, and otherwise its front to the player. */

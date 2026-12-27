@@ -19,6 +19,9 @@ import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
 
 import dev.mechanicalrevolution.MechanicalRevolution;
 import dev.mechanicalrevolution.blockentity.KineticBlockEntity;
+import dev.mechanicalrevolution.blockentity.electric.ElectricLampBlockEntity;
+import dev.mechanicalrevolution.blockentity.electric.InsulatorBlockEntity;
+import dev.mechanicalrevolution.blockentity.electric.SolarBlockEntity;
 import dev.mechanicalrevolution.blockentity.kinetic.BrakeBlockEntity;
 import dev.mechanicalrevolution.blockentity.kinetic.RotationSensorBlockEntity;
 import dev.mechanicalrevolution.blockentity.kinetic.SequencerBlockEntity;
@@ -41,6 +44,7 @@ import dev.mechanicalrevolution.blockentity.machine.BuilderBlockEntity;
 import dev.mechanicalrevolution.blockentity.machine.CrafterBlockEntity;
 import dev.mechanicalrevolution.blockentity.machine.DeployerBlockEntity;
 import dev.mechanicalrevolution.blockentity.machine.DrillBlockEntity;
+import dev.mechanicalrevolution.blockentity.machine.ElectricFurnaceBlockEntity;
 import dev.mechanicalrevolution.blockentity.machine.FanBlockEntity;
 import dev.mechanicalrevolution.blockentity.machine.FillerBlockEntity;
 import dev.mechanicalrevolution.blockentity.machine.FurnaceBlockEntity;
@@ -61,6 +65,7 @@ import dev.mechanicalrevolution.blockentity.power.WaterWheelBlockEntity;
 import dev.mechanicalrevolution.blockentity.power.WindmillBlockEntity;
 import dev.mechanicalrevolution.blockentity.rail.StationBlockEntity;
 import dev.mechanicalrevolution.blockentity.redstone.ContentSensorBlockEntity;
+import dev.mechanicalrevolution.blockentity.redstone.DisplayBoardBlockEntity;
 import dev.mechanicalrevolution.blockentity.redstone.RadioLinkBlockEntity;
 import dev.mechanicalrevolution.blockentity.redstone.ShownBlockEntity;
 import dev.mechanicalrevolution.blockentity.redstone.TimerRelayBlockEntity;
@@ -102,6 +107,13 @@ public final class ModBlockEntities {
 			ModBlocks.GENERATOR);
 	public static final BlockEntityType<AccumulatorBlockEntity> ACCUMULATOR = register("accumulator",
 			AccumulatorBlockEntity::new, ModBlocks.ACCUMULATOR);
+	/** Solar panels of all kinds. */
+	public static final BlockEntityType<SolarBlockEntity> SOLAR_PANEL = register("solar_panel", SolarBlockEntity::new,
+			ModBlocks.SOLAR_PANEL, ModBlocks.SOLAR_TRACKER);
+	public static final BlockEntityType<InsulatorBlockEntity> INSULATOR = register("insulator", InsulatorBlockEntity::new,
+			ModBlocks.INSULATOR);
+	public static final BlockEntityType<ElectricLampBlockEntity> ELECTRIC_LAMP = register("electric_lamp", ElectricLampBlockEntity::new,
+			ModBlocks.ELECTRIC_LAMP);
 	public static final BlockEntityType<CreativeMotorBlockEntity> CREATIVE_MOTOR = register("creative_motor",
 			CreativeMotorBlockEntity::new, ModBlocks.CREATIVE_MOTOR);
 
@@ -111,6 +123,8 @@ public final class ModBlockEntities {
 	public static final BlockEntityType<ProcessingBlockEntity> CRUSHER = processing(MachineKind.CRUSHER, ModBlocks.CRUSHER);
 	public static final BlockEntityType<FurnaceBlockEntity> INDUSTRIAL_FURNACE = register("industrial_furnace",
 			FurnaceBlockEntity::new, ModBlocks.INDUSTRIAL_FURNACE);
+	public static final BlockEntityType<ElectricFurnaceBlockEntity> ELECTRIC_FURNACE = register("electric_furnace",
+			ElectricFurnaceBlockEntity::new, ModBlocks.ELECTRIC_FURNACE);
 	public static final BlockEntityType<ProcessingBlockEntity> WASHING_MACHINE = processing(MachineKind.WASHER,
 			ModBlocks.WASHING_MACHINE);
 	public static final BlockEntityType<ProcessingBlockEntity> CENTRIFUGE = processing(MachineKind.CENTRIFUGE,
@@ -165,8 +179,9 @@ public final class ModBlockEntities {
 			ModBlocks.TIMER_RELAY);
 	public static final BlockEntityType<ContentSensorBlockEntity> CONTENT_SENSOR = register("content_sensor", ContentSensorBlockEntity::new,
 			ModBlocks.CONTENT_SENSOR);
-	/** Levers and display boards, which only need something drawn on them. */
-	public static final BlockEntityType<ShownBlockEntity> SHOWN = register("shown", ShownBlockEntity::new, ModBlocks.SMOOTH_LEVER,
+	/** Levers, which only need their handle drawn on them. */
+	public static final BlockEntityType<ShownBlockEntity> SHOWN = register("shown", ShownBlockEntity::new, ModBlocks.SMOOTH_LEVER);
+	public static final BlockEntityType<DisplayBoardBlockEntity> DISPLAY_BOARD = register("display_board", DisplayBoardBlockEntity::new,
 			ModBlocks.DISPLAY_BOARD);
 
 	/** Propellers, rotors, flaps and wheels. */

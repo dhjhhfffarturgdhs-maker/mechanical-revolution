@@ -19,6 +19,8 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
+import dev.mechanicalrevolution.electric.PowerNetwork;
+
 /** A thin line with arms towards everything it connects to. Used for power cables and fluid pipes. */
 public class PowerCableBlock extends Block {
 	public static final Map<Direction, BooleanProperty> ARMS = new EnumMap<>(Map.of(
@@ -39,7 +41,7 @@ public class PowerCableBlock extends Block {
 
 	/** Whether an arm should reach towards a neighbour. */
 	protected boolean connectsTo(BlockGetter level, BlockPos neighbour, Direction side) {
-		return CableConnections.isElectric(level.getBlockState(neighbour));
+		return PowerNetwork.joins(level, neighbour, side);
 	}
 
 	/** Half the thickness of the line in sixteenths of a block. */

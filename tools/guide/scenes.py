@@ -196,7 +196,7 @@ scene("steam_plant", ("Котел живить парову машину, вон
 1 0 0 steam_engine facing=south
 2 0 0 gearbox facing=east,gear=5
 3 0 0 generator facing=west *4
-4 0 0 accumulator facing=south
+4 0 0 accumulator facing=south,charge=2
 0 1 0 fluid_pipe
 0 2 0 fluid_tank
 """)
@@ -210,13 +210,61 @@ scene("engine_line", ("Двигун, понижувальна передача �
 scene("power_grid", ("Генератор, акумулятор, кабель і мотор", "Генератор, аккумулятор, кабель и мотор"), """
 0 0 0 steel_shaft axis=x
 1 0 0 generator facing=west
-2 0 0 accumulator facing=south
+2 0 0 accumulator facing=south,charge=3
 3 0 0 power_cable
 4 0 0 power_cable
 4 1 0 power_cable
 5 1 0 electric_motor facing=east
 6 1 0 steel_shaft axis=x
 7 1 0 press facing=south
+""")
+scene("solar_field", ("Поле панелей заряджає акумулятор, лампа бере струм із нього", "Поле панелей заряжает аккумулятор, лампа берёт ток из него"), """
+0 0 0 solar_panel
+1 0 0 solar_panel
+2 0 0 solar_panel
+0 0 1 solar_panel
+1 0 1 solar_panel
+2 0 1 solar_panel
+3 0 1 power_cable
+4 0 1 accumulator facing=south,charge=3
+5 0 1 power_cable
+6 0 1 power_cable
+6 1 1 power_cable
+6 2 1 electric_lamp automatic=false,facing=up,lit=true
+""")
+scene("tracker_scene", ("Трекери повертаються за сонцем", "Трекеры поворачиваются за солнцем"), """
+0 0 0 solar_tracker
+1 0 0 power_cable
+2 0 0 solar_tracker
+3 0 0 power_cable
+4 0 0 accumulator facing=south,charge=4
+""")
+scene("wire_line", ("Дріт іде через річку від акумулятора до електропечі", "Провод идёт через реку от аккумулятора к электропечи"), """
+0 0 0 accumulator facing=south,charge=3
+0 1 0 insulator facing=up
+2 0 0 ~water
+2 0 1 ~water
+3 0 0 ~water
+3 0 1 ~water
+4 0 0 steel_truss axis=y
+4 1 0 steel_truss axis=y
+4 2 0 insulator facing=up
+5 0 0 ~water
+5 0 1 ~water
+6 0 0 ~water
+6 0 1 ~water
+8 0 0 electric_furnace facing=south,lit=true
+8 1 0 insulator facing=up
+""")
+scene("furnace_scene", ("Електропіч плавить залізо і віддає злитки вперед", "Электропечь плавит железо и отдаёт слитки вперёд"), """
+0 0 0 accumulator facing=south,charge=3
+1 0 0 power_cable
+2 0 0 electric_furnace facing=south,lit=true
+2 1 0 minecraft:hopper
+2 2 0 crate facing=south @minecraft:raw_iron
+2 0 1 conveyor facing=south,shape=straight @minecraft:iron_ingot
+2 0 2 conveyor facing=south,shape=straight @minecraft:iron_ingot
+2 0 3 crate facing=south @minecraft:iron_ingot
 """)
 
 # ----------------------------------------------------------------------------------------------------- machines
@@ -585,8 +633,10 @@ scene("timer_scene", ("Лампа горить ще дві секунди піс
 scene("board_scene", ("Табло показує швидкість дробарки", "Табло показывает скорость дробилки"), """
 0 0 0 electric_motor facing=east
 1 0 0 crusher facing=north
-1 0 1 display_board facing=south
+1 0 1 display_board facing=south,running=true
 2 0 0 steel_shaft axis=x
+0 0 1 power_cable
+-1 0 1 accumulator facing=south,charge=3
 """, turn=-20)
 
 # --------------------------------------------------------------------------------------------------- decoration
@@ -778,17 +828,24 @@ scene("switch_scene", ("Стрілка веде поїзд на вільну к�
 
 scene("warehouse_scene", ("Пакувальники відправляють замовлене, приймач розкладає його в ящик", "Упаковщики отправляют заказанное, приёмник раскладывает его в ящик"), """
 0 0 -2 crate facing=south @copper_plate
-0 0 -1 packer facing=south,unpacking=false
+0 0 -1 packer facing=south,unpacking=false,running=true
+1 0 -2 accumulator facing=south,charge=4
+1 0 -1 power_cable
 2 0 -2 crate facing=south @steel_gear
-2 0 -1 packer facing=south,unpacking=false
+2 0 -1 packer facing=south,unpacking=false,running=true
+3 0 -1 power_cable
+4 0 -1 power_cable
+4 1 -1 insulator facing=up
 -1 0 0 conveyor facing=east,shape=straight @parcel
 0 0 0 conveyor facing=east,shape=straight @parcel
 1 0 0 conveyor facing=east,shape=straight @parcel
 2 0 0 conveyor facing=east,shape=straight @parcel
 3 0 0 conveyor facing=east,shape=straight @parcel
-4 0 0 packer facing=west,unpacking=true
+4 0 0 packer facing=west,unpacking=true,running=true
 5 0 0 crate facing=south @copper_plate
-3 0 2 stock_terminal facing=south,lit=true
+3 0 2 stock_terminal facing=south,lit=true,running=true
+4 0 2 power_cable
+4 1 2 insulator facing=up
 """)
 scene("assembly_scene", ("Пластина стає точним механізмом за п'ять кроків", "Пластина становится точным механизмом за пять шагов"), """
 -1 0 0 conveyor facing=east,shape=straight @brass_plate

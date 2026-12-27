@@ -21,6 +21,7 @@ public final class BlockRenderers {
 		MotionLayouts.initialize();
 		AviationLayouts.initialize();
 		DeviceLayouts.initialize();
+		ElectricLayouts.initialize();
 		movingParts(ModBlockEntities.AXLE_PART);
 		movingParts(ModBlockEntities.SWITCHED_AXLE);
 		movingParts(ModBlockEntities.SPEED_CONTROLLER);
@@ -36,6 +37,8 @@ public final class BlockRenderers {
 		movingParts(ModBlockEntities.COMBUSTION_ENGINE);
 		movingParts(ModBlockEntities.ELECTRIC_MOTOR);
 		movingParts(ModBlockEntities.GENERATOR);
+		largeParts(ModBlockEntities.SOLAR_PANEL);
+		largeParts(ModBlockEntities.INSULATOR);
 		movingParts(ModBlockEntities.CREATIVE_MOTOR);
 		movingParts(ModBlockEntities.PRESS);
 		movingParts(ModBlockEntities.SAW);
@@ -55,6 +58,9 @@ public final class BlockRenderers {
 		movingParts(ModBlockEntities.JUNCTION);
 		movingParts(ModBlockEntities.TRANSFER);
 		movingParts(ModBlockEntities.CRATE);
+		movingParts(ModBlockEntities.CATAPULT);
+		movingParts(ModBlockEntities.SHOWN);
+		movingParts(ModBlockEntities.DISPLAY_BOARD);
 		movingParts(ModBlockEntities.PACKER);
 		largeParts(ModBlockEntities.MECHANICAL_ARM);
 		movingParts(ModBlockEntities.PIPE);

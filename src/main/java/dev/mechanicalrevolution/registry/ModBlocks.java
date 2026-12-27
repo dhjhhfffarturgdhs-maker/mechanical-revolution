@@ -40,6 +40,11 @@ import dev.mechanicalrevolution.block.aviation.EngineBlock;
 import dev.mechanicalrevolution.block.aviation.HingedPartBlock;
 import dev.mechanicalrevolution.block.aviation.HubBlock;
 import dev.mechanicalrevolution.block.aviation.SeatBlock;
+import dev.mechanicalrevolution.block.electric.AccumulatorBlock;
+import dev.mechanicalrevolution.block.electric.ElectricFurnaceBlock;
+import dev.mechanicalrevolution.block.electric.ElectricLampBlock;
+import dev.mechanicalrevolution.block.electric.InsulatorBlock;
+import dev.mechanicalrevolution.block.electric.SolarBlock;
 import dev.mechanicalrevolution.block.fluid.PipeBlock;
 import dev.mechanicalrevolution.block.fluid.PumpBlock;
 import dev.mechanicalrevolution.block.kinetic.AngleGearboxBlock;
@@ -155,10 +160,16 @@ public final class ModBlocks {
 			MachineBlock.Design.of(1.5, 0.5, MachineBlock.Axle.FRONT));
 	public static final Block GENERATOR = machine("generator", () -> ModBlockEntities.GENERATOR,
 			MachineBlock.Design.of(3.0, 1.0, MachineBlock.Axle.FRONT));
-	public static final Block ACCUMULATOR = machine("accumulator", () -> ModBlockEntities.ACCUMULATOR,
-			MachineBlock.Design.of(1, 0, MachineBlock.Axle.NONE).upright());
+	public static final Block ACCUMULATOR = register("accumulator", properties -> new AccumulatorBlock(properties,
+			() -> ModBlockEntities.ACCUMULATOR), machine());
+	public static final Block SOLAR_PANEL = solar("solar_panel", SolarBlock.Kind.PANEL);
+	public static final Block SOLAR_TRACKER = solar("solar_tracker", SolarBlock.Kind.TRACKER);
 	public static final Block POWER_CABLE = register("power_cable", PowerCableBlock::new,
 			sheet(MapColor.COLOR_BLACK).strength(0.6F, 3.0F).noOcclusion());
+	public static final Block INSULATOR = register("insulator", properties -> new InsulatorBlock(properties,
+			() -> ModBlockEntities.INSULATOR), device());
+	public static final Block ELECTRIC_LAMP = register("electric_lamp", properties -> new ElectricLampBlock(properties,
+			() -> ModBlockEntities.ELECTRIC_LAMP), device().lightLevel(ElectricLampBlock::lightLevel));
 	public static final Block CREATIVE_MOTOR = machine("creative_motor", () -> ModBlockEntities.CREATIVE_MOTOR,
 			MachineBlock.Design.of(1.0, 0.1, MachineBlock.Axle.THROUGH));
 
@@ -168,6 +179,8 @@ public final class ModBlocks {
 	public static final Block MIXER = crossMachine("mixer", () -> ModBlockEntities.MIXER);
 	public static final Block CRUSHER = crossMachine("crusher", () -> ModBlockEntities.CRUSHER);
 	public static final Block INDUSTRIAL_FURNACE = crossMachine("industrial_furnace", () -> ModBlockEntities.INDUSTRIAL_FURNACE);
+	public static final Block ELECTRIC_FURNACE = register("electric_furnace", properties -> new ElectricFurnaceBlock(properties,
+			() -> ModBlockEntities.ELECTRIC_FURNACE), machine().lightLevel(ElectricFurnaceBlock::lightLevel));
 	public static final Block WASHING_MACHINE = crossMachine("washing_machine", () -> ModBlockEntities.WASHING_MACHINE);
 	public static final Block CENTRIFUGE = crossMachine("centrifuge", () -> ModBlockEntities.CENTRIFUGE);
 	public static final Block METAL_FORMER = crossMachine("metal_former", () -> ModBlockEntities.METAL_FORMER);
@@ -195,7 +208,7 @@ public final class ModBlocks {
 	public static final Block SMOOTH_LEVER = register("smooth_lever", properties -> new SmoothLeverBlock(properties,
 			() -> ModBlockEntities.SHOWN), device());
 	public static final Block DISPLAY_BOARD = register("display_board", properties -> new DisplayBoardBlock(properties,
-			() -> ModBlockEntities.SHOWN), device());
+			() -> ModBlockEntities.DISPLAY_BOARD), device());
 
 	// Conveyors and automation
 	public static final Block CONVEYOR = register("conveyor",
@@ -347,6 +360,10 @@ public final class ModBlocks {
 
 	private static Block transfer(String name, TransferBlock.Kind kind) {
 		return register(name, properties -> new TransferBlock(properties, () -> ModBlockEntities.TRANSFER, kind), machine());
+	}
+
+	private static Block solar(String name, SolarBlock.Kind kind) {
+		return register(name, properties -> new SolarBlock(properties, () -> ModBlockEntities.SOLAR_PANEL, kind), machine());
 	}
 
 	private static Block pipe(String name, PipeBlock.Kind kind) {

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "G": "#c:glass_panes",
+    "W": "mechanical_revolution:copper_wire",
+    "P": "#c:plates/iron"
+  },
+  "pattern": [
+    "GGG",
+    " W ",
+    "PPP"
+  ],
+  "result": {
+    "count": 2,
+    "id": "mechanical_revolution:electric_lamp"
+  }
+}

@@ -1,32 +1,47 @@
 {
   "variants": {
-    "facing=north,lit=false": {
+    "facing=north,running=false": {
+      "model": "mechanical_revolution:block/stock_terminal_dead"
+    },
+    "facing=east,running=false": {
+      "model": "mechanical_revolution:block/stock_terminal_dead",
+      "y": 90
+    },
+    "facing=south,running=false": {
+      "model": "mechanical_revolution:block/stock_terminal_dead",
+      "y": 180
+    },
+    "facing=west,running=false": {
+      "model": "mechanical_revolution:block/stock_terminal_dead",
+      "y": 270
+    },
+    "facing=north,lit=false,running=true": {
       "model": "mechanical_revolution:block/stock_terminal_off"
     },
-    "facing=east,lit=false": {
+    "facing=east,lit=false,running=true": {
       "model": "mechanical_revolution:block/stock_terminal_off",
       "y": 90
     },
-    "facing=south,lit=false": {
+    "facing=south,lit=false,running=true": {
       "model": "mechanical_revolution:block/stock_terminal_off",
       "y": 180
     },
-    "facing=west,lit=false": {
+    "facing=west,lit=false,running=true": {
       "model": "mechanical_revolution:block/stock_terminal_off",
       "y": 270
     },
-    "facing=north,lit=true": {
+    "facing=north,lit=true,running=true": {
       "model": "mechanical_revolution:block/stock_terminal_on"
     },
-    "facing=east,lit=true": {
+    "facing=east,lit=true,running=true": {
       "model": "mechanical_revolution:block/stock_terminal_on",
       "y": 90
     },
-    "facing=south,lit=true": {
+    "facing=south,lit=true,running=true": {
       "model": "mechanical_revolution:block/stock_terminal_on",
       "y": 180
     },
-    "facing=west,lit=true": {
+    "facing=west,lit=true,running=true": {
       "model": "mechanical_revolution:block/stock_terminal_on",
       "y": 270
     }

@@ -85,7 +85,7 @@ public final class ModRecipes {
 			SORTED.values().forEach(list -> list.sort(Comparator.comparingInt(ModRecipes::demand).reversed()));
 		}
 
-		return SORTED.getOrDefault(kind, List.of());
+		return SORTED.getOrDefault(kind.cookbook(), List.of());
 	}
 
 	private static int demand(MachineRecipe recipe) {

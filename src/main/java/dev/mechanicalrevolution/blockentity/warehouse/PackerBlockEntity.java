@@ -33,14 +33,13 @@ import dev.mechanicalrevolution.block.SimpleEntityBlock;
 import dev.mechanicalrevolution.block.warehouse.PackerBlock;
 import dev.mechanicalrevolution.blockentity.Adjustable;
 import dev.mechanicalrevolution.blockentity.Demonstrable;
-import dev.mechanicalrevolution.blockentity.Inspectable;
 import dev.mechanicalrevolution.blockentity.Named;
-import dev.mechanicalrevolution.blockentity.ServerTicking;
-import dev.mechanicalrevolution.blockentity.SyncedBlockEntity;
 import dev.mechanicalrevolution.blockentity.Usable;
+import dev.mechanicalrevolution.blockentity.electric.ElectronicBlockEntity;
 import dev.mechanicalrevolution.item.ParcelItem;
 import dev.mechanicalrevolution.network.ClientBridge;
 import dev.mechanicalrevolution.network.WorldEffects;
+import dev.mechanicalrevolution.power.Appliance;
 import dev.mechanicalrevolution.rail.Timetable;
 import dev.mechanicalrevolution.registry.ModBlockEntities;
 import dev.mechanicalrevolution.registry.ModSounds;
@@ -51,8 +50,8 @@ import dev.mechanicalrevolution.warehouse.Warehouse;
  * Turns goods from the storage behind it into parcels, or the other way round. It works for all terminals with its number, and
  * while it gets a signal it packs whatever it finds.
  */
-public class PackerBlockEntity extends SyncedBlockEntity
-		implements ServerTicking, Usable, Adjustable, Named, Inspectable, Demonstrable, SimpleEntityBlock.FillLevel {
+public class PackerBlockEntity extends ElectronicBlockEntity
+		implements Usable, Adjustable, Named, Demonstrable, SimpleEntityBlock.FillLevel {
 	/** Time a parcel needs from one end to the other. */
 	public static final int DURATION = 16;
 	/** Ticks between two attempts to find something to do. */
@@ -100,7 +99,7 @@ public class PackerBlockEntity extends SyncedBlockEntity
 	};
 
 	public PackerBlockEntity(BlockPos pos, BlockState state) {
-		super(ModBlockEntities.PACKER, pos, state);
+		super(ModBlockEntities.PACKER, pos, state, Appliance.PACKER);
 	}
 
 	public SingleStackStorage box() {
@@ -151,14 +150,20 @@ public class PackerBlockEntity extends SyncedBlockEntity
 
 	@Override
 	public void serverTick(ServerLevel server) {
-		if (!isUnpacking()) {
-			Warehouse.report(server, this);
-		}
+		super.serverTick(server);
 
 		if (changed) {
 			changed = false;
 			sync();
 			server.updateNeighbourForOutputSignal(worldPosition, getBlockState().getBlock());
+		}
+
+		if (!isRunning()) {
+			return;
+		}
+
+		if (!isUnpacking()) {
+			Warehouse.report(server, this);
 		}
 
 		if (!parcel.isEmpty() && isMoving() || (server.getGameTime() + worldPosition.asLong()) % INTERVAL != 0) {
@@ -369,6 +374,7 @@ public class PackerBlockEntity extends SyncedBlockEntity
 
 	@Override
 	public void inspect(BiConsumer<String, String> lines) {
+		super.inspect(lines);
 		lines.accept(isUnpacking() ? "packer_unpacking" : "packer_packing", "");
 		lines.accept(!address.isEmpty() ? "packer_address" : isUnpacking() ? "packer_any_address" : "packer_no_address", address);
 

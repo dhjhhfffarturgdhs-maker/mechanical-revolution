@@ -45,7 +45,6 @@ import dev.mechanicalrevolution.construction.Construction;
 import dev.mechanicalrevolution.construction.Plan;
 import dev.mechanicalrevolution.construction.Site;
 import dev.mechanicalrevolution.machine.MachineKind;
-import dev.mechanicalrevolution.network.WorldEffects;
 import dev.mechanicalrevolution.registry.ModBlockEntities;
 import dev.mechanicalrevolution.registry.ModComponents;
 import dev.mechanicalrevolution.registry.ModItems;

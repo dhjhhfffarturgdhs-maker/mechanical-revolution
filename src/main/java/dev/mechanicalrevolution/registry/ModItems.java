@@ -21,6 +21,7 @@ import net.minecraft.world.item.equipment.Equippable;
 
 import dev.mechanicalrevolution.MechanicalRevolution;
 import dev.mechanicalrevolution.item.BlueprintItem;
+import dev.mechanicalrevolution.item.CopperWireItem;
 import dev.mechanicalrevolution.item.ForgeHammerItem;
 import dev.mechanicalrevolution.item.ForgedItem;
 import dev.mechanicalrevolution.item.GuideBookItem;
@@ -72,7 +73,8 @@ public final class ModItems {
 	public static final Item CRUSHED_ZINC = register("crushed_zinc");
 	public static final Item CRUSHED_BAUXITE = register("crushed_bauxite");
 	public static final Item ALUMINA = register("alumina");
-	public static final Item COPPER_WIRE = register("copper_wire");
+	public static final Item COPPER_WIRE = register("copper_wire", CopperWireItem::new, new Item.Properties());
+	public static final Item SOLAR_CELL = register("solar_cell");
 	public static final Item STEEL_PIPE = register("steel_pipe");
 	public static final Item RUBBER = register("rubber");
 	public static final Item PULP = register("pulp");

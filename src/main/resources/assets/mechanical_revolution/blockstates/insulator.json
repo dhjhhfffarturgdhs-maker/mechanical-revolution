@@ -1,0 +1,30 @@
+{
+  "variants": {
+    "facing=up": {
+      "model": "mechanical_revolution:block/insulator"
+    },
+    "facing=down": {
+      "model": "mechanical_revolution:block/insulator",
+      "x": 180
+    },
+    "facing=north": {
+      "model": "mechanical_revolution:block/insulator",
+      "x": 90
+    },
+    "facing=south": {
+      "model": "mechanical_revolution:block/insulator",
+      "x": 90,
+      "y": 180
+    },
+    "facing=west": {
+      "model": "mechanical_revolution:block/insulator",
+      "x": 90,
+      "y": 270
+    },
+    "facing=east": {
+      "model": "mechanical_revolution:block/insulator",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

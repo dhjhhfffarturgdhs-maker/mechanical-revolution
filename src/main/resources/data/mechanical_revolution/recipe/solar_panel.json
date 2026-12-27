@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": "mechanical_revolution:solar_cell",
+    "P": "#c:ingots/zinc",
+    "W": "mechanical_revolution:copper_coil"
+  },
+  "pattern": [
+    "CCC",
+    "PWP"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mechanical_revolution:solar_panel"
+  }
+}

@@ -160,6 +160,19 @@ def factory(g):
     g.machine("filling", "mud", ["minecraft:dirt"], ["minecraft:mud"], 20, fluid=(water, 125))
 
 
+def electric(g):
+    """Solar panels, hanging wires and electric machines."""
+    own = g.own
+    coil, wire, unit, plate = own("copper_coil"), own("copper_wire"), own("control_unit"), "#c:plates/steel"
+    g.shaped("solar_cell", 2, ["GGG", "QLQ", "WWW"], {"G": "#c:glass_panes", "Q": "#c:gems/quartz", "L": "#c:gems/lapis", "W": wire}, unlocked_by=wire)
+    g.shaped("solar_panel", 1, ["CCC", "PWP"], {"C": own("solar_cell"), "P": "#c:ingots/zinc", "W": coil}, unlocked_by=own("solar_cell"))
+    g.shaped("solar_tracker", 1, ["PPP", "RUR", " S "], {"P": own("solar_panel"), "R": own("steel_rod"), "U": unit, "S": own("steel_casing")},
+             unlocked_by=own("solar_panel"))
+    g.shaped("insulator", 4, ["WNW", " B ", " P "], {"W": wire, "N": "#c:nuggets/brass", "B": "minecraft:brick", "P": "#c:plates/iron"}, unlocked_by=wire)
+    g.shaped("electric_lamp", 2, ["GGG", " W ", "PPP"], {"G": "#c:glass_panes", "W": wire, "P": "#c:plates/iron"}, "redstone", unlocked_by=wire)
+    g.shaped("electric_furnace", 1, ["PCP", "CFC", "PUP"], {"P": plate, "C": coil, "F": "minecraft:blast_furnace", "U": unit}, unlocked_by=coil)
+
+
 def guide(g):
     g.shapeless("guide_book", 1, ["minecraft:book", "#c:ingots/copper"], "equipment", unlocked_by="#c:ingots/copper")
 

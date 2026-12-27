@@ -25,13 +25,12 @@ import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
 import dev.mechanicalrevolution.block.SimpleEntityBlock;
 import dev.mechanicalrevolution.block.warehouse.StockTerminalBlock;
 import dev.mechanicalrevolution.blockentity.Adjustable;
-import dev.mechanicalrevolution.blockentity.Inspectable;
 import dev.mechanicalrevolution.blockentity.Named;
-import dev.mechanicalrevolution.blockentity.ServerTicking;
-import dev.mechanicalrevolution.blockentity.SyncedBlockEntity;
 import dev.mechanicalrevolution.blockentity.Usable;
+import dev.mechanicalrevolution.blockentity.electric.ElectronicBlockEntity;
 import dev.mechanicalrevolution.item.ParcelItem;
 import dev.mechanicalrevolution.network.WarehousePayloads;
+import dev.mechanicalrevolution.power.Appliance;
 import dev.mechanicalrevolution.rail.Timetable;
 import dev.mechanicalrevolution.registry.ModBlockEntities;
 import dev.mechanicalrevolution.warehouse.Order;
@@ -39,8 +38,8 @@ import dev.mechanicalrevolution.warehouse.Stock;
 import dev.mechanicalrevolution.warehouse.Warehouse;
 
 /** Shows what lies in a warehouse and keeps the orders until the packers have sent everything. */
-public class StockTerminalBlockEntity extends SyncedBlockEntity
-		implements ServerTicking, Usable, Adjustable, Named, Inspectable, SimpleEntityBlock.FillLevel {
+public class StockTerminalBlockEntity extends ElectronicBlockEntity
+		implements Usable, Adjustable, Named, SimpleEntityBlock.FillLevel {
 	public static final int MOST_ORDERS = 8;
 	/** After this many ticks without a parcel nobody believes in an order any more. */
 	private static final int PATIENCE = 1200;
@@ -55,11 +54,17 @@ public class StockTerminalBlockEntity extends SyncedBlockEntity
 	private int waited;
 
 	public StockTerminalBlockEntity(BlockPos pos, BlockState state) {
-		super(ModBlockEntities.STOCK_TERMINAL, pos, state);
+		super(ModBlockEntities.STOCK_TERMINAL, pos, state, Appliance.TERMINAL);
 	}
 
 	@Override
 	public void serverTick(ServerLevel server) {
+		super.serverTick(server);
+
+		if (!isRunning()) {
+			return;
+		}
+
 		Warehouse.report(server, this);
 		boolean signal = server.hasNeighborSignal(worldPosition);
 
@@ -152,7 +157,11 @@ public class StockTerminalBlockEntity extends SyncedBlockEntity
 	/** The server sends the list, which opens the window. */
 	@Override
 	public InteractionResult useEmptyHand(Player player, Direction side) {
-		if (player instanceof ServerPlayer visitor && level instanceof ServerLevel server) {
+		if (!isRunning()) {
+			if (level != null && !level.isClientSide()) {
+				complain(player);
+			}
+		} else if (player instanceof ServerPlayer visitor && level instanceof ServerLevel server) {
 			WarehousePayloads.show(visitor, server, this, true);
 		}
 
@@ -167,6 +176,7 @@ public class StockTerminalBlockEntity extends SyncedBlockEntity
 
 	@Override
 	public void inspect(BiConsumer<String, String> lines) {
+		super.inspect(lines);
 		lines.accept("warehouse_number", Integer.toString(number));
 		lines.accept("open_orders", Integer.toString(orders.size()));
 	}

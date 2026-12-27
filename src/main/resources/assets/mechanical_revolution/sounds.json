@@ -112,5 +112,13 @@
       "mechanical_revolution:block/screw2",
       "mechanical_revolution:block/screw3"
     ]
+  },
+  "block.electric.hum": {
+    "subtitle": "subtitles.mechanical_revolution.block.electric.hum",
+    "sounds": [
+      "mechanical_revolution:block/hum1",
+      "mechanical_revolution:block/hum2",
+      "mechanical_revolution:block/hum3"
+    ]
   }
 }

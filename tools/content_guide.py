@@ -1,6 +1,7 @@
 """Collects the pages of the encyclopedia and its texts (Phase 7)."""
 from content_decor import COLOURS, PANES
-from guide import aviation, extras, factory, machines, materials, mechanics, power, transport, tutorials, works
+from content_electric import SOCKETS
+from guide import aviation, electric, extras, factory, machines, materials, mechanics, power, transport, tutorials, works
 from guide.page import SECTIONS
 from guide.scenes import SCENES
 
@@ -14,9 +15,10 @@ USED_DIRECTLY = {"guide_book"}
 
 # id: (icon, Ukrainian, Russian, pages)
 CATEGORIES_OF_GUIDE = {
-    "lessons": ("guide_book", "Уроки", "Уроки", [*tutorials.PAGES[:-1], *extras.LESSONS, *works.LESSONS, *factory.LESSONS, tutorials.PAGES[-1]]),
+    "lessons": ("guide_book", "Уроки", "Уроки", [*tutorials.PAGES[:-1], *extras.LESSONS, *works.LESSONS, *factory.LESSONS, *electric.LESSONS, tutorials.PAGES[-1]]),
     "mechanics": ("steel_cogwheel", "Механічні деталі", "Механические детали", [*mechanics.PAGES, *works.MECHANICS, *extras.EQUIPMENT]),
     "power": ("water_wheel", "Джерела енергії", "Источники энергии", power.PAGES),
+    "electricity": ("accumulator", "Електрика", "Электричество", electric.PAGES),
     "machines": ("press", "Промислові машини", "Промышленные машины", [*machines.PAGES, *works.MACHINES, *factory.MACHINES]),
     "transport": ("conveyor", "Транспорт", "Транспорт", transport.TRANSPORT),
     "automation": ("mechanical_arm", "Автоматизація", "Автоматизация", [*transport.AUTOMATION, *extras.LOGISTICS, *factory.AUTOMATION, *works.AUTOMATION]),
@@ -62,6 +64,9 @@ GUIDE = {
     "number.working_torque": ("Потребує під час роботи: %s Н·м", "Требует во время работы: %s Н·м"),
     "number.teeth": ("Зубців: %s", "Зубьев: %s"),
     "number.mass": ("Маса в літаку: %s кг", "Масса в самолёте: %s кг"),
+    "number.electric_use": ("Споживає: %s Вт", "Потребляет: %s Вт"),
+    "number.electric_yield": ("Дає на повному сонці: %s Вт", "Даёт на полном солнце: %s Вт"),
+    "number.electric_capacity": ("Зберігає: %s кДж", "Хранит: %s кДж"),
 }
 for _name, (_, _uk, _ru, _) in CATEGORIES_OF_GUIDE.items():
     GUIDE[f"category.{_name}"] = (_uk, _ru)
@@ -93,7 +98,6 @@ def connected(blocks):
     sides = {"north": (0, 0, -1), "south": (0, 0, 1), "west": (-1, 0, 0), "east": (1, 0, 0), "up": (0, 1, 0), "down": (0, -1, 0)}
     pipes = {"fluid_pipe", "valve", "fluid_filter"}
     tanks = {"fluid_tank", "drum", "fluid_distributor", "aircraft_tank", "steam_boiler", "combustion_engine", "mixer", "washing_machine", "centrifuge"}
-    electric = {"power_cable", "generator", "accumulator", "electric_motor"}
     for entry in blocks:
         if entry["block"] not in pipes | {"power_cable", *PANES}:
             continue
@@ -107,7 +111,7 @@ def connected(blocks):
                     entry["properties"][side] = "true"  # Our scenes only put full blocks or other panes beside them.
                 continue
             if entry["block"] == "power_cable":
-                joined = other["block"] in electric
+                joined = other["block"] in SOCKETS and (other["block"] != "insulator" or sides[other["properties"]["facing"]] == (dx, dy, dz))
             elif other["block"] == "mechanical_pump":
                 front = sides[other["properties"]["facing"]]
                 joined = front in ((dx, dy, dz), (-dx, -dy, -dz))

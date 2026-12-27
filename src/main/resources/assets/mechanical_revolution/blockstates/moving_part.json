@@ -200,6 +200,12 @@
     },
     "part=spindle": {
       "model": "mechanical_revolution:block/moving/spindle"
+    },
+    "part=solar_wing": {
+      "model": "mechanical_revolution:block/moving/solar_wing"
+    },
+    "part=wire": {
+      "model": "mechanical_revolution:block/moving/wire"
     }
   }
 }

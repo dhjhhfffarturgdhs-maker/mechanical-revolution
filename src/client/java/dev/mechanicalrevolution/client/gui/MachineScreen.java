@@ -26,6 +26,7 @@ import dev.mechanicalrevolution.client.kinetic.ClientKinetics;
 import dev.mechanicalrevolution.machine.MachineKind;
 import dev.mechanicalrevolution.machine.MachineMenu;
 import dev.mechanicalrevolution.network.ClientBridge;
+import dev.mechanicalrevolution.power.Appliance;
 
 /** Window of all machines. Besides the slots it always shows speed, torque and load of the shaft. */
 public final class MachineScreen extends AbstractContainerScreen<MachineMenu> {
@@ -89,10 +90,17 @@ public final class MachineScreen extends AbstractContainerScreen<MachineMenu> {
 		renderTanks(graphics);
 
 		if (menu.kind().fuelSlot() >= 0) {
-			int height = (int) Math.ceil(14 * menu.fuel());
-			sprite(graphics, leftPos + 82, topPos + 40, 72, SLOT_V, 14, 14);
-			sprite(graphics, leftPos + 82, topPos + 40 + 14 - height, 86, SLOT_V + 14 - height, 14, height);
+			gauge(graphics, 40, 72);
+		} else if (menu.kind().isElectric()) {
+			gauge(graphics, 48, 152);
 		}
+	}
+
+	/** A flame or a battery that fills from below. Its full picture is to the right of the empty one. */
+	private void gauge(GuiGraphics graphics, int y, int u) {
+		int height = (int) Math.ceil(14 * menu.fuel());
+		sprite(graphics, leftPos + 82, topPos + y, u, SLOT_V, 14, 14);
+		sprite(graphics, leftPos + 82, topPos + y + 14 - height, u + 14, SLOT_V + 14 - height, 14, height);
 	}
 
 	private void renderProgress(GuiGraphics graphics) {
@@ -108,7 +116,7 @@ public final class MachineScreen extends AbstractContainerScreen<MachineMenu> {
 		}
 
 		int x = leftPos + (kind == MachineKind.CRAFTER ? 123 : kind.hasPath() ? 84 : 26);
-		int y = topPos + (kind.fuelSlot() >= 0 ? 22 : kind.hasPath() ? 39 : 60);
+		int y = topPos + (kind.fuelSlot() >= 0 ? 22 : kind.isElectric() ? 30 : kind.hasPath() ? 39 : 60);
 		sprite(graphics, x, y, 104, SLOT_V, ARROW_WIDTH, 16);
 		sprite(graphics, x, y, 128, SLOT_V, (int) Math.round(ARROW_WIDTH * menu.progress()), 16);
 	}
@@ -150,6 +158,11 @@ public final class MachineScreen extends AbstractContainerScreen<MachineMenu> {
 			return;
 		}
 
+		if (menu.kind().isElectric()) {
+			renderSupply(graphics);
+			return;
+		}
+
 		double rpm = Math.abs(ClientKinetics.rpm(machine));
 		double stress = ClientKinetics.stress(machine);
 		graphics.drawString(font, Component.translatable(KEY + "speed", String.format(Locale.ROOT, "%.0f", rpm)), 12, STATUS_Y + 4,
@@ -174,6 +187,18 @@ public final class MachineScreen extends AbstractContainerScreen<MachineMenu> {
 
 		graphics.drawString(font, text, 12, STATUS_Y + 15, Panels.GREY);
 		Panels.bar(graphics, 12, STATUS_Y + 27, 152, 3, stress, Panels.loadColor(stress));
+	}
+
+	/** What an electric machine shows instead of speed and torque. */
+	private void renderSupply(GuiGraphics graphics) {
+		boolean powered = menu.fuel() > 0;
+		double kilowatts = Appliance.FURNACE.watts() / 1000;
+		graphics.drawString(font, Component.translatable(KEY + "power", String.format(Locale.ROOT, "%.0f", kilowatts)), 12, STATUS_Y + 4, Panels.WHITE);
+		Component charge = Component.translatable(KEY + "charge", String.format(Locale.ROOT, "%.0f", 100 * menu.fuel()));
+		graphics.drawString(font, charge, 164 - font.width(charge), STATUS_Y + 4, powered ? Panels.WHITE : Panels.YELLOW);
+		graphics.drawString(font, Component.translatable(KEY + (!powered ? "no_power" : menu.isBusy() ? "busy" : "idle")), 12, STATUS_Y + 15,
+				powered ? Panels.GREY : Panels.YELLOW);
+		Panels.bar(graphics, 12, STATUS_Y + 27, 152, 3, menu.fuel(), Panels.BRASS);
 	}
 
 	@Override
@@ -207,7 +232,7 @@ public final class MachineScreen extends AbstractContainerScreen<MachineMenu> {
 		}
 
 		if (mouseY >= topPos + STATUS_Y + 25 && mouseY < topPos + STATUS_Y + 32 && mouseX >= leftPos + 12 && mouseX < leftPos + 164) {
-			graphics.setComponentTooltipForNextFrame(font, List.of(Component.translatable(KEY + "load_hint")), mouseX, mouseY);
+			graphics.setComponentTooltipForNextFrame(font, List.of(Component.translatable(KEY + (menu.kind().isElectric() ? "charge_hint" : "load_hint"))), mouseX, mouseY);
 		}
 	}
 }

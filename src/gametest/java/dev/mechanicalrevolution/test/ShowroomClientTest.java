@@ -11,6 +11,8 @@ import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 
+import dev.mechanicalrevolution.blockentity.electric.InsulatorBlockEntity;
+import dev.mechanicalrevolution.blockentity.power.AccumulatorBlockEntity;
 import dev.mechanicalrevolution.registry.DecorBlocks;
 import dev.mechanicalrevolution.registry.ModBlocks;
 
@@ -58,6 +60,12 @@ public class ShowroomClientTest implements FabricClientGameTest {
 			picture(context, world, "warehouse", "tp @a 503 -56 8 170 25");
 			build(world, "assembly_scene", new BlockPos(540, -60, 0));
 			picture(context, world, "assembly_line", "tp @a 545 -55 10 170 22");
+			build(world, "tracker_scene", new BlockPos(580, -60, 0));
+			picture(context, world, "solar_trackers", "tp @a 583 -55 7 170 25");
+			build(world, "wire_line", new BlockPos(620, -60, 0));
+			picture(context, world, "wires", "tp @a 625 -56 8 170 20");
+			build(world, "furnace_scene", new BlockPos(660, -60, 0));
+			picture(context, world, "electric_furnace", "tp @a 662 -56 8 180 25");
 		}
 	}
 
@@ -67,6 +75,20 @@ public class ShowroomClientTest implements FabricClientGameTest {
 
 			for (GuideGameTest.Placed placed : GuideGameTest.scene(scene, corner)) {
 				level.setBlock(placed.pos(), placed.state(), Block.UPDATE_ALL);
+			}
+
+			InsulatorBlockEntity last = null;
+
+			for (GuideGameTest.Placed placed : GuideGameTest.scene(scene, corner)) {
+				if (level.getBlockEntity(placed.pos()) instanceof AccumulatorBlockEntity battery) {
+					battery.charge(battery.capacity());
+				} else if (level.getBlockEntity(placed.pos()) instanceof InsulatorBlockEntity insulator) {
+					if (last != null) {
+						InsulatorBlockEntity.connect(last, insulator, Integer.MAX_VALUE);
+					}
+
+					last = insulator;
+				}
 			}
 		});
 	}

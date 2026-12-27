@@ -226,13 +226,6 @@ def generator():
     return result
 
 
-def accumulator():
-    result = [bar((1, 0, 1), (15, 2, 15), "frame"), bar((1.6, 2, 1.6), (14.4, 13, 14.4), "cell", uv=face_uv),
-              bar((1, 12.4, 1), (15, 13.8, 15), "black_plate")]
-    result += cylinder(1.6, 13.8, 16, "copper", axis="y", centre=(4.4, 8)) + cylinder(1.6, 13.8, 16, "steel", axis="y", centre=(11.6, 8))
-    return result
-
-
 def creative_motor():
     result = [flange("north"), flange("south"), bar((3, 0, 3), (13, 2.6, 13), "hazard")]
     result += cylinder(5.6, 1.4, 14.6, "purple", axis="z") + cylinder(6.2, 3, 5, "brass", axis="z")
@@ -266,7 +259,7 @@ def block_models():
                "hand_crank": build(hand_crank_base(), "planks"), "windmill": build(windmill_base(), "planks"),
                "steam_boiler": build(steam_boiler(), "copper_plate"), "steam_engine": build(steam_engine(), "frame"),
                "combustion_engine": build(combustion_engine(), "plate"), "electric_motor": build(electric_motor(), "blue"),
-               "generator": build(generator(), "green"), "accumulator": build(accumulator(), "cell"),
+               "generator": build(generator(), "green"),
                "creative_motor": build(creative_motor(), "purple")}
     result |= {name: build(elements, "wire") for name, elements in cable_parts().items()}
 
@@ -309,6 +302,6 @@ def block_state(name, states):
     if name == "power_cable":
         return states.cable_state("power_cable_arm", {"": "power_cable_core"})
     if name in ("speed_controller", "rotation_sensor", "hand_crank", "windmill", "steam_boiler", "steam_engine", "combustion_engine",
-                "electric_motor", "generator", "accumulator", "creative_motor"):
+                "electric_motor", "generator", "creative_motor"):
         return states.facing_state({"": name})
     return None

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "P": "mechanical_revolution:solar_panel",
+    "R": "mechanical_revolution:steel_rod",
+    "U": "mechanical_revolution:control_unit",
+    "S": "mechanical_revolution:steel_casing"
+  },
+  "pattern": [
+    "PPP",
+    "RUR",
+    " S "
+  ],
+  "result": {
+    "count": 1,
+    "id": "mechanical_revolution:solar_tracker"
+  }
+}

@@ -221,13 +221,26 @@ def screw(seed):
     return result
 
 
+def hum(seed):
+    """Coils that are heated: the even overtones of the mains, a little buzz and a soft crackle."""
+    random = np.random.default_rng(1500 + seed)
+    size = int(RATE * 0.75)
+    time = np.arange(size) / RATE
+    base = 100 + 0.6 * seed
+    tone = sum(strength * np.sin(2 * np.pi * base * partial * time + 1.3 * partial) for partial, strength in ((1, 0.6), (2, 0.42), (3, 0.2), (4, 0.16), (6, 0.1), (9, 0.05)))
+    result = tone * (1 + 0.12 * np.sin(2 * np.pi * 7 * time)) * swell(size, 0.12, 0.3) + 0.05 * band(0.75, 2000, 6000, random) * swell(size, 0.1, 0.3)
+    for _ in range(4):
+        mix(result, ring(0.03, [(2700 + 900 * random.random(), 0.3, 0.004)], random), 0.1 + 0.5 * random.random(), 0.25)
+    return result
+
+
 SOUNDS = {"entity.train.horn": ("entity/horn", horn, 1), "entity.train.clack": ("entity/clack", clack, 3), "item.wrench.use": ("item/wrench", ratchet, 3), "item.forge_hammer.strike": ("item/forge_hammer", clang, 3),
           "block.part.break": ("block/part_break", snap, 2), "block.network.overload": ("block/overload", overload, 1),
           "block.boiler.steam": ("block/steam", steam, 2), "block.steam_engine.stroke": ("block/chuff", chuff, 3),
           "block.engine.run": ("block/engine", engine, 3), "block.press.strike": ("block/press", strike, 3),
           "block.machine.grind": ("block/grind", grind, 3), "block.saw.cut": ("block/saw", saw, 3),
           "block.machine.clunk": ("block/clunk", clunk, 3), "block.packer.tape": ("block/tape", tape, 3),
-          "block.assembler.screw": ("block/screw", screw, 3)}
+          "block.assembler.screw": ("block/screw", screw, 3), "block.electric.hum": ("block/hum", hum, 3)}
 
 
 def main():

@@ -20,8 +20,9 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 import dev.mechanicalrevolution.block.SimpleEntityBlock;
+import dev.mechanicalrevolution.block.electric.Electronics;
 
-/** A panel on the side of a machine that shows everybody what its instruments say, or how strong a redstone signal is. */
+/** An electric panel on the side of a machine that shows everybody what its instruments say, or how strong a redstone signal is. */
 public class DisplayBoardBlock extends SimpleEntityBlock {
 	/** Side from which it can be read. The machine is behind it. */
 	public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
@@ -29,12 +30,12 @@ public class DisplayBoardBlock extends SimpleEntityBlock {
 
 	public DisplayBoardBlock(Properties properties, Supplier<? extends BlockEntityType<?>> type) {
 		super(properties, type);
-		registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH));
+		registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(Electronics.RUNNING, false));
 	}
 
 	@Override
 	protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-		builder.add(FACING);
+		builder.add(FACING, Electronics.RUNNING);
 	}
 
 	@Override

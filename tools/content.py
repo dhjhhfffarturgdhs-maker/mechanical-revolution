@@ -5,6 +5,7 @@ Every entry carries its Ukrainian and Russian texts, so nothing can be added wit
 
 import content_aviation
 import content_decor
+import content_electric
 import content_extras
 import content_factory
 import content_goals
@@ -16,7 +17,7 @@ import content_power
 import content_works
 
 NAMESPACE = "mechanical_revolution"
-PARTS = (content_power, content_machines, content_logistics, content_motion, content_aviation, content_extras, content_works, content_factory, content_goals, content_decor, content_guide)
+PARTS = (content_power, content_machines, content_logistics, content_motion, content_aviation, content_extras, content_works, content_factory, content_electric, content_goals, content_decor, content_guide)
 
 # id: (Ukrainian name, Russian name, Ukrainian explanation, Russian explanation)
 BLOCKS = {

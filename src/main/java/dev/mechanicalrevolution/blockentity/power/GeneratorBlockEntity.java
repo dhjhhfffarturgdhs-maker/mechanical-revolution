@@ -12,6 +12,7 @@ import net.minecraft.world.level.storage.ValueOutput;
 import dev.mechanicalrevolution.blockentity.Inspectable;
 import dev.mechanicalrevolution.blockentity.KineticBlockEntity;
 import dev.mechanicalrevolution.blockentity.ServerTicking;
+import dev.mechanicalrevolution.electric.PowerPlug;
 import dev.mechanicalrevolution.mechanics.MechanicalLoad;
 import dev.mechanicalrevolution.power.Generator;
 import dev.mechanicalrevolution.registry.ModBlockEntities;
@@ -19,7 +20,7 @@ import dev.mechanicalrevolution.registry.ModBlockEntities;
 /** Charges accumulators. The faster it turns, the more it yields and the harder it is to turn. */
 public class GeneratorBlockEntity extends KineticBlockEntity implements ServerTicking, Inspectable {
 	private final Generator generator = new Generator(12_000, 512);
-	private final ElectricGrid grid = new ElectricGrid();
+	private final PowerPlug plug = new PowerPlug();
 	private double output;
 
 	public GeneratorBlockEntity(BlockPos pos, BlockState state) {
@@ -33,11 +34,11 @@ public class GeneratorBlockEntity extends KineticBlockEntity implements ServerTi
 
 	@Override
 	public void serverTick(ServerLevel level) {
-		grid.update(level, worldPosition);
-		double free = grid.free();
+		plug.update(level, worldPosition);
+		double free = plug.free();
 		generator.setExcitation(free > 0 ? 1 : 0);
 		output = generator.electricPower(omega());
-		grid.charge(output * 0.05);
+		plug.charge(output * 0.05);
 
 		if (level.getGameTime() % 20 == 0) {
 			sync();

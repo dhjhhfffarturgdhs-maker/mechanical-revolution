@@ -3,7 +3,6 @@ package dev.mechanicalrevolution.mechanics;
 import java.util.Arrays;
 import java.util.List;
 
-import org.jetbrains.annotations.Nullable;
 
 /**
  * A set of parts that are geared together and therefore share a single degree of freedom.
