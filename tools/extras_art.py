@@ -204,7 +204,28 @@ def reach_extender():
     return sprite.image
 
 
-ITEMS = {"goggles": goggles, "reach_extender": reach_extender}
+def radio_remote():
+    """A small box with an antenna, a red button and a brass grille."""
+    sprite = Sprite("radio_remote")
+    for x, y in ((11, 0), (11, 1), (11, 2), (11, 3), (11, 4)):
+        sprite.set(x, y, "steel", 6)
+        sprite.set(x + 1, y, "steel", 3)
+    sprite.fill(3, 4, 13, 15, "carbon", 0)
+    sprite.fill(4, 5, 12, 14, "steel", 3)
+    sprite.bevel(4, 5, 12, 14, "steel", 5, 1)
+    sprite.fill(6, 10, 10, 13, "red", 1)
+    sprite.fill(6, 10, 9, 12, "red", 4)
+    sprite.fill(6, 10, 8, 10, "red", 6)
+    for x in (6, 8, 10):
+        for y in (7, 8):
+            sprite.set(x, y, "brass", 5)
+            sprite.set(x + 1 if x < 10 else x, y, "carbon", 1 if x < 10 else 2)
+    sprite.set(5, 6, "green", 5)
+    sprite.fill(11, 1, 11, 1, "red", 5)
+    return sprite.image
+
+
+ITEMS = {"goggles": goggles, "reach_extender": reach_extender, "radio_remote": radio_remote}
 
 
 # --------------------------------------------------------------------------------------------------- equipment

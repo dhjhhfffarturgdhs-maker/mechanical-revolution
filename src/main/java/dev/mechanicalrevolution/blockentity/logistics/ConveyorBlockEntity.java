@@ -307,6 +307,13 @@ public class ConveyorBlockEntity extends KineticBlockEntity implements ServerTic
 		return ItemStack.EMPTY;
 	}
 
+	/** Exchanges an item on the belt for another one, for example because it has been washed on its way. */
+	public void exchange(Cargo<ItemStack> cargo, ItemStack stack) {
+		cargo.setLoad(stack);
+		changed = true;
+		setChanged();
+	}
+
 	/** Turns a position on the belt into one in the world. */
 	public Vec3 place(double position, double side) {
 		ConveyorShape.Point point = shape().at(position, side);

@@ -29,9 +29,18 @@ public class RadioLinkBlockEntity extends SyncedBlockEntity implements ServerTic
 		super(ModBlockEntities.RADIO_LINK, pos, state);
 	}
 
+	private static RadioChannels<BlockPos> air(ServerLevel level) {
+		return AIR.computeIfAbsent(level, key -> new RadioChannels<>(BlockPos::distSqr, RANGE));
+	}
+
+	/** Sends a signal for a moment from any place. */
+	public static void transmit(ServerLevel level, BlockPos from, int channel, int strength) {
+		air(level).send(channel, from, strength, level.getGameTime());
+	}
+
 	@Override
 	public void serverTick(ServerLevel level) {
-		RadioChannels<BlockPos> air = AIR.computeIfAbsent(level, key -> new RadioChannels<>(BlockPos::distSqr, RANGE));
+		RadioChannels<BlockPos> air = air(level);
 		BlockState state = getBlockState();
 		long time = level.getGameTime();
 

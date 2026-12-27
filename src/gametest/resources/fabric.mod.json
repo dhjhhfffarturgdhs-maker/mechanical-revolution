@@ -11,6 +11,7 @@
 			"dev.mechanicalrevolution.test.KineticGameTest",
 			"dev.mechanicalrevolution.test.MachineGameTest",
 			"dev.mechanicalrevolution.test.LogisticsGameTest",
+			"dev.mechanicalrevolution.test.DeviceGameTest",
 			"dev.mechanicalrevolution.test.MotionGameTest",
 			"dev.mechanicalrevolution.test.AviationGameTest",
 			"dev.mechanicalrevolution.test.GuideGameTest"

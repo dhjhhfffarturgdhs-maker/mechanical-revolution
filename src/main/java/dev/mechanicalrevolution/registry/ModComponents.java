@@ -2,10 +2,13 @@ package dev.mechanicalrevolution.registry;
 
 import java.util.List;
 
+import com.mojang.serialization.Codec;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.codec.ByteBufCodecs;
 
 import dev.mechanicalrevolution.MechanicalRevolution;
 import dev.mechanicalrevolution.blockentity.fluid.StoredFluid;
@@ -27,6 +30,11 @@ public final class ModComponents {
 	public static final DataComponentType<BlockPos> FIRST_CORNER = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE,
 			MechanicalRevolution.id("first_corner"), DataComponentType.<BlockPos>builder().persistent(BlockPos.CODEC)
 					.networkSynchronized(BlockPos.STREAM_CODEC).build());
+
+	/** Radio channel of a remote control. */
+	public static final DataComponentType<Integer> CHANNEL = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE,
+			MechanicalRevolution.id("channel"), DataComponentType.<Integer>builder().persistent(Codec.INT)
+					.networkSynchronized(ByteBufCodecs.VAR_INT).build());
 
 	private ModComponents() {
 	}

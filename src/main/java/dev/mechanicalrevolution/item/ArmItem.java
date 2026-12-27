@@ -30,15 +30,21 @@ public class ArmItem extends BlockItem {
 		super(block, properties);
 	}
 
+	/** Whether an arm can learn the clicked block, because something can be put in or taken out there. */
+	static boolean isPlace(UseOnContext context) {
+		Level level = context.getLevel();
+		BlockPos pos = context.getClickedPos();
+		return context.getPlayer() != null && !context.getPlayer().isSecondaryUseActive() && (level.getBlockEntity(pos) instanceof ConveyorBlockEntity
+				|| ItemStorage.SIDED.find(level, pos, context.getClickedFace()) != null);
+	}
+
 	@Override
 	public InteractionResult useOn(UseOnContext context) {
 		Level level = context.getLevel();
 		BlockPos pos = context.getClickedPos();
 		Player player = context.getPlayer();
-		boolean useful = level.getBlockEntity(pos) instanceof ConveyorBlockEntity
-				|| ItemStorage.SIDED.find(level, pos, context.getClickedFace()) != null;
 
-		if (!useful || player == null || player.isSecondaryUseActive()) {
+		if (!isPlace(context)) {
 			return super.useOn(context);
 		}
 

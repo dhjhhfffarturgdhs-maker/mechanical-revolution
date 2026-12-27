@@ -23,7 +23,8 @@ def scene(name, caption, text, turn=0):
 
 LETTERS = {"#": "airframe", "C": "cockpit", "S": "passenger_seat", "W": "wing", "a": "aileron", "T": "tailplane", "e": "elevator", "F": "tail_fin",
            "r": "rudder", "E": "piston_engine", "X": "turbine_engine", "p": "propeller", "P": "large_propeller", "M": "main_rotor", "t": "tail_rotor",
-           "o": "landing_gear", "=": "landing_skid", "f": "aircraft_tank", "B": "envelope", "R": "red_envelope"}
+           "o": "landing_gear", "=": "landing_skid", "f": "aircraft_tank", "B": "envelope", "R": "red_envelope", "O": "drive_wheel", "u": "pontoon",
+           "K": "steel_container", "D": "drill", "h": "red_airframe", "y": "yellow_airframe", "b": "blue_airframe", "w": "white_airframe"}
 
 
 def aircraft(name, caption, layers, turn=0):
@@ -35,7 +36,7 @@ def aircraft(name, caption, layers, turn=0):
                 if letter == " ":
                     continue
                 block = LETTERS[letter]
-                if block in ("airframe", "aircraft_tank", "envelope", "red_envelope"):
+                if block.endswith(("airframe", "envelope", "_tank")):
                     properties = {}
                 elif block == "tail_rotor":
                     properties = {"facing": "east"}
@@ -324,6 +325,20 @@ scene("fan_wind", ("Вентилятор піднімає все, що над н
 2 3 0 steel_grate half=bottom
 """)
 
+scene("fan_wash", ("Вітер крізь воду миє предмети на конвеєрі", "Ветер сквозь воду моет предметы на конвейере"), """
+0 0 0 steel_shaft axis=x
+1 0 0 fan facing=east
+2 0 0 ~water
+3 0 -1 conveyor facing=south,shape=straight
+3 0 0 conveyor facing=south,shape=straight
+3 0 1 conveyor facing=south,shape=straight
+3 0 2 crate facing=south
+2 -1 0 concrete_panel
+1 0 1 concrete_panel
+2 0 1 concrete_panel
+2 0 -1 concrete_panel
+""")
+
 # ---------------------------------------------------------------------------------------- transport and automation
 
 scene("conveyor_line", ("Поворот утворюється сам", "Поворот образуется сам"), """
@@ -486,6 +501,149 @@ def _airship():
 
 
 aircraft("airship", ("Дирижабль: порожнистий балон і гондола з двома двигунами", "Дирижабль: полый баллон и гондола с двумя двигателями"), _airship(), turn=150)
+
+# ------------------------------------------------------------------------------------------- vehicles and boats
+
+CAR = [(0, -2, "hEh", "hfh", "hCh", "hhh", "hSh")]
+aircraft("car_body", ("Днище: двигун, бак, кабіна й крісло", "Днище: двигатель, бак, кабина и кресло"), CAR, turn=150)
+aircraft("car", ("Чотири ведучі колеса під кутами", "Четыре ведущих колеса под углами"), CAR + [(-1, -2, "O O", "   ", "   ", "   ", "O O")], turn=150)
+aircraft("miner", ("Бурова вантажівка: два бури й чотири контейнери", "Буровой грузовик: два бура и четыре контейнера"),
+         [(0, -3, "D D", "yCy", "yEy", "yfy", "yyy", "yyy"), (1, 1, "K K", "K K"), (-1, -2, "O O", "   ", "   ", "   ", "O O")], turn=150)
+DECK = (0, -3, " w ", "wCw", "wSw", "wfw", "www", " w ")
+aircraft("boat_deck", ("Палуба з вузьким носом і кормою", "Палуба с узкими носом и кормой"), [DECK], turn=150)
+aircraft("boat", ("Поплавці під палубою, двигун і гвинт на кормі", "Поплавки под палубой, двигатель и винт на корме"),
+         [DECK, (1, 1, "E", "p"), (-1, -3, "u u", "u u", "   ", "   ", "u u", "u u")], turn=150)
+
+# ---------------------------------------------------------------------------------------- signals and new logistics
+
+scene("chute_line", ("Предмети падають з ящика просто в прес", "Предметы падают из ящика прямо в пресс"), """
+0 3 0 crate facing=south
+0 2 0 chute powered=false
+0 1 0 chute powered=false
+0 0 0 press facing=south
+-1 0 0 steel_shaft axis=x
+0 0 1 conveyor facing=south,shape=straight
+0 0 2 conveyor facing=south,shape=straight
+""")
+scene("catapult_line", ("Конвеєр подає, катапульта кидає в контейнер", "Конвейер подаёт, катапульта бросает в контейнер"), """
+-2 1 0 conveyor facing=east,shape=straight
+-1 1 0 conveyor facing=east,shape=straight
+-2 0 0 industrial_bricks
+-1 0 0 industrial_bricks
+0 0 0 catapult facing=east
+0 0 -1 steel_shaft axis=z
+0 0 -2 electric_motor facing=south
+5 0 0 chute powered=false
+5 -1 0 steel_container facing=south
+""")
+scene("radio_scene", ("Ліворуч передавач, праворуч приймач і лампа", "Слева передатчик, справа приёмник и лампа"), """
+0 0 0 minecraft:redstone_block
+0 1 0 radio_link facing=south,inverted=false,power=15
+4 0 0 riveted_steel
+4 1 0 radio_link facing=south,inverted=true,power=15
+5 0 0 riveted_steel
+5 1 0 industrial_lamp facing=up,lit=true
+""")
+scene("timer_scene", ("Лампа горить ще дві секунди після сигналу", "Лампа горит ещё две секунды после сигнала"), """
+0 0 0 concrete_tiles
+1 0 0 concrete_tiles
+2 0 0 concrete_tiles
+0 1 0 minecraft:redstone_block
+1 1 0 timer_relay facing=east,inverted=false,lit=true,powered=true
+2 1 0 industrial_lamp facing=up,lit=true
+""")
+scene("board_scene", ("Табло показує швидкість дробарки", "Табло показывает скорость дробилки"), """
+0 0 0 electric_motor facing=east
+1 0 0 crusher facing=north
+1 0 1 display_board facing=south
+2 0 0 steel_shaft axis=x
+""", turn=-20)
+
+# --------------------------------------------------------------------------------------------------- decoration
+
+scene("bricks_scene", ("Котельня з димарем", "Котельная с дымовой трубой"), """
+0 0 -1 industrial_bricks
+1 0 -1 industrial_bricks
+2 0 -1 industrial_bricks
+0 1 -1 industrial_bricks
+1 1 -1 industrial_bricks
+2 1 -1 industrial_bricks
+0 2 -1 industrial_bricks_slab type=bottom
+1 2 -1 industrial_bricks_slab type=bottom
+2 2 -1 industrial_bricks_slab type=bottom
+3 0 -1 sooty_bricks
+3 1 -1 sooty_bricks
+3 2 -1 sooty_bricks
+3 3 -1 sooty_bricks
+3 4 -1 sooty_bricks_slab type=bottom
+2 0 0 steam_boiler facing=south
+0 0 0 industrial_bricks_stairs facing=north,half=bottom,shape=straight
+1 0 0 industrial_bricks_stairs facing=north,half=bottom,shape=straight
+""")
+scene("concrete_scene", ("Підлога з плитки та стіна з панелей", "Пол из плитки и стена из панелей"), """
+0 0 0 concrete_tiles
+1 0 0 concrete_tiles
+2 0 0 concrete_tiles
+0 0 1 concrete_tiles
+1 0 1 concrete_tiles
+2 0 1 concrete_tiles
+0 1 0 concrete_panel
+1 1 0 concrete_panel
+2 1 0 concrete_panel
+0 2 0 concrete_panel
+1 2 0 concrete_panel
+2 2 0 concrete_panel
+0 0 2 concrete_tiles_stairs facing=north,half=bottom,shape=straight
+1 0 2 concrete_tiles_stairs facing=north,half=bottom,shape=straight
+2 0 2 concrete_tiles_stairs facing=north,half=bottom,shape=straight
+""")
+scene("roof_scene", ("Дах із мідної луски", "Крыша из медной чешуи"), """
+0 0 0 riveted_steel
+1 0 0 riveted_steel
+2 0 0 riveted_steel
+0 1 1 copper_tiles_stairs facing=north,half=bottom,shape=straight
+1 1 1 copper_tiles_stairs facing=north,half=bottom,shape=straight
+2 1 1 copper_tiles_stairs facing=north,half=bottom,shape=straight
+0 1 0 copper_tiles
+1 1 0 copper_tiles
+2 1 0 copper_tiles
+0 1 -1 copper_tiles_stairs facing=south,half=bottom,shape=straight
+1 1 -1 copper_tiles_stairs facing=south,half=bottom,shape=straight
+2 1 -1 copper_tiles_stairs facing=south,half=bottom,shape=straight
+0 2 0 copper_tiles_slab type=bottom
+1 2 0 copper_tiles_slab type=bottom
+2 2 0 copper_tiles_slab type=bottom
+""")
+scene("glass_scene", ("Блоки та шибки поруч", "Блоки и панели рядом"), """
+0 0 0 steel_casing
+1 0 0 industrial_glass_pane
+2 0 0 industrial_glass_pane
+3 0 0 steel_casing
+0 1 0 steel_casing
+1 1 0 industrial_glass_pane
+2 1 0 industrial_glass_pane
+3 1 0 steel_casing
+4 0 0 brass_glass
+4 1 0 brass_glass
+""")
+scene("ironwork_scene", ("Двері, драбина з люком, сітка та прути", "Дверь, лестница с люком, сетка и прутья"), """
+0 0 0 riveted_steel
+0 1 0 riveted_steel
+1 0 0 steel_door facing=south,half=lower,hinge=left,open=false
+1 1 0 steel_door facing=south,half=upper,hinge=left,open=false
+2 0 0 riveted_steel
+2 1 0 riveted_steel
+0 0 1 steel_ladder facing=south
+0 1 1 steel_ladder facing=south
+0 2 1 steel_trapdoor facing=south,half=bottom,open=false
+3 0 0 mesh_fence
+4 0 0 mesh_fence
+5 0 0 steel_bars
+6 0 0 steel_bars
+""")
+_colours = ("white", "light_gray", "gray", "black", "brown", "red", "orange", "yellow", "lime", "green", "cyan", "light_blue", "blue", "purple", "magenta", "pink")
+scene("painted_scene", ("Шістнадцять кольорів корпусу", "Шестнадцать цветов корпуса"),
+      "\n".join(f"{index % 4} {3 - index // 4} 0 {colour}_airframe" for index, colour in enumerate(_colours)))
 
 # ---------------------------------------------------------------------------------------------------- tutorials
 

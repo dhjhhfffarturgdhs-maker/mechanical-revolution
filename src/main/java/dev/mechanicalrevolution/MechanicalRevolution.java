@@ -8,6 +8,7 @@ import net.minecraft.resources.Identifier;
 import net.fabricmc.api.ModInitializer;
 
 import dev.mechanicalrevolution.fluid.ModFluids;
+import dev.mechanicalrevolution.item.ToolClicks;
 import dev.mechanicalrevolution.kinetic.KineticWorld;
 import dev.mechanicalrevolution.network.ModNetworking;
 import dev.mechanicalrevolution.recipe.ModRecipes;
@@ -48,5 +49,6 @@ public final class MechanicalRevolution implements ModInitializer {
 		ModOreGeneration.initialize();
 		ModNetworking.initialize();
 		KineticWorld.initialize();
+		ToolClicks.initialize();
 	}
 }

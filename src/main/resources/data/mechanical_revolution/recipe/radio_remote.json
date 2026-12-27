@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "R": "mechanical_revolution:steel_rod",
+    "U": "mechanical_revolution:control_unit",
+    "B": "#minecraft:buttons",
+    "P": "#c:plates/brass"
+  },
+  "pattern": [
+    " R",
+    "UB",
+    "PP"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mechanical_revolution:radio_remote"
+  }
+}

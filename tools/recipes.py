@@ -66,6 +66,8 @@ def extras(g):
 
     g.shaped("radio_link", 1, ["  R", " C ", "PUP"], {"R": rod, "C": own("copper_coil"), "P": brass, "U": own("control_unit")}, "redstone",
              unlocked_by=own("control_unit"))
+    g.shaped("radio_remote", 1, [" R", "UB", "PP"], {"R": rod, "U": own("control_unit"), "B": "#minecraft:buttons", "P": brass}, "equipment",
+             unlocked_by=own("control_unit"))
     g.shaped("timer_relay", 1, ["DGD", "PPP"], {"D": redstone, "G": own("brass_gear"), "P": plate}, "redstone", unlocked_by=own("brass_gear"))
     g.shaped("toggle_latch", 1, ["DCD", "PPP"], {"D": redstone, "C": own("copper_wire"), "P": plate}, "redstone", unlocked_by=own("copper_wire"))
     g.shaped("smooth_lever", 1, [" L ", "DGD", "PPP"], {"L": "minecraft:lever", "D": redstone, "G": own("steel_gear"), "P": plate}, "redstone",

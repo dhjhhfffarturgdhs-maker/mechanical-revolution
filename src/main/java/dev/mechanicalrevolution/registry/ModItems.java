@@ -23,6 +23,7 @@ import dev.mechanicalrevolution.MechanicalRevolution;
 import dev.mechanicalrevolution.item.ForgeHammerItem;
 import dev.mechanicalrevolution.item.ForgedItem;
 import dev.mechanicalrevolution.item.GuideBookItem;
+import dev.mechanicalrevolution.item.RadioRemoteItem;
 import dev.mechanicalrevolution.item.WelderItem;
 import dev.mechanicalrevolution.item.WrenchItem;
 
@@ -87,6 +88,8 @@ public final class ModItems {
 			DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.builder()
 					.add(Attributes.BLOCK_INTERACTION_RANGE, reach("block_reach"), EquipmentSlotGroup.OFFHAND)
 					.add(Attributes.ENTITY_INTERACTION_RANGE, reach("entity_reach"), EquipmentSlotGroup.OFFHAND).build()));
+
+	public static final Item RADIO_REMOTE = register("radio_remote", RadioRemoteItem::new, new Item.Properties().stacksTo(1));
 
 	public static final Item GUIDE_BOOK = register("guide_book", GuideBookItem::new, new Item.Properties().stacksTo(1));
 	public static final Item WELDER = register("welder", WelderItem::new, new Item.Properties().stacksTo(1));

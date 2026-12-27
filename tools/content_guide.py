@@ -1,5 +1,6 @@
 """Collects the pages of the encyclopedia and its texts (Phase 7)."""
-from guide import aviation, machines, materials, mechanics, power, transport, tutorials
+from content_decor import COLOURS, PANES
+from guide import aviation, extras, machines, materials, mechanics, power, transport, tutorials
 from guide.page import SECTIONS
 from guide.scenes import SCENES
 
@@ -13,15 +14,17 @@ USED_DIRECTLY = {"guide_book"}
 
 # id: (icon, Ukrainian, Russian, pages)
 CATEGORIES_OF_GUIDE = {
-    "lessons": ("guide_book", "Уроки", "Уроки", tutorials.PAGES),
-    "mechanics": ("steel_cogwheel", "Механічні деталі", "Механические детали", mechanics.PAGES),
+    "lessons": ("guide_book", "Уроки", "Уроки", [*tutorials.PAGES[:-1], *extras.LESSONS, tutorials.PAGES[-1]]),
+    "mechanics": ("steel_cogwheel", "Механічні деталі", "Механические детали", [*mechanics.PAGES, *extras.EQUIPMENT]),
     "power": ("water_wheel", "Джерела енергії", "Источники энергии", power.PAGES),
     "machines": ("press", "Промислові машини", "Промышленные машины", machines.PAGES),
     "transport": ("conveyor", "Транспорт", "Транспорт", transport.TRANSPORT),
-    "automation": ("mechanical_arm", "Автоматизація", "Автоматизация", transport.AUTOMATION),
+    "automation": ("mechanical_arm", "Автоматизація", "Автоматизация", [*transport.AUTOMATION, *extras.LOGISTICS]),
+    "signals": ("radio_link", "Сигнали", "Сигналы", extras.SIGNALS),
     "fluids": ("fluid_tank", "Рідини", "Жидкости", transport.FLUIDS),
+    "vehicles": ("drive_wheel", "Автомобілі", "Автомобили", extras.VEHICLES),
     "aviation": ("propeller", "Авіація", "Авиация", aviation.PAGES),
-    "decoration": ("industrial_lamp", "Декор", "Декор", materials.DECORATION),
+    "decoration": ("industrial_lamp", "Декор", "Декор", [*materials.DECORATION, *extras.decoration(COLOURS)]),
     "materials": ("brass_ingot", "Матеріали", "Материалы", materials.MATERIALS),
 }
 PAGES = [entry | {"category": category} for category, (_, _, _, pages) in CATEGORIES_OF_GUIDE.items() for entry in pages]
@@ -50,6 +53,7 @@ GUIDE = {
     "recipe.bench": ("Верстак", "Верстак"),
     "recipe.furnace": ("Піч", "Печь"),
     "recipe.blast_furnace": ("Плавильна піч", "Плавильная печь"),
+    "recipe.stonecutter": ("Каменеріз", "Камнерез"),
     "recipe.fluid": ("%s, мілівідер: %s", "%s, милливёдер: %s"),
     "recipe.chance": ("з імовірністю %s %%", "с вероятностью %s %%"),
     "number.max_rpm": ("Найбільша швидкість: %s об/хв", "Наибольшая скорость: %s об/мин"),
@@ -72,7 +76,7 @@ for _page in PAGES:
         GUIDE[f"page.{_page['name']}.step{_number}"] = _step[:2]
 
 KEYS = {"guide": ("Енциклопедія інженера", "Энциклопедия инженера")}
-SAME_IN_BOTH = {"5. Ваша фабрика", "Вал", "Уроки", "Транспорт", "Декор", "Назад", "Характеристики", "Верстак", "Цинк", "Латунь", "Сталь"}
+SAME_IN_BOTH = {"5. Ваша фабрика", "Вал", "Уроки", "Транспорт", "Декор", "Назад", "Характеристики", "Верстак", "Цинк", "Латунь", "Сталь", "Бетон"}
 
 
 def used_scenes():
@@ -91,12 +95,16 @@ def connected(blocks):
     tanks = {"fluid_tank", "drum", "fluid_distributor", "aircraft_tank", "steam_boiler", "combustion_engine", "mixer", "washing_machine", "centrifuge"}
     electric = {"power_cable", "generator", "accumulator", "electric_motor"}
     for entry in blocks:
-        if entry["block"] not in pipes | {"power_cable"}:
+        if entry["block"] not in pipes | {"power_cable", *PANES}:
             continue
         for side, (dx, dy, dz) in sides.items():
             x, y, z = entry["at"]
             other = places.get((x + dx, y + dy, z + dz))
             if not other:
+                continue
+            if entry["block"] in PANES:
+                if not dy:
+                    entry["properties"][side] = "true"  # Our scenes only put full blocks or other panes beside them.
                 continue
             if entry["block"] == "power_cable":
                 joined = other["block"] in electric
