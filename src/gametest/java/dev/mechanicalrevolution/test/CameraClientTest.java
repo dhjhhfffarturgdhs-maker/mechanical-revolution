@@ -29,9 +29,7 @@ public class CameraClientTest implements FabricClientGameTest {
 	@Override
 	public void runTest(ClientGameTestContext context) {
 		try (TestSingleplayerContext world = context.worldBuilder().create()) {
-			world.getClientWorld().waitForChunksRender();
-			world.getServer().runCommand("gamemode creative @a");
-			world.getServer().runCommand("time set noon");
+			ShowroomClientTest.prepare(context, world, "creative");
 			ShowroomClientTest.build(world, "car", new BlockPos(-5, -60, 9));
 			ShowroomClientTest.build(world, "bricks_scene", new BlockPos(4, -60, 13));
 			ShowroomClientTest.build(world, "solar_field", new BlockPos(-6, -60, 17));
@@ -39,9 +37,9 @@ public class CameraClientTest implements FabricClientGameTest {
 			world.getServer().runCommand("summon minecraft:villager 4.5 -60 8.5 {NoAI:1b,Rotation:[160f,0f]}");
 			world.getServer().runCommand("summon minecraft:creeper 7.5 -60 11.5 {NoAI:1b,Rotation:[140f,0f]}");
 			world.getServer().runOnServer(server -> screens(server.overworld()));
-			world.getServer().runCommand("tp @a 2.5 -60 3.6 180 -8");
+			world.getServer().runCommand("tp @a 2.5 -60 4.2 180 0");
 			context.waitTicks(120);
-			ShowroomClientTest.shoot(context, "camera-wall");
+			context.takeScreenshot("camera-wall");
 			WindowClientTest.click(context, BATTERY.offset(2, 0, 0));
 			context.waitTicks(40);
 			check(context.computeOnClient(minecraft -> minecraft.screen instanceof MonitorScreen), "the monitor has no window");
@@ -50,12 +48,12 @@ public class CameraClientTest implements FabricClientGameTest {
 			context.clickScreenButton("screen.mechanical_revolution.monitor.large");
 			context.waitTicks(10);
 			check(context.computeOnClient(minecraft -> minecraft.screen instanceof CameraViewScreen), "the picture does not fill the screen");
-			ShowroomClientTest.shoot(context, "camera-full");
+			context.takeScreenshot("camera-full");
 			WindowClientTest.close(context);
 			WindowClientTest.close(context);
 			check(context.computeOnClient(minecraft -> minecraft.screen == null && minecraft.getCameraEntity() == minecraft.player
 					&& !minecraft.options.hideGui), "the player does not look through his own eyes again");
-			ShowroomClientTest.shoot(context, "camera-after");
+			context.takeScreenshot("camera-after");
 			world.getServer().runCommand("time set midnight");
 			WindowClientTest.click(context, BATTERY.offset(1, 1, 0));
 			context.waitTicks(120);

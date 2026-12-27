@@ -85,8 +85,11 @@ public class AviationGameTest {
 		});
 		helper.runAfterDelay(800, () -> {
 			helper.assertTrue(aircraft.getY() < start + 0.5, "still " + (aircraft.getY() - start) + " blocks high");
-			helper.assertTrue(aircraft.park(null), "cannot be parked");
+			BlockPos down = aircraft.blockPosition();
+			helper.assertTrue(aircraft.park(null), "cannot be parked: " + aircraft.describeSituation());
 			helper.assertTrue(aircraft.isRemoved(), "the entity is still there");
+			helper.assertTrue(BlockPos.betweenClosedStream(down.offset(-2, -2, -2), down.offset(2, 2, 2))
+					.anyMatch(pos -> helper.getLevel().getBlockState(pos).is(ModBlocks.COCKPIT)), "there is no cockpit where it has landed");
 			helper.succeed();
 		});
 	}
@@ -115,10 +118,8 @@ public class AviationGameTest {
 		helper.setBlock(post.south(), ModBlocks.STEEL_TRUSS);
 		BlockPos seat = post.south(2);
 		helper.setBlock(seat, towards(ModBlocks.PASSENGER_SEAT, Direction.SOUTH));
-		SeatEntity place = new SeatEntity(helper.getLevel(), null, helper.absolutePos(seat));
-		helper.getLevel().addFreshEntity(place);
 		Pig passenger = helper.spawnWithNoFreeWill(EntityType.PIG, seat);
-		passenger.startRiding(place);
+		helper.assertTrue(SeatEntity.sit(helper.getLevel(), helper.absolutePos(seat), passenger), "the pig cannot sit down");
 		helper.setBlock(hinge.below(), ModBlocks.CREATIVE_MOTOR.defaultBlockState().setValue(FacingKineticBlock.FACING, Direction.UP));
 		helper.getBlockEntity(hinge.below(), CreativeMotorBlockEntity.class).setValue(256);
 		helper.runAfterDelay(20, () -> helper.setBlock(hinge.west(), Blocks.REDSTONE_BLOCK));

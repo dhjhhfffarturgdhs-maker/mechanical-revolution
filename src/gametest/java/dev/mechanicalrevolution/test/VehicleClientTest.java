@@ -21,9 +21,7 @@ public class VehicleClientTest implements FabricClientGameTest {
 	@Override
 	public void runTest(ClientGameTestContext context) {
 		try (TestSingleplayerContext world = context.worldBuilder().create()) {
-			world.getClientWorld().waitForChunksRender();
-			world.getServer().runCommand("gamemode creative @a");
-			world.getServer().runCommand("time set noon");
+			ShowroomClientTest.prepare(context, world, "creative");
 			ShowroomClientTest.build(world, "car", new BlockPos(0, -60, 0));
 			drive(context, world, "car", new BlockPos(1, -59, 2), options -> options.keyUp, 80, 8);
 			ShowroomClientTest.build(world, "helicopter", new BlockPos(60, -60, 0));
@@ -47,7 +45,7 @@ public class VehicleClientTest implements FabricClientGameTest {
 		Vec3 start = context.computeOnClient(minecraft -> minecraft.player.position());
 		context.runOnClient(minecraft -> minecraft.options.setCameraType(CameraType.THIRD_PERSON_BACK));
 		context.getInput().holdKeyFor(key, ticks);
-		ShowroomClientTest.shoot(context, "vehicle-" + name);
+		context.takeScreenshot("vehicle-" + name);
 		double way = context.computeOnClient(minecraft -> minecraft.player.position().distanceTo(start));
 		check(way > least, name + ": has only moved " + way + " blocks");
 		world.getServer().runCommand("ride @a dismount");

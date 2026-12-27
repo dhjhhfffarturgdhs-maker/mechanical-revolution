@@ -91,7 +91,9 @@ public class GuideGameTest {
 			Map<BlockPos, KineticBlockEntity> turning = new LinkedHashMap<>();
 
 			for (Placed placed : blocks) {
-				if (helper.getLevel().getBlockEntity(helper.absolutePos(placed.pos)) instanceof KineticBlockEntity kinetic) {
+				// An accumulator belongs to the same family as machines, but nothing in it turns.
+				if (!placed.state.is(ModBlocks.ACCUMULATOR)
+						&& helper.getLevel().getBlockEntity(helper.absolutePos(placed.pos)) instanceof KineticBlockEntity kinetic) {
 					turning.put(placed.pos, kinetic);
 				}
 			}

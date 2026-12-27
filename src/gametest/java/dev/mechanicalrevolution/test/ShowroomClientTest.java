@@ -12,7 +12,6 @@ import net.minecraft.world.level.block.Blocks;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
-import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
 
 import dev.mechanicalrevolution.blockentity.electric.InsulatorBlockEntity;
 import dev.mechanicalrevolution.blockentity.fluid.TankBlockEntity;
@@ -28,11 +27,7 @@ public class ShowroomClientTest implements FabricClientGameTest {
 	@Override
 	public void runTest(ClientGameTestContext context) {
 		try (TestSingleplayerContext world = context.worldBuilder().create()) {
-			world.getClientWorld().waitForChunksRender();
-			world.getServer().runCommand("gamemode spectator @a");
-			world.getServer().runCommand("time set noon");
-			// The messages about these commands would be in the pictures.
-			context.runOnClient(minecraft -> minecraft.gui.getChat().clearMessages(true));
+			prepare(context, world, "spectator");
 			world.getServer().runOnServer(server -> {
 				List<Block> blocks = new ArrayList<>(ModBlocks.all());
 				blocks.addAll(DecorBlocks.all());
@@ -75,6 +70,17 @@ public class ShowroomClientTest implements FabricClientGameTest {
 		}
 	}
 
+	/** A larger window, empty hands, the sun high in the sky and no messages in the picture. */
+	static void prepare(ClientGameTestContext context, TestSingleplayerContext world, String mode) {
+		context.getInput().resizeWindow(1280, 720);
+		world.getClientWorld().waitForChunksRender();
+		world.getServer().runCommand("gamemode " + mode + " @a");
+		world.getServer().runCommand("time set noon");
+		world.getServer().runCommand("clear @a");
+		context.waitTicks(5);
+		context.runOnClient(minecraft -> minecraft.gui.getChat().clearMessages(true));
+	}
+
 	/** Builds a picture of the encyclopedia and fills all accumulators and tanks. */
 	static void build(TestSingleplayerContext world, String scene, BlockPos corner) {
 		world.getServer().runOnServer(server -> {
@@ -115,11 +121,6 @@ public class ShowroomClientTest implements FabricClientGameTest {
 		context.waitTicks(20);
 		world.getClientWorld().waitForChunksRender();
 		context.waitTicks(20);
-		shoot(context, name);
-	}
-
-	/** Takes a picture that is larger than the window. */
-	static void shoot(ClientGameTestContext context, String name) {
-		context.takeScreenshot(TestScreenshotOptions.of(name).withSize(1280, 720));
+		context.takeScreenshot(name);
 	}
 }

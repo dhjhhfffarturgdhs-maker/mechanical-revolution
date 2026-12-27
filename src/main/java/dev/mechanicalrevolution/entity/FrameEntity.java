@@ -39,6 +39,7 @@ import dev.mechanicalrevolution.motion.CapsuleCollider;
 import dev.mechanicalrevolution.motion.MovingFrame;
 import dev.mechanicalrevolution.motion.MovingStructure;
 import dev.mechanicalrevolution.motion.StructureRotation;
+import dev.mechanicalrevolution.network.ClientBridge;
 import dev.mechanicalrevolution.physics.Rotation;
 import dev.mechanicalrevolution.physics.Vector3;
 import dev.mechanicalrevolution.registry.ModEntities;
@@ -201,6 +202,22 @@ public abstract class FrameEntity extends Entity {
 
 		if (!level().isClientSide()) {
 			List.copyOf(seats.values()).forEach(SeatEntity::discard);
+		}
+	}
+
+	/** Puts everybody who stood on the structure onto the blocks it has just become. */
+	protected void setDown() {
+		riders.keySet().forEach(Footing::find);
+		riders.clear();
+	}
+
+	@Override
+	public void onRemoval(RemovalReason reason) {
+		super.onRemoval(reason);
+
+		// On this side the list only ever contains the player himself.
+		if (level().isClientSide() && !riders.isEmpty()) {
+			ClientBridge.structureIsGone();
 		}
 	}
 

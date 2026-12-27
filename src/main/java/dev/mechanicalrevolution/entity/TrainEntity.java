@@ -391,6 +391,7 @@ public class TrainEntity extends VehicleEntity {
 
 			if (shown != null) {
 				shown.seatEveryone(level, origins.get(index), Direction.Axis.Y, quarters.get(index));
+				shown.setDown();
 			}
 		}
 

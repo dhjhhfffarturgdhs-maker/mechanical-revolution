@@ -121,15 +121,23 @@ public class AircraftEntity extends VehicleEntity {
 		return entity;
 	}
 
+	/** Everything about the movement in one line, for error reports. */
+	public String describeSituation() {
+		return aircraft == null ? "no simulation" : aircraft.telemetry() + ", speed " + aircraft.body().velocity().length() + ", position " + frame().position();
+	}
+
+	/** Whether the aircraft is calm enough to become blocks. */
+	private static boolean isStill(FlightTelemetry now, double speed) {
+		return now.onGround() && speed < 0.6 && Math.abs(now.pitch()) < 20 && Math.abs(now.roll()) < 20;
+	}
+
 	/** Turns the aircraft back into blocks if it stands still on free ground. */
 	public boolean park(@Nullable Player player) {
 		if (!(level() instanceof ServerLevel level) || aircraft == null) {
 			return false;
 		}
 
-		FlightTelemetry now = aircraft.telemetry();
-
-		if (!now.onGround() || aircraft.body().velocity().length() > 0.6 || Math.abs(now.pitch()) > 20 || Math.abs(now.roll()) > 20) {
+		if (!isStill(aircraft.telemetry(), aircraft.body().velocity().length())) {
 			if (player != null) {
 				tell(player, "still_moving");
 			}
@@ -154,6 +162,7 @@ public class AircraftEntity extends VehicleEntity {
 		fillTanks(aircraft.fuel());
 		StructureAssembler.put(level, withCurrentData(), place, Direction.Axis.Y, quarters);
 		seatEveryone(level, place, Direction.Axis.Y, quarters);
+		setDown();
 		discard();
 		return true;
 	}

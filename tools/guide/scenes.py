@@ -778,13 +778,16 @@ scene("sequencer_line", ("Редуктор повертає ворота рів�
 scene("filler_line", ("Порожні відра їдуть із ящика й повертаються повними", "Пустые вёдра едут из ящика и возвращаются полными"), """
 -3 0 0 crate facing=south
 -2 0 0 loader facing=east
--1 0 0 conveyor facing=east,shape=straight
+-1 0 0 conveyor facing=east,shape=straight *-1
 0 0 0 filler facing=east
 0 1 0 fluid_pipe
 0 2 0 fluid_tank
-0 0 -1 steel_shaft axis=z
+-2 0 -1 steel_small_cogwheel axis=z
+-1 0 -1 steel_small_cogwheel axis=z *-1
+0 0 -1 steel_small_cogwheel axis=z
+1 0 -1 steel_small_cogwheel axis=z *-1
 0 0 -2 electric_motor facing=south
-1 0 0 conveyor facing=east,shape=straight
+1 0 0 conveyor facing=east,shape=straight *-1
 2 0 0 crate facing=south
 """)
 scene("sensor_scene", ("Датчик стежить за баком і вмикає лампу", "Датчик следит за баком и включает лампу"), """

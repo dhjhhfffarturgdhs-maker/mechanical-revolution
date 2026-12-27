@@ -71,7 +71,7 @@ public class SeatEntity extends Entity {
 	}
 
 	/** Lets somebody sit down on a block. */
-	public static boolean sit(ServerLevel level, BlockPos pos, Player player) {
+	public static boolean sit(ServerLevel level, BlockPos pos, Entity guest) {
 		if (find(level, pos) != null) {
 			return false;
 		}
@@ -79,7 +79,7 @@ public class SeatEntity extends Entity {
 		SeatEntity seat = new SeatEntity(level, null, pos);
 		seat.follow();
 		level.addFreshEntity(seat);
-		return player.startRiding(seat);
+		return guest.startRiding(seat);
 	}
 
 	public BlockPos place() {

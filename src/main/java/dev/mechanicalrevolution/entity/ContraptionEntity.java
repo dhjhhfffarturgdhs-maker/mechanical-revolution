@@ -61,6 +61,7 @@ public class ContraptionEntity extends FrameEntity {
 		if (level() instanceof ServerLevel server) {
 			StructureAssembler.put(server, withCurrentData(), origin, axis, quarters);
 			seatEveryone(server, origin, axis, quarters);
+			setDown();
 			discard();
 		}
 	}

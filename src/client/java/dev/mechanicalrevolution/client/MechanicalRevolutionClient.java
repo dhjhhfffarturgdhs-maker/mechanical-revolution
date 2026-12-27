@@ -32,6 +32,7 @@ import dev.mechanicalrevolution.client.hud.BlueprintOutline;
 import dev.mechanicalrevolution.client.hud.EngineerHud;
 import dev.mechanicalrevolution.client.hud.FlightHud;
 import dev.mechanicalrevolution.client.kinetic.ClientKinetics;
+import dev.mechanicalrevolution.client.motion.Landing;
 import dev.mechanicalrevolution.client.render.BlockLayers;
 import dev.mechanicalrevolution.client.render.BlockRenderers;
 import dev.mechanicalrevolution.client.render.FluidRendering;
@@ -70,6 +71,7 @@ public final class MechanicalRevolutionClient implements ClientModInitializer {
 		BlueprintOutline.initialize();
 		CameraStudio.initialize();
 		CameraRemote.initialize();
+		Landing.initialize();
 		GuideScreen.initialize();
 		ClientTickEvents.END_CLIENT_TICK.register(minecraft -> {
 			FlightCamera.tick();
@@ -89,6 +91,7 @@ public final class MechanicalRevolutionClient implements ClientModInitializer {
 		ClientBridge.setWeldingCheck(MechanicalRevolutionClient::isWelding);
 		ClientBridge.setHandlers(MechanicalRevolutionClient::openAdjustment, GuideScreen::open);
 		ClientBridge.setMonitorHandler(MonitorScreen::open);
+		ClientBridge.setLandingHandler(Landing::begin);
 		ClientBridge.setTimetableHandler(hand -> Minecraft.getInstance().setScreen(new TimetableScreen(hand)));
 	}
 

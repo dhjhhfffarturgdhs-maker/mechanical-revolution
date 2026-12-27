@@ -29,8 +29,7 @@ public class WindowClientTest implements FabricClientGameTest {
 	@Override
 	public void runTest(ClientGameTestContext context) {
 		try (TestSingleplayerContext world = context.worldBuilder().create()) {
-			world.getClientWorld().waitForChunksRender();
-			world.getServer().runCommand("gamemode creative @a");
+			ShowroomClientTest.prepare(context, world, "creative");
 			Set<String> opened = new TreeSet<>();
 
 			for (Block block : ModBlocks.all()) {

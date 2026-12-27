@@ -32,6 +32,8 @@ public final class ClientBridge {
 	}
 
 	private static Supplier<Effects> effects = () -> new Effects(1, 1);
+	private static Runnable landing = () -> {
+	};
 
 	private ClientBridge() {
 	}
@@ -68,6 +70,15 @@ public final class ClientBridge {
 	/** Whether the outlines of welds have to be shown. */
 	public static boolean isWelding() {
 		return welding.getAsBoolean();
+	}
+
+	/** Tells common code what to do when a structure disappears from under the player's feet. */
+	public static void setLandingHandler(Runnable begin) {
+		landing = begin;
+	}
+
+	public static void structureIsGone() {
+		landing.run();
 	}
 
 	/** Tells common code how to show the timetable in a hand. */

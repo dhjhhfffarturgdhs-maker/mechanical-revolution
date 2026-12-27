@@ -203,6 +203,8 @@ public abstract class MoverBlockEntity extends KineticBlockEntity
 	/** Puts the structure back onto the grid. */
 	protected void settle(ServerLevel level, BlockPos place, int quarters) {
 		if (contraption != null) {
+			// The last step takes everybody along. Without it they would be stuck in the blocks.
+			contraption.advance(frame(position), position);
 			contraption.settle(place, quarters);
 			WorldEffects.sound(level, worldPosition, ModSounds.CLUNK, 0.7, 0.9);
 		}
