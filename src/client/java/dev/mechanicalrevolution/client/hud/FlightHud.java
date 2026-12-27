@@ -29,6 +29,8 @@ public final class FlightHud {
 	private static final int HORIZON = 66;
 	private static final int WIDTH = 104;
 	private static final int LINE = 11;
+	/** Half the width of the row with the items in the player's hands. */
+	private static final int HOTBAR = 91;
 	/** Hints about the keys disappear once the vehicle has been on its way for a while. */
 	private static final int HINT_TICKS = 200;
 
@@ -61,9 +63,10 @@ public final class FlightHud {
 		}
 
 		FlightTelemetry readings = aircraft.readings();
-		int bottom = graphics.guiHeight() - 6;
+		// In a very small window there is no room next to the items in the player's hands, so everything moves above them.
+		int bottom = graphics.guiHeight() - (graphics.guiWidth() < 2 * (HOTBAR + WIDTH + 8) ? 50 : 6);
 		horizon(graphics, 6, bottom - HORIZON, readings);
-		numbers(graphics, minecraft.font, 6 + HORIZON + 4, bottom - HORIZON, readings);
+		numbers(graphics, minecraft.font, bottom - HORIZON, readings);
 		gauges(graphics, minecraft.font, graphics.guiWidth() - WIDTH - 6, bottom - HORIZON, readings, aircraft);
 		warnings(graphics, minecraft.font, readings, aircraft);
 
@@ -105,19 +108,32 @@ public final class FlightHud {
 		return Long.toString(Math.round(value));
 	}
 
-	private static void numbers(GuiGraphics graphics, Font font, int x, int y, FlightTelemetry readings) {
+	/** One digit after the point, and never a zero with a minus. */
+	private static String tenths(double value) {
+		return String.format(Locale.ROOT, "%.1f", Math.round(10 * value) / 10.0);
+	}
+
+	/**
+	 * Speed, height and so on, next to the horizon.
+	 *
+	 * @param row upper edge of the horizon
+	 */
+	private static void numbers(GuiGraphics graphics, Font font, int row, FlightTelemetry readings) {
 		List<Component> lines = new ArrayList<>();
 		lines.add(Component.translatable(KEY + "speed", whole(readings.airspeed() * 3.6)));
 		lines.add(Component.translatable(KEY + "altitude", whole(readings.altitude())));
-		lines.add(Component.translatable(KEY + "climb", (readings.verticalSpeed() > 0.05 ? "+" : "") + String.format(Locale.ROOT, "%.1f",
-				readings.verticalSpeed())));
+		lines.add(Component.translatable(KEY + "climb", (readings.verticalSpeed() > 0.05 ? "+" : "") + tenths(readings.verticalSpeed())));
 		String[] points = {"n", "ne", "e", "se", "s", "sw", "w", "nw"};
 		lines.add(Component.translatable(KEY + "heading", whole(readings.heading() % 360),
 				Component.translatable(KEY + "point_" + points[Math.floorMod(Math.round(readings.heading() / 45), 8)])));
-		lines.add(Component.translatable(KEY + "load", String.format(Locale.ROOT, "%.1f", readings.loadFactor())));
+		lines.add(Component.translatable(KEY + "load", tenths(readings.loadFactor())));
 		lines.add(Component.translatable(KEY + "engine_rpm", whole(readings.engineRpm())));
-		int width = lines.stream().mapToInt(font::width).max().orElse(0);
-		Panels.plate(graphics, x, y, Math.max(WIDTH, width + 10), HORIZON);
+		int width = Math.max(WIDTH, lines.stream().mapToInt(font::width).max().orElse(0) + 10);
+		// If this would cover the items in the player's hands, it goes on top of the horizon.
+		boolean beside = 6 + HORIZON + 4 + width < graphics.guiWidth() / 2 - HOTBAR;
+		int x = beside ? 6 + HORIZON + 4 : 6;
+		int y = beside ? row : row - HORIZON - 4;
+		Panels.plate(graphics, x, y, width, HORIZON);
 
 		for (int i = 0; i < lines.size(); i++) {
 			graphics.drawString(font, lines.get(i), x + 5, y + 4 + i * (LINE - 1), Panels.WHITE);

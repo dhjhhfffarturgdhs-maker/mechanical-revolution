@@ -62,6 +62,7 @@ class AircraftTest {
 		assertTrue(aircraft.body().position().minus(before).length() < 0.05, "no creeping, no trembling");
 		assertTrue(aircraft.body().velocity().length() < 0.005);
 		assertEquals(1.0, aircraft.telemetry().condition(), 1e-9, "parking does no damage");
+		assertEquals(1.0, aircraft.telemetry().loadFactor(), 0.05, "the pilot feels his usual weight");
 	}
 
 	@Test

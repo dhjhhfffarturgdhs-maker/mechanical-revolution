@@ -89,7 +89,7 @@ public final class Aircraft {
 	private double pitchDeflection;
 	private double yawDeflection;
 	private double rollDeflection;
-	private double loadFactor;
+	private double loadFactor = 1.0;
 	private boolean onGround;
 	private boolean afloat;
 	/** Force in newtons for every driven wheel, positive forward. */
@@ -330,10 +330,11 @@ public final class Aircraft {
 		addEngines(forces, controls, airflow, rate, density, height, dt);
 		addHullDrag(forces, airflow, rate, density);
 		double addedMass = addGas(forces, rotation, density);
-		loadFactor = forces.force.y() / (body.mass() * Atmosphere.GRAVITY);
 		strikes.clear();
 		addGround(forces, controls, rotation, terrain, dt);
 		addWater(forces, controls, rotation, terrain);
+		// The instrument is a little slow, so that it does not flicker on a bumpy road.
+		loadFactor += (forces.force.y() / (body.mass() * Atmosphere.GRAVITY) - loadFactor) * Math.min(1.0, 6.0 * dt);
 		forces.add(rotation.toBody(Vector3.UP.times(-body.mass() * settings.gravity())));
 
 		body.step(rotation.toWorld(forces.force), forces.torque, addedMass, dt);
