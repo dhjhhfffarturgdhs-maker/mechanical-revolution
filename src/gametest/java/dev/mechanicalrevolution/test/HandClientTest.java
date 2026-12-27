@@ -11,6 +11,8 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LadderBlock;
 import net.minecraft.world.phys.BlockHitResult;
 
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
@@ -79,6 +81,10 @@ public class HandClientTest implements FabricClientGameTest {
 
 			if (block.asItem() == Items.AIR) {
 				continue;
+			}
+
+			if (block instanceof LadderBlock) {
+				server.runOnServer(running -> running.overworld().setBlock(place.south(), Blocks.STONE.defaultBlockState(), Block.UPDATE_ALL));
 			}
 
 			hold(context, server, block.asItem());
