@@ -16,7 +16,7 @@ built from blocks. All code, textures, models and sounds are original.
 | Content | 234 blocks, 56 items, 451 recipes, 144 encyclopedia pages, 40 achievements |
 
 **State:** the mod is complete for all planned phases, compiled against the real game and tested in it by a program: every
-block, every window, vehicles, factories, cameras, saving and loading. Nobody has played through it yet, so make a copy of
+item, block and window, vehicles, factories, cameras, saving and loading. Nobody has played through it yet, so make a copy of
 your worlds first. Read [docs/ROADMAP.md](docs/ROADMAP.md) for what has been checked and what has not.
 
 ## Building

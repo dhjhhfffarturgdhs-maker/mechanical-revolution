@@ -31,9 +31,10 @@ A program has tested all this. Nobody has played through the mod from the first 
 
 111 tests on a real server build machines and vehicles out of blocks, let them work and look at the result. One of them sets up all
 83 pictures of the encyclopedia block by block, and 16 more check that the drives in such pictures turn exactly as painted. In a real
-game window a program walks through the settings and the encyclopedia, looks at every block, drives a car, flies a helicopter,
-rides a lift, watches cameras on a wall of monitors, opens all 42 windows and presses every button in them, saves the world at the
-wheel of a car and comes back. [TESTING.md](TESTING.md) says how to repeat it.
+game window a program begins an ordinary world and finds its ores, uses every item, sets up every block by hand and breaks it again,
+walks through the settings and the encyclopedia, drives a car, a train and a boat, flies a helicopter, rolls down a runway in an
+airplane, rides a lift, watches cameras on a wall of monitors, opens all 42 windows and presses every button in them, saves the
+world at the wheel of a car and comes back. [TESTING.md](TESTING.md) says how to repeat it.
 
 | Phase | Content |
 |---|---|
@@ -54,7 +55,7 @@ wheel of a car and comes back. [TESTING.md](TESTING.md) says how to repeat it.
 ## Open
 
 - A server of its own with several players, and very large factories
-- Airplanes, airships, trains and boats have been tested on the server and without Minecraft, but not from behind the wheel
+- Airplanes in the air and airships have only been flown without Minecraft, not yet from inside the cockpit
 - Balancing after somebody has really played it
 - Trains only run where the world is loaded; they do not load it themselves
 - Two trains that meet on a single track both stop. They need a place to pass each other

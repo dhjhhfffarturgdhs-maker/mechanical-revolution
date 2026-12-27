@@ -14,11 +14,15 @@
 
 The tests in the game window, in this order:
 
+- *Wild*: begins an ordinary world with mountains and caves, looks for the ores and for the handbook. All other tests use a flat
+  meadow
+- *Hand*: uses every item in the air and on the ground, sets up every block by hand and breaks it again
 - *Settings* and *Guide*: both languages, the settings, pages and pictures of the encyclopedia
 - *Showroom*: all blocks side by side and the finished machines and vehicles
 - *Camera*: a wall of monitors, the window, the full screen, night vision
-- *Vehicle*: the check before the start, a car and a helicopter with the keys of a player
-- *Lift*: rides up, down and up again; the player must not fall, get stuck or get hurt
+- *Vehicle*: the check before the start, then a car, a helicopter, a train, an airplane on its runway and a boat with the keys of a
+  player
+- *Lift*: rides up, down and up again; the player must not fall, get stuck or get hurt, and never lose the ground under his feet
 - *Save*: leaves a world with every block and a warehouse at the wheel of a car, comes back and compares
 - *Window*: clicks every block, takes a picture of each window and presses every button in it
 - *Server*: the windows, cameras and a car on a server of its own. It only runs with `-Pminecraft_eula=true`, because
