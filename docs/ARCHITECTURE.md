@@ -60,6 +60,9 @@ Things that need care at the edges:
 
 - **Coming to rest.** When a structure becomes blocks again, creatures on it could end up inside them. `Footing` lifts them by up
   to 0.7 blocks. The blocks reach a player a few ticks after the structure has gone, so `Landing` holds him meanwhile.
+- **Players on a platform.** A player moves himself, and because there is no block below him his computer reports that he is in the
+  air. `FrameEntity.support` finds out who really stands on the structure, allows for the delay of the network, and ends his
+  fall. Otherwise the way down in a lift would hurt like a jump from the same height.
 - **Saving at the wheel.** A `SeatEntity` with somebody in it is saved together with him and remembers its place and its vehicle.
   After loading it waits until the vehicle is there and hands him over to the new seat.
 - **Roofs.** The simulation asks a `Terrain` for the ground below a point and for the lower side of whatever the point is in.

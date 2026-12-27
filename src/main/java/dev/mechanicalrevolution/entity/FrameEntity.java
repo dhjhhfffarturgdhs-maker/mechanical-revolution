@@ -49,6 +49,8 @@ import dev.mechanicalrevolution.registry.ModEntities;
  * carries those who stand on them. What makes the blocks move is up to the subclasses.
  */
 public abstract class FrameEntity extends Entity {
+	/** Ticks until news from the server have reached a player and his answer is back. */
+	private static final double PLAYER_DELAY = 5;
 	private static final EntityDataAccessor<MovingStructure> STRUCTURE = SynchedEntityData.defineId(FrameEntity.class,
 			ModEntities.STRUCTURE_DATA);
 
@@ -228,8 +230,7 @@ public abstract class FrameEntity extends Entity {
 
 		for (Entity entity : level.getEntities(this, reach, this::isCarried)) {
 			if (entity instanceof ServerPlayer player) {
-				// Players move themselves, but the server must not take them for cheaters who fly.
-				player.connection.resetFlyingTicks();
+				support(player);
 			} else {
 				present.add(entity);
 				moveCreature(entity);
@@ -238,6 +239,33 @@ public abstract class FrameEntity extends Entity {
 
 		// Whoever is no longer close, for example after a teleport, is forgotten.
 		riders.keySet().retainAll(present);
+	}
+
+	/**
+	 * Players move themselves. As there is no block below them, their computer only tells the server that they are in the air.
+	 * So the server has to notice on its own who stands on the structure: he is no cheater who flies, and a long way down is no
+	 * fall.
+	 */
+	private void support(ServerPlayer player) {
+		player.connection.resetFlyingTicks();
+
+		if (player.fallDistance <= 0) {
+			return;
+		}
+
+		Vector3 feet = vector(player.position());
+		Vector3 local = frame.toLocal(feet);
+		double rising = frame.toWorld(local).minus(previousFrame.toWorld(local)).y();
+		// He still sees the structure where it was a moment ago. In a fast lift he therefore seems to float above it or to sink in.
+		double above = 0.2 + Math.clamp(PLAYER_DELAY * rising, 0.0, 1.2);
+		double below = 0.6 + Math.clamp(-PLAYER_DELAY * rising, 0.0, 2.0);
+		double radius = player.getBbWidth() / 2;
+		CapsuleCollider.Result result = CapsuleCollider.move(frame.toLocal(feet.plus(Vector3.UP, above)), frame.toLocal(feet.plus(Vector3.UP, -below)),
+				frame.rotation().toBody(Vector3.UP), radius, 2 * radius, point -> structure().boxesNear(level(), point));
+
+		if (result.ground() != null) {
+			endFall(player);
+		}
 	}
 
 	private boolean isCarried(Entity entity) {
@@ -315,12 +343,16 @@ public abstract class FrameEntity extends Entity {
 	}
 
 	private static void land(Entity entity, Vec3 speed) {
+		endFall(entity);
+		entity.setDeltaMovement(speed.x, Math.max(0, speed.y), speed.z);
+		entity.setOnGround(true);
+	}
+
+	private static void endFall(Entity entity) {
 		if (entity.fallDistance > 3 && entity.level() instanceof ServerLevel && entity instanceof LivingEntity) {
 			entity.causeFallDamage(entity.fallDistance, 1.0F, entity.damageSources().fall());
 		}
 
-		entity.setDeltaMovement(speed.x, Math.max(0, speed.y), speed.z);
-		entity.setOnGround(true);
 		entity.resetFallDistance();
 	}
 

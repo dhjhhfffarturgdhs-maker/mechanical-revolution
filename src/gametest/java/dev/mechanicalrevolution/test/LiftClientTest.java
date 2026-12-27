@@ -15,7 +15,7 @@ import dev.mechanicalrevolution.blockentity.motion.LinearMoverBlockEntity;
 import dev.mechanicalrevolution.blockentity.power.CreativeMotorBlockEntity;
 import dev.mechanicalrevolution.registry.ModBlocks;
 
-/** Stands on the platform of a lift while it moves. The player must neither fall through it nor be left behind. */
+/** Stands on the platform of a lift while it moves. The player must neither fall through it nor be left behind nor get hurt. */
 @SuppressWarnings("UnstableApiUsage")
 public class LiftClientTest implements FabricClientGameTest {
 	private static final BlockPos WINCH = new BlockPos(0, -48, 0);
@@ -57,9 +57,18 @@ public class LiftClientTest implements FabricClientGameTest {
 				winch.call(floor);
 			}
 		});
-		context.waitTicks(30);
-		context.takeScreenshot("lift-" + way.replace(' ', '-'));
-		context.waitTicks(130);
+		float health = 20;
+
+		for (int part = 0; part < 32; part++) {
+			context.waitTicks(5);
+			health = Math.min(health, context.computeOnClient(minecraft -> minecraft.player.getHealth()));
+
+			if (part == 5) {
+				context.takeScreenshot("lift-" + way.replace(' ', '-'));
+			}
+		}
+
+		Stage.check(health == 20, "on the way " + way + " the player got hurt and only had " + health + " of 20 left");
 		double here = context.computeOnClient(minecraft -> minecraft.player.getY());
 		double there = world.computeOnServer(server -> server.getPlayerList().getPlayers().getFirst().getY());
 		boolean arrived = world.computeOnServer(server -> server.overworld().getBlockState(new BlockPos(0, floor - 1, 0)).is(ModBlocks.STEEL_TRUSS));

@@ -18,7 +18,7 @@ The tests in the game window, in this order:
 - *Showroom*: all blocks side by side and the finished machines and vehicles
 - *Camera*: a wall of monitors, the window, the full screen, night vision
 - *Vehicle*: the check before the start, a car and a helicopter with the keys of a player
-- *Lift*: rides up, down and up again; the player must not fall or get stuck
+- *Lift*: rides up, down and up again; the player must not fall, get stuck or get hurt
 - *Save*: leaves a world with every block and a warehouse at the wheel of a car, comes back and compares
 - *Window*: clicks every block, takes a picture of each window and presses every button in it
 - *Server*: the windows, cameras and a car on a server of its own. It only runs with `-Pminecraft_eula=true`, because
