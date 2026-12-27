@@ -1,0 +1,26 @@
+{
+  "parent": "mechanical_revolution:road_trip",
+  "display": {
+    "icon": {
+      "id": "mechanical_revolution:rail_bogie",
+      "count": 1
+    },
+    "title": {
+      "translate": "advancement.mechanical_revolution.train_arrives.title"
+    },
+    "description": {
+      "translate": "advancement.mechanical_revolution.train_arrives.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

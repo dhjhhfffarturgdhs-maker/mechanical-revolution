@@ -52,6 +52,7 @@ import dev.mechanicalrevolution.physics.PowerPlant;
 import dev.mechanicalrevolution.physics.Rotation;
 import dev.mechanicalrevolution.physics.Vector3;
 import dev.mechanicalrevolution.power.CombustionEngine;
+import dev.mechanicalrevolution.registry.Deed;
 import dev.mechanicalrevolution.registry.ModEntities;
 import dev.mechanicalrevolution.registry.ModSounds;
 
@@ -67,6 +68,11 @@ public class AircraftEntity extends VehicleEntity {
 	private static final double FASTEST_BLADES = 28.0;
 	private static final double WHEEL_RADIUS = 3.5 / 16;
 	private static final double DRIVE_WHEEL_RADIUS = 0.5;
+	// Deeds of the pilot, in ticks and m/s
+	private static final int FLIGHT = 200;
+	private static final int LONG_FLIGHT = 600;
+	private static final int LONG_DRIVE = 400;
+	private static final double FAST_DRIVE = 8;
 
 	private final PilotLevers levers = new PilotLevers();
 	private boolean assist = true;
@@ -76,6 +82,8 @@ public class AircraftEntity extends VehicleEntity {
 	private int restTicks;
 	/** A pilot who has left the game in mid-air finds the aircraft where it was. */
 	private @Nullable UUID awaitedPilot;
+	/** Ticks in the air since the last landing, or on the road at high speed. */
+	private int underWay;
 
 	public AircraftEntity(EntityType<? extends AircraftEntity> type, Level level) {
 		super(type, level);
@@ -323,13 +331,43 @@ public class AircraftEntity extends VehicleEntity {
 		}
 
 		broadcast();
+		praisePilot();
 
 		for (Aircraft.Impact impact : aircraft.impacts()) {
+			underWay = 0;
 			crash(level, impact);
 
 			if (isRemoved()) {
 				return;
 			}
+		}
+	}
+
+	/** Notices what the pilot has achieved. */
+	private void praisePilot() {
+		if (!(pilot() instanceof ServerPlayer player)) {
+			underWay = 0;
+			return;
+		}
+
+		double speed = aircraft.body().velocity().length();
+
+		if (isGroundVehicle()) {
+			underWay += speed > FAST_DRIVE ? 1 : 0;
+
+			if (underWay == LONG_DRIVE) {
+				Deed.DRIVE.award(player);
+			}
+		} else if (!aircraft.isOnGround()) {
+			if (++underWay == FLIGHT) {
+				Deed.FLIGHT.award(player);
+			}
+		} else if (speed < 1) {
+			if (underWay >= LONG_FLIGHT) {
+				Deed.LANDING.award(player);
+			}
+
+			underWay = 0;
 		}
 	}
 

@@ -1,0 +1,35 @@
+{
+  "parent": "mechanical_revolution:first_shaft",
+  "display": {
+    "icon": {
+      "id": "mechanical_revolution:hand_crank",
+      "count": 1
+    },
+    "title": {
+      "translate": "advancement.mechanical_revolution.hand_crank.title"
+    },
+    "description": {
+      "translate": "advancement.mechanical_revolution.hand_crank.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "hand_crank": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "mechanical_revolution:hand_crank"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "hand_crank"
+    ]
+  ]
+}

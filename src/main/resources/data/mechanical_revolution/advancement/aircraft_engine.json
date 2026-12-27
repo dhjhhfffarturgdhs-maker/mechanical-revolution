@@ -1,0 +1,50 @@
+{
+  "parent": "mechanical_revolution:moving_parts",
+  "display": {
+    "icon": {
+      "id": "mechanical_revolution:piston_engine",
+      "count": 1
+    },
+    "title": {
+      "translate": "advancement.mechanical_revolution.aircraft_engine.title"
+    },
+    "description": {
+      "translate": "advancement.mechanical_revolution.aircraft_engine.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "cockpit": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "mechanical_revolution:cockpit"
+            ]
+          }
+        ]
+      }
+    },
+    "piston_engine": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "mechanical_revolution:piston_engine"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "cockpit"
+    ],
+    [
+      "piston_engine"
+    ]
+  ]
+}

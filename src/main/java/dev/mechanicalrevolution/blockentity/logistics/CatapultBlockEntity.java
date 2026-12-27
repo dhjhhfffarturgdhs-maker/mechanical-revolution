@@ -6,6 +6,7 @@ import java.util.function.BiConsumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -27,6 +28,7 @@ import dev.mechanicalrevolution.entity.SeatEntity;
 import dev.mechanicalrevolution.logistics.Trajectory;
 import dev.mechanicalrevolution.mechanics.MechanicalLoad;
 import dev.mechanicalrevolution.network.WorldEffects;
+import dev.mechanicalrevolution.registry.Deed;
 import dev.mechanicalrevolution.registry.ModBlockEntities;
 import dev.mechanicalrevolution.registry.ModSounds;
 
@@ -102,6 +104,10 @@ public class CatapultBlockEntity extends KineticBlockEntity
 			entity.setDeltaMovement(front.getStepX() * flight.forward(), flight.up(), front.getStepZ() * flight.forward());
 			entity.hurtMarked = true;
 			entity.setOnGround(false);
+
+			if (entity instanceof ServerPlayer player) {
+				Deed.CATAPULT.award(player);
+			}
 		}
 
 		wound = 0;

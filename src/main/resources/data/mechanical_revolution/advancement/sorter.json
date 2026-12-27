@@ -1,0 +1,35 @@
+{
+  "parent": "mechanical_revolution:conveyor",
+  "display": {
+    "icon": {
+      "id": "mechanical_revolution:sorter",
+      "count": 1
+    },
+    "title": {
+      "translate": "advancement.mechanical_revolution.sorter.title"
+    },
+    "description": {
+      "translate": "advancement.mechanical_revolution.sorter.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "sorter": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "mechanical_revolution:sorter"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "sorter"
+    ]
+  ]
+}

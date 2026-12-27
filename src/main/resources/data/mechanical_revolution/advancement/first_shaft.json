@@ -1,0 +1,35 @@
+{
+  "parent": "mechanical_revolution:engineer",
+  "display": {
+    "icon": {
+      "id": "mechanical_revolution:wooden_shaft",
+      "count": 1
+    },
+    "title": {
+      "translate": "advancement.mechanical_revolution.first_shaft.title"
+    },
+    "description": {
+      "translate": "advancement.mechanical_revolution.first_shaft.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "wooden_shaft": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "mechanical_revolution:wooden_shaft"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "wooden_shaft"
+    ]
+  ]
+}

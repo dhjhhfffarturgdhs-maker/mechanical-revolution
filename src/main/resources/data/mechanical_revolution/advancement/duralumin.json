@@ -1,0 +1,35 @@
+{
+  "parent": "mechanical_revolution:steel",
+  "display": {
+    "icon": {
+      "id": "mechanical_revolution:duralumin_ingot",
+      "count": 1
+    },
+    "title": {
+      "translate": "advancement.mechanical_revolution.duralumin.title"
+    },
+    "description": {
+      "translate": "advancement.mechanical_revolution.duralumin.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "duralumin_ingot": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "mechanical_revolution:duralumin_ingot"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "duralumin_ingot"
+    ]
+  ]
+}

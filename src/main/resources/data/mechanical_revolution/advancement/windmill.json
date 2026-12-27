@@ -1,0 +1,35 @@
+{
+  "parent": "mechanical_revolution:hand_crank",
+  "display": {
+    "icon": {
+      "id": "mechanical_revolution:windmill",
+      "count": 1
+    },
+    "title": {
+      "translate": "advancement.mechanical_revolution.windmill.title"
+    },
+    "description": {
+      "translate": "advancement.mechanical_revolution.windmill.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "windmill": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "mechanical_revolution:windmill"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "windmill"
+    ]
+  ]
+}

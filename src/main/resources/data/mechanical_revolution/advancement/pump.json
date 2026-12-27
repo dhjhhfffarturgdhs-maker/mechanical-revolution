@@ -1,0 +1,50 @@
+{
+  "parent": "mechanical_revolution:conveyor",
+  "display": {
+    "icon": {
+      "id": "mechanical_revolution:mechanical_pump",
+      "count": 1
+    },
+    "title": {
+      "translate": "advancement.mechanical_revolution.pump.title"
+    },
+    "description": {
+      "translate": "advancement.mechanical_revolution.pump.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "mechanical_pump": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "mechanical_revolution:mechanical_pump"
+            ]
+          }
+        ]
+      }
+    },
+    "fluid_pipe": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "mechanical_revolution:fluid_pipe"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "mechanical_pump"
+    ],
+    [
+      "fluid_pipe"
+    ]
+  ]
+}

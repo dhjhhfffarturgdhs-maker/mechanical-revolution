@@ -6,6 +6,7 @@ import java.util.Deque;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.function.Consumer;
 
 import org.jetbrains.annotations.Nullable;
 
@@ -65,6 +66,7 @@ import dev.mechanicalrevolution.rail.Rail;
 import dev.mechanicalrevolution.rail.RailRoute;
 import dev.mechanicalrevolution.rail.SwitchYard;
 import dev.mechanicalrevolution.rail.Timetable;
+import dev.mechanicalrevolution.registry.Deed;
 import dev.mechanicalrevolution.registry.ModEntities;
 import dev.mechanicalrevolution.registry.ModItems;
 import dev.mechanicalrevolution.registry.ModSounds;
@@ -652,6 +654,10 @@ public class TrainEntity extends VehicleEntity {
 				brake = 1;
 			} else if (!waited && autopilot.isWaiting()) {
 				forgetWay();
+
+				if (outlook.stop != null) {
+					forEveryone(Deed.TRAIN::award);
+				}
 			}
 		}
 
@@ -717,11 +723,16 @@ public class TrainEntity extends VehicleEntity {
 	}
 
 	private void tellEveryone(String message, Object... values) {
+		forEveryone(player -> tell(player, message, values));
+	}
+
+	/** Does something for every player on board. */
+	private void forEveryone(Consumer<ServerPlayer> action) {
 		for (TrainCar car : cars) {
 			if (car.entity() != null) {
 				car.entity().seats().stream().map(SeatEntity::getFirstPassenger).forEach(passenger -> {
-					if (passenger instanceof Player player) {
-						tell(player, message, values);
+					if (passenger instanceof ServerPlayer player) {
+						action.accept(player);
 					}
 				});
 			}

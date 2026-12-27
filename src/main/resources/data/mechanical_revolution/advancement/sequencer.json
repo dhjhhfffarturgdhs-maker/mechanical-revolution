@@ -1,0 +1,35 @@
+{
+  "parent": "mechanical_revolution:cogwheels",
+  "display": {
+    "icon": {
+      "id": "mechanical_revolution:sequencer",
+      "count": 1
+    },
+    "title": {
+      "translate": "advancement.mechanical_revolution.sequencer.title"
+    },
+    "description": {
+      "translate": "advancement.mechanical_revolution.sequencer.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "sequencer": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "mechanical_revolution:sequencer"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "sequencer"
+    ]
+  ]
+}

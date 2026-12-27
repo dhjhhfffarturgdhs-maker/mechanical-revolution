@@ -1,0 +1,37 @@
+{
+  "parent": "mechanical_revolution:cogwheels",
+  "display": {
+    "icon": {
+      "id": "mechanical_revolution:press",
+      "count": 1
+    },
+    "title": {
+      "translate": "advancement.mechanical_revolution.first_machine.title"
+    },
+    "description": {
+      "translate": "advancement.mechanical_revolution.first_machine.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "press": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "mechanical_revolution:press",
+              "mechanical_revolution:saw",
+              "mechanical_revolution:mixer"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "press"
+    ]
+  ]
+}

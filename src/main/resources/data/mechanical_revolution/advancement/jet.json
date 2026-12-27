@@ -1,0 +1,35 @@
+{
+  "parent": "mechanical_revolution:first_flight",
+  "display": {
+    "icon": {
+      "id": "mechanical_revolution:turbine_engine",
+      "count": 1
+    },
+    "title": {
+      "translate": "advancement.mechanical_revolution.jet.title"
+    },
+    "description": {
+      "translate": "advancement.mechanical_revolution.jet.description"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "turbine_engine": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "mechanical_revolution:turbine_engine"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "turbine_engine"
+    ]
+  ]
+}

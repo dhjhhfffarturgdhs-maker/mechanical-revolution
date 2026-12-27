@@ -1,0 +1,26 @@
+{
+  "parent": "mechanical_revolution:first_flight",
+  "display": {
+    "icon": {
+      "id": "mechanical_revolution:landing_gear",
+      "count": 1
+    },
+    "title": {
+      "translate": "advancement.mechanical_revolution.soft_landing.title"
+    },
+    "description": {
+      "translate": "advancement.mechanical_revolution.soft_landing.description"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

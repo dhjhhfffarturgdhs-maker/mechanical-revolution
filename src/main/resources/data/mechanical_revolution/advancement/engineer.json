@@ -1,0 +1,37 @@
+{
+  "display": {
+    "icon": {
+      "id": "mechanical_revolution:guide_book",
+      "count": 1
+    },
+    "title": {
+      "translate": "advancement.mechanical_revolution.engineer.title"
+    },
+    "description": {
+      "translate": "advancement.mechanical_revolution.engineer.description"
+    },
+    "frame": "task",
+    "background": "mechanical_revolution:block/riveted_steel",
+    "show_toast": false,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "guide_book": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "mechanical_revolution:guide_book"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "guide_book"
+    ]
+  ]
+}

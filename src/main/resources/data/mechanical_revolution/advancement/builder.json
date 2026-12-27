@@ -1,0 +1,50 @@
+{
+  "parent": "mechanical_revolution:crafter",
+  "display": {
+    "icon": {
+      "id": "mechanical_revolution:blueprint",
+      "count": 1
+    },
+    "title": {
+      "translate": "advancement.mechanical_revolution.builder.title"
+    },
+    "description": {
+      "translate": "advancement.mechanical_revolution.builder.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "blueprint": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "mechanical_revolution:blueprint"
+            ]
+          }
+        ]
+      }
+    },
+    "builder": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "mechanical_revolution:builder"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "blueprint"
+    ],
+    [
+      "builder"
+    ]
+  ]
+}

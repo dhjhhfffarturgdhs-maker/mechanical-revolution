@@ -1,0 +1,35 @@
+{
+  "parent": "mechanical_revolution:steel",
+  "display": {
+    "icon": {
+      "id": "mechanical_revolution:control_unit",
+      "count": 1
+    },
+    "title": {
+      "translate": "advancement.mechanical_revolution.control_unit.title"
+    },
+    "description": {
+      "translate": "advancement.mechanical_revolution.control_unit.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "control_unit": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "mechanical_revolution:control_unit"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "control_unit"
+    ]
+  ]
+}

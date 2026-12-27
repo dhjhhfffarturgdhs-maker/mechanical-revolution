@@ -1,0 +1,38 @@
+{
+  "parent": "mechanical_revolution:first_shaft",
+  "display": {
+    "icon": {
+      "id": "mechanical_revolution:wooden_cogwheel",
+      "count": 1
+    },
+    "title": {
+      "translate": "advancement.mechanical_revolution.cogwheels.title"
+    },
+    "description": {
+      "translate": "advancement.mechanical_revolution.cogwheels.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "wooden_cogwheel": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "mechanical_revolution:wooden_cogwheel",
+              "mechanical_revolution:wooden_large_cogwheel",
+              "mechanical_revolution:steel_cogwheel",
+              "mechanical_revolution:steel_large_cogwheel"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "wooden_cogwheel"
+    ]
+  ]
+}

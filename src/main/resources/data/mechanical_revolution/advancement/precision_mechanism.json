@@ -1,0 +1,35 @@
+{
+  "parent": "mechanical_revolution:control_unit",
+  "display": {
+    "icon": {
+      "id": "mechanical_revolution:precision_mechanism",
+      "count": 1
+    },
+    "title": {
+      "translate": "advancement.mechanical_revolution.precision_mechanism.title"
+    },
+    "description": {
+      "translate": "advancement.mechanical_revolution.precision_mechanism.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "precision_mechanism": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "mechanical_revolution:precision_mechanism"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "precision_mechanism"
+    ]
+  ]
+}

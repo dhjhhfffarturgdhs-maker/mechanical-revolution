@@ -1,0 +1,35 @@
+{
+  "parent": "mechanical_revolution:first_machine",
+  "display": {
+    "icon": {
+      "id": "mechanical_revolution:crusher",
+      "count": 1
+    },
+    "title": {
+      "translate": "advancement.mechanical_revolution.crusher.title"
+    },
+    "description": {
+      "translate": "advancement.mechanical_revolution.crusher.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "crusher": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "mechanical_revolution:crusher"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "crusher"
+    ]
+  ]
+}

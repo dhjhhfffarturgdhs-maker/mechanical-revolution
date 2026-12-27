@@ -1,0 +1,37 @@
+{
+  "parent": "mechanical_revolution:crafter",
+  "display": {
+    "icon": {
+      "id": "mechanical_revolution:unfinished_mechanism",
+      "count": 1
+    },
+    "title": {
+      "translate": "advancement.mechanical_revolution.assembly_line.title"
+    },
+    "description": {
+      "translate": "advancement.mechanical_revolution.assembly_line.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "unfinished_mechanism": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "mechanical_revolution:unfinished_mechanism",
+              "mechanical_revolution:unfinished_control_unit",
+              "mechanical_revolution:unfinished_engine"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "unfinished_mechanism"
+    ]
+  ]
+}

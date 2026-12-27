@@ -1,0 +1,35 @@
+{
+  "parent": "mechanical_revolution:first_flight",
+  "display": {
+    "icon": {
+      "id": "mechanical_revolution:envelope",
+      "count": 1
+    },
+    "title": {
+      "translate": "advancement.mechanical_revolution.airship.title"
+    },
+    "description": {
+      "translate": "advancement.mechanical_revolution.airship.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "envelope": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "mechanical_revolution:envelope"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "envelope"
+    ]
+  ]
+}

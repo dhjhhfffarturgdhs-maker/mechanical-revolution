@@ -1,0 +1,51 @@
+{
+  "parent": "mechanical_revolution:first_flight",
+  "display": {
+    "icon": {
+      "id": "mechanical_revolution:main_rotor",
+      "count": 1
+    },
+    "title": {
+      "translate": "advancement.mechanical_revolution.helicopter.title"
+    },
+    "description": {
+      "translate": "advancement.mechanical_revolution.helicopter.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "main_rotor": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "mechanical_revolution:main_rotor",
+              "mechanical_revolution:large_main_rotor"
+            ]
+          }
+        ]
+      }
+    },
+    "tail_rotor": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "mechanical_revolution:tail_rotor"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "main_rotor"
+    ],
+    [
+      "tail_rotor"
+    ]
+  ]
+}

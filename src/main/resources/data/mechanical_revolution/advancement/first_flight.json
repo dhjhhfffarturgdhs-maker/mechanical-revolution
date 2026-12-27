@@ -1,0 +1,26 @@
+{
+  "parent": "mechanical_revolution:aircraft_engine",
+  "display": {
+    "icon": {
+      "id": "mechanical_revolution:propeller",
+      "count": 1
+    },
+    "title": {
+      "translate": "advancement.mechanical_revolution.first_flight.title"
+    },
+    "description": {
+      "translate": "advancement.mechanical_revolution.first_flight.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

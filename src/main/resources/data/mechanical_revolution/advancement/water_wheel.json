@@ -1,0 +1,35 @@
+{
+  "parent": "mechanical_revolution:hand_crank",
+  "display": {
+    "icon": {
+      "id": "mechanical_revolution:water_wheel",
+      "count": 1
+    },
+    "title": {
+      "translate": "advancement.mechanical_revolution.water_wheel.title"
+    },
+    "description": {
+      "translate": "advancement.mechanical_revolution.water_wheel.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "water_wheel": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "mechanical_revolution:water_wheel"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "water_wheel"
+    ]
+  ]
+}

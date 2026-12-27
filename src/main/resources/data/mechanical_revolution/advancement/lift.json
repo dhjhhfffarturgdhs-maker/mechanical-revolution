@@ -1,0 +1,50 @@
+{
+  "parent": "mechanical_revolution:moving_parts",
+  "display": {
+    "icon": {
+      "id": "mechanical_revolution:winch",
+      "count": 1
+    },
+    "title": {
+      "translate": "advancement.mechanical_revolution.lift.title"
+    },
+    "description": {
+      "translate": "advancement.mechanical_revolution.lift.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "winch": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "mechanical_revolution:winch"
+            ]
+          }
+        ]
+      }
+    },
+    "lift_caller": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "mechanical_revolution:lift_caller"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "winch"
+    ],
+    [
+      "lift_caller"
+    ]
+  ]
+}

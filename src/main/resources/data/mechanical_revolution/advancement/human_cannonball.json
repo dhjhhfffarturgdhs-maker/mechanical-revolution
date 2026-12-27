@@ -1,0 +1,26 @@
+{
+  "parent": "mechanical_revolution:conveyor",
+  "display": {
+    "icon": {
+      "id": "mechanical_revolution:catapult",
+      "count": 1
+    },
+    "title": {
+      "translate": "advancement.mechanical_revolution.human_cannonball.title"
+    },
+    "description": {
+      "translate": "advancement.mechanical_revolution.human_cannonball.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

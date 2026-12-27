@@ -8,6 +8,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -61,6 +62,27 @@ public class ContentGameTest {
 
 		helper.assertTrue(found > 50, "only " + found + " recipe files found");
 		helper.assertTrue(missing.isEmpty(), "rejected recipes: " + missing);
+		helper.succeed();
+	}
+
+	/** The same for the tree of achievements. */
+	@GameTest
+	public void everyAchievementFileIsAccepted(GameTestHelper helper) {
+		MinecraftServer server = helper.getLevel().getServer();
+		List<String> missing = new ArrayList<>();
+		int found = 0;
+
+		for (Identifier file : server.getResourceManager().listResources("advancement", id -> id.getNamespace().equals(MechanicalRevolution.MOD_ID)).keySet()) {
+			String name = file.getPath().substring("advancement/".length(), file.getPath().length() - ".json".length());
+			found++;
+
+			if (server.getAdvancements().get(MechanicalRevolution.id(name)) == null) {
+				missing.add(name);
+			}
+		}
+
+		helper.assertTrue(found > 100, "only " + found + " achievement files found");
+		helper.assertTrue(missing.isEmpty(), "rejected achievements: " + missing);
 		helper.succeed();
 	}
 

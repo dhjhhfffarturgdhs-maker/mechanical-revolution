@@ -1,0 +1,35 @@
+{
+  "parent": "mechanical_revolution:brass",
+  "display": {
+    "icon": {
+      "id": "mechanical_revolution:steel_ingot",
+      "count": 1
+    },
+    "title": {
+      "translate": "advancement.mechanical_revolution.steel.title"
+    },
+    "description": {
+      "translate": "advancement.mechanical_revolution.steel.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "steel_ingot": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "mechanical_revolution:steel_ingot"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "steel_ingot"
+    ]
+  ]
+}

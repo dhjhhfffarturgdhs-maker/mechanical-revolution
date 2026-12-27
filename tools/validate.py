@@ -11,6 +11,7 @@ import sys
 import zlib
 
 import content_decor
+import content_goals
 from content import BLOCKS, CREATIVE_ONLY, FLUIDS, INTERFACE, ITEMS, MADE_BY_BLOCKS, NAMESPACE, SAME_IN_BOTH, USED_DIRECTLY
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -242,6 +243,25 @@ def check_assembly_lines():
     check(finished == lengths, f"assembly lines: Java counts {lengths}, the recipes {finished}")
 
 
+def check_achievements():
+    """All of them have to hang on one tree, ask for existing things and match the deeds Java knows."""
+    goals = content_goals.GOALS
+    for name, (parent, icon, frame, _, _, items) in goals.items():
+        check(load(DATA / NAMESPACE / "advancement" / f"{name}.json").get("criteria"), f"achievement {name} has no file, run generate_assets.py")
+        check(frame in ("task", "goal", "challenge"), f"achievement {name}: unknown frame {frame}")
+        wanted = {item for choices in items for item in choices.split("|")}
+        check(wanted | {icon} <= {*BLOCKS, *ITEMS}, f"achievement {name} asks for unknown things {(wanted | {icon}) - {*BLOCKS, *ITEMS}}")
+        way = [name]
+        while parent is not None and parent in goals and parent not in way:
+            way.append(parent)
+            parent = goals[parent][0]
+        check(parent is None and way[-1] == "engineer", f"achievement {name} does not hang on the tree")
+    deeds = set(re.findall(r'^\t[A-Z_]+\("(\w+)"\)', java("registry/Deed"), re.M))
+    check(deeds == {name for name, goal in goals.items() if not goal[5]}, f"achievements: Java knows the deeds {deeds}")
+    files = {path.stem for path in (DATA / NAMESPACE / "advancement").glob("*.json")}
+    check(files == set(goals) | {"guide_book"}, f"achievements: files and list differ in {files ^ set(goals)}")
+
+
 def check_recipes():
     tags = item_tags()
     everything = {f"{NAMESPACE}:{name}" for name in (*BLOCKS, *ITEMS)}
@@ -405,7 +425,7 @@ def check_sounds():
 
 
 def main():
-    for step in (check_registration, check_models, check_languages, check_recipes, check_assembly_lines, check_guide, check_blocks, check_sounds):
+    for step in (check_registration, check_models, check_languages, check_recipes, check_assembly_lines, check_achievements, check_guide, check_blocks, check_sounds):
         step()
     if problems:
         print(*problems, sep="\n")

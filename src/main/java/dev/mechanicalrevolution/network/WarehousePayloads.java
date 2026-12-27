@@ -23,6 +23,7 @@ import dev.mechanicalrevolution.MechanicalRevolution;
 import dev.mechanicalrevolution.blockentity.warehouse.StockTerminalBlockEntity;
 import dev.mechanicalrevolution.item.ParcelItem;
 import dev.mechanicalrevolution.rail.Timetable;
+import dev.mechanicalrevolution.registry.Deed;
 import dev.mechanicalrevolution.warehouse.Order;
 import dev.mechanicalrevolution.warehouse.Warehouse;
 
@@ -165,7 +166,10 @@ public final class WarehousePayloads {
 			List<Order.Line> lines = lines();
 
 			if (terminal != null && terminal.getLevel() instanceof ServerLevel level && !lines.isEmpty()) {
-				terminal.order(level, new Order(Timetable.cleanName(address), lines));
+				if (terminal.order(level, new Order(Timetable.cleanName(address), lines))) {
+					Deed.ORDER.award(player);
+				}
+
 				show(player, level, terminal, false);
 			}
 		}

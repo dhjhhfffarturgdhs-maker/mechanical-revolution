@@ -19,6 +19,8 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 
 import net.fabricmc.fabric.api.transfer.v1.item.ItemStorage;
+import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
+import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
 
 import dev.mechanicalrevolution.MechanicalRevolution;
 import dev.mechanicalrevolution.block.SimpleEntityBlock;
@@ -40,12 +42,13 @@ public class PackerBlock extends SimpleEntityBlock implements WrenchTarget {
 		builder.add(FACING, UNPACKING);
 	}
 
-	/** Turns its back to the container that was clicked, or its front to the player if there is none. */
+	/** Turns its back to a container that was clicked, its front to a belt, and otherwise its front to the player. */
 	@Override
 	public BlockState getStateForPlacement(BlockPlaceContext context) {
 		Direction side = context.getClickedFace();
-		boolean atStorage = ItemStorage.SIDED.find(context.getLevel(), context.getClickedPos().relative(side.getOpposite()), side) != null;
-		return defaultBlockState().setValue(FACING, atStorage ? side : context.getNearestLookingDirection().getOpposite());
+		Storage<ItemVariant> clicked = ItemStorage.SIDED.find(context.getLevel(), context.getClickedPos().relative(side.getOpposite()), side);
+		Direction front = clicked == null ? context.getNearestLookingDirection().getOpposite() : clicked.supportsExtraction() ? side : side.getOpposite();
+		return defaultBlockState().setValue(FACING, front);
 	}
 
 	@Override

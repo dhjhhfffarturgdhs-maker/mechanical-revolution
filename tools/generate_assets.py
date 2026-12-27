@@ -16,6 +16,7 @@ import aviation_art
 import aviation_models
 import content_aviation
 import content_decor
+import content_goals
 import content_guide
 import decor_art
 import decor_models
@@ -478,6 +479,20 @@ def write_guide():
     })
 
 
+def write_achievements():
+    """Most achievements ask for items. The others have a criterion only our own code can fulfil."""
+    for name, (parent, icon, frame, _, _, items) in content_goals.GOALS.items():
+        texts = f"advancement.{NAMESPACE}.{name}"
+        criteria = {choices.split("|")[0]: {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": [own(item) for item in choices.split("|")]}]}}
+                    for choices in items} or {"done": {"trigger": "minecraft:impossible"}}
+        display = {"icon": {"id": own(icon), "count": 1}, "title": {"translate": f"{texts}.title"}, "description": {"translate": f"{texts}.description"}, "frame": frame}
+        if parent is None:
+            # The first one opens the page. Everybody gets it at once, so there is no need to talk about it.
+            display |= {"background": own("block/riveted_steel"), "show_toast": False, "announce_to_chat": False}
+        write(DATA / NAMESPACE / "advancement" / f"{name}.json", ({"parent": own(parent)} if parent else {}) | {
+            "display": display, "criteria": criteria, "requirements": [[criterion] for criterion in criteria]})
+
+
 def main():
     for path in (ASSETS / "models", ASSETS / "blockstates", ASSETS / "items", ASSETS / "equipment", ASSETS / "lang", ASSETS / "textures", DATA):
         shutil.rmtree(path, ignore_errors=True)
@@ -486,6 +501,7 @@ def main():
     for index, language in enumerate(("uk_ua", "ru_ru")):
         write(ASSETS / "lang" / f"{language}.json", translations(index))
     write_guide()
+    write_achievements()
     for name in BLOCKS:
         write(DATA / NAMESPACE / "loot_table/blocks" / f"{name}.json", loot_table(name))
     write_recipes()

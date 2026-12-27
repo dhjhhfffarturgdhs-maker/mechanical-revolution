@@ -1,0 +1,65 @@
+{
+  "parent": "mechanical_revolution:steam_engine",
+  "display": {
+    "icon": {
+      "id": "mechanical_revolution:generator",
+      "count": 1
+    },
+    "title": {
+      "translate": "advancement.mechanical_revolution.electricity.title"
+    },
+    "description": {
+      "translate": "advancement.mechanical_revolution.electricity.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "generator": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "mechanical_revolution:generator"
+            ]
+          }
+        ]
+      }
+    },
+    "accumulator": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "mechanical_revolution:accumulator"
+            ]
+          }
+        ]
+      }
+    },
+    "electric_motor": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "mechanical_revolution:electric_motor"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "generator"
+    ],
+    [
+      "accumulator"
+    ],
+    [
+      "electric_motor"
+    ]
+  ]
+}
