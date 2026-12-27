@@ -25,7 +25,7 @@ public class SaveClientTest implements FabricClientGameTest {
 					Thread.sleep(20_000);
 					System.out.println("The world is still not open after " + seconds + " seconds.");
 					Thread.getAllStackTraces().forEach((thread, trace) -> {
-						if (trace.length > 0 && thread.getName().matches("(Server|Render|Worker|IO-Worker).*")) {
+						if (trace.length > 0) {
 							System.out.println(thread.getName() + ": " + thread.getState());
 
 							for (int line = 0; line < Math.min(40, trace.length); line++) {
@@ -47,8 +47,10 @@ public class SaveClientTest implements FabricClientGameTest {
 	public void runTest(ClientGameTestContext context) {
 		TestWorldSave save;
 		Vec3 left;
+		Thread watcher = watch();
 
 		try (TestSingleplayerContext world = context.worldBuilder().create()) {
+			watcher.interrupt();
 			world.getClientWorld().waitForChunksRender();
 			Stage.prepare(context, world.getServer(), "creative");
 			Stage.exhibit(world.getServer());
@@ -60,7 +62,7 @@ public class SaveClientTest implements FabricClientGameTest {
 			save = world.getWorldSave();
 		}
 
-		Thread watcher = watch();
+		watcher = watch();
 
 		try (TestSingleplayerContext world = save.open()) {
 			watcher.interrupt();
