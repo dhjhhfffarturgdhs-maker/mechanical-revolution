@@ -35,7 +35,8 @@ public class CopperWireItem extends Item {
 
 		if (player == null || !(level.getBlockEntity(pos) instanceof InsulatorBlockEntity insulator)
 				|| !player.mayUseItemAt(pos, context.getClickedFace(), context.getItemInHand())) {
-			return InteractionResult.PASS;
+			// Somebody who misses the second insulator must not lose the first one.
+			return context.getItemInHand().get(ModComponents.FIRST_CORNER) == null ? InteractionResult.PASS : InteractionResult.FAIL;
 		}
 
 		if (!level.isClientSide()) {

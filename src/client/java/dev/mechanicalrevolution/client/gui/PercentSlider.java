@@ -3,6 +3,7 @@ package dev.mechanicalrevolution.client.gui;
 import java.util.function.IntConsumer;
 
 import net.minecraft.client.gui.components.AbstractSliderButton;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.network.chat.Component;
 
 /** A slider from 0 to 100 percent in steps of five. */
@@ -21,6 +22,7 @@ final class PercentSlider extends AbstractSliderButton {
 		this.key = key;
 		this.consumer = consumer;
 		updateMessage();
+		setTooltip(Tooltip.create(Component.translatable(key + ".hint")));
 	}
 
 	private int percent() {

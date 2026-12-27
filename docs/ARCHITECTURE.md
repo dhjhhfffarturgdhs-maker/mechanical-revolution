@@ -2,8 +2,8 @@
 
 ## Two layers
 
-**Simulation.** `mechanics`, `power`, `physics` and parts of `rail`, `logistics`, `motion`, `redstone` and `aviation` contain no
-Minecraft code. They work with plain numbers in SI units, so they can be tested in seconds and survive Minecraft updates.
+**Simulation.** `mechanics`, `power`, `physics`, `camera` and parts of `rail`, `logistics`, `motion`, `redstone` and `aviation`
+contain no Minecraft code. They work with plain numbers in SI units, so they can be tested in seconds and survive Minecraft updates.
 
 **Game.** Everything else connects the simulation to blocks, items, players and graphics. The server decides, clients only
 show the result. Code that needs graphics lives in `src/client` and can never be loaded by a dedicated server.
@@ -16,7 +16,9 @@ show the result. Code that needs graphics lives in `src/client` and can never be
 | `registry` | all blocks, items, entities, sounds, tags and creative pages; `DecorBlocks` registers families of building blocks, `Deed` gives achievements for what players do |
 | `block`, `blockentity`, `item` | behaviour of blocks and items, sorted by subject |
 | `mechanics`, `kinetic` | rotation networks and their connection to the world |
-| `power` | engines, wheels and generators |
+| `power` | engines, wheels, generators, sunlight, energy stores, what appliances need |
+| `electric` | networks of cables and wires, plugs of the devices |
+| `camera` | pictures by ray tracing, poses of cameras, walls of monitors |
 | `machine`, `recipe` | kinds of machines, their windows and recipes |
 | `construction` | plans of buildings, rules for copying blocks |
 | `logistics`, `fluid` | belts, arms, filters, liquids, search for pipes |
@@ -62,6 +64,35 @@ containers, so two packers at one chest do not double it.
 
 An `UnfinishedItem` carries a component with the number of steps behind it. Every step is an ordinary `MachineRecipe` whose input
 asks for exactly this number. No machine needs to know that it belongs to a line, and data packs can add lines of their own.
+
+## Electricity
+
+A `PowerNetwork` is everything that conducts and hangs together: cables, insulators with their wires, solar panels, monitors and
+accumulators. The first device that asks searches it, all others share the result, and after one second it is forgotten. So nobody
+has to report changes. A device holds a `PowerPlug`, which finds its networks and takes energy from or gives it to the `EnergyPool`
+of all accumulators. Without an accumulator the pool has no capacity, so nothing flows.
+
+`ElectronicBlockEntity` is the base of screens, packers and cameras. It pays once per second in advance and shows with the block
+state property `running` whether it could.
+
+## Cameras
+
+The server only knows where a camera looks, who controls it and whether it sees a visitor. The picture is made by every player's
+computer: `CameraStudio` lets each `Picture` take a few lines per tick within a fixed time, however many monitors there are.
+
+A `RayTracer` follows one ray per dot through a `Scenery`, a small interface behind which stands the loaded world
+(`LevelScenery`), a structure that moves (`Structure`) or a test. It skips cubes of 16 blocks that contain only air. `BodyShop`
+takes the shapes, textures and tints of blocks from the models of the game, so resource packs work. Creatures are built from a few
+boxes by `Creatures`. A finished picture is developed like that of a real camera: exposure, night vision, noise, time.
+
+Measured here with an invented yard: 96 × 72 dots take 5 to 7 ms, 160 × 120 dots 11 to 16 ms. With 2.5 ms per tick that is a new
+picture every two to seven ticks.
+
+`MonitorWall` decides which monitors form one screen: rows of equal length on top of each other. Every monitor finds the same
+answer on its own. The one in the lower left corner keeps the list of cameras and draws for all.
+
+The full screen view is different: it moves the eyes of the player to an entity that only exists on his computer, so the game draws
+the picture itself.
 
 ## Languages
 

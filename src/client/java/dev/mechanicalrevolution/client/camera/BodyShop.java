@@ -27,6 +27,7 @@ import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.AABB;
@@ -73,8 +74,10 @@ final class BodyShop {
 		List<List<Face>> sides = new ArrayList<>();
 		List<Face> all = new ArrayList<>();
 		boolean closed = state.isSolidRender();
+		// Shafts and wheels are drawn by a renderer, but their model is there as well.
+		boolean hidden = state.getRenderShape() == RenderShape.INVISIBLE;
 
-		if (state.getRenderShape() == RenderShape.MODEL) {
+		if (!hidden || state.hasBlockEntity()) {
 			for (Direction side : Direction.values()) {
 				List<Face> faces = new ArrayList<>();
 
@@ -105,7 +108,7 @@ final class BodyShop {
 					: Body.liquid(FluidVariantRendering.getColor(FluidVariant.of(fluid.getType()), level, pos));
 		}
 
-		return state.getRenderShape() == RenderShape.INVISIBLE ? NOTHING : outline(state, level, pos);
+		return hidden && !state.hasBlockEntity() ? NOTHING : outline(state, level, pos);
 	}
 
 	/** Chests, beds and signs draw themselves in a way of their own. A camera only sees their shape. */
@@ -129,9 +132,12 @@ final class BodyShop {
 
 		for (int corner = 0; corner < 4; corner++) {
 			Vector3fc point = quad.position(corner);
-			corners[3 * corner] = point.x();
-			corners[3 * corner + 1] = point.y();
-			corners[3 * corner + 2] = point.z();
+			Direction.Axis axis = state.getRenderShape() == RenderShape.INVISIBLE && state.hasProperty(BlockStateProperties.AXIS)
+					? state.getValue(BlockStateProperties.AXIS) : Direction.Axis.Y;
+			// The models of shafts point up and are turned like the renderer turns them.
+			corners[3 * corner] = axis == Direction.Axis.X ? point.y() : point.x();
+			corners[3 * corner + 1] = axis == Direction.Axis.X ? 1 - point.x() : axis == Direction.Axis.Z ? 1 - point.z() : point.y();
+			corners[3 * corner + 2] = axis == Direction.Axis.Z ? point.y() : point.z();
 			long place = quad.packedUV(corner);
 			places[2 * corner] = (UVPair.unpackU(place) - sprite.getU0()) / (sprite.getU1() - sprite.getU0());
 			places[2 * corner + 1] = (UVPair.unpackV(place) - sprite.getV0()) / (sprite.getV1() - sprite.getV0());

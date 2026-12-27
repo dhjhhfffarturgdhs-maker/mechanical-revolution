@@ -602,6 +602,8 @@
   "screen.mechanical_revolution.settings.volume.hint": "Наскільки гучні машини, двигуни та літаки. Решта звуків гри не змінюється.",
   "screen.mechanical_revolution.settings.particles": "Частинки: %s %%",
   "screen.mechanical_revolution.settings.particles.hint": "Скільки іскор, пари й диму видно. Менше — швидше на слабкому комп'ютері.",
+  "screen.mechanical_revolution.settings.cameras": "Плавність картинки камер: %s %%",
+  "screen.mechanical_revolution.settings.cameras.hint": "Скільки часу комп'ютер витрачає на монітори. Менше — швидша гра, нуль вимикає камери.",
   "screen.mechanical_revolution.settings.done": "Готово",
   "message.mechanical_revolution.lamp.normal": "Світильник світить, коли є сигнал",
   "message.mechanical_revolution.lamp.inverted": "Світильник світить, коли сигналу немає",

@@ -602,6 +602,8 @@
   "screen.mechanical_revolution.settings.volume.hint": "Насколько громкие машины, двигатели и самолёты. Остальные звуки игры не меняются.",
   "screen.mechanical_revolution.settings.particles": "Частицы: %s %%",
   "screen.mechanical_revolution.settings.particles.hint": "Сколько искр, пара и дыма видно. Меньше — быстрее на слабом компьютере.",
+  "screen.mechanical_revolution.settings.cameras": "Плавность картинки камер: %s %%",
+  "screen.mechanical_revolution.settings.cameras.hint": "Сколько времени компьютер тратит на мониторы. Меньше — быстрее игра, ноль выключает камеры.",
   "screen.mechanical_revolution.settings.done": "Готово",
   "message.mechanical_revolution.lamp.normal": "Светильник светит, когда есть сигнал",
   "message.mechanical_revolution.lamp.inverted": "Светильник светит, когда сигнала нет",

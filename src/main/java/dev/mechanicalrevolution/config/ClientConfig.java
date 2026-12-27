@@ -16,6 +16,7 @@ public final class ClientConfig implements ConfigFile.Content {
 	private boolean tiltCamera = true;
 	private int machineVolume = 100;
 	private int particles = 100;
+	private int cameraSmoothness = 50;
 
 	/** Language of all texts of this mod. */
 	public LanguageChoice language() {
@@ -62,6 +63,15 @@ public final class ClientConfig implements ConfigFile.Content {
 		this.particles = particles;
 	}
 
+	/** How much time per tick the pictures of cameras may take, in percent of the most that makes sense. */
+	public int cameraSmoothness() {
+		return cameraSmoothness;
+	}
+
+	public void setCameraSmoothness(int cameraSmoothness) {
+		this.cameraSmoothness = cameraSmoothness;
+	}
+
 	private static int percent(JsonObject json, String key, int standard) {
 		return json.get(key) instanceof JsonPrimitive value && value.isNumber() ? Math.clamp(value.getAsInt(), 0, 100) : standard;
 	}
@@ -80,6 +90,7 @@ public final class ClientConfig implements ConfigFile.Content {
 		tiltCamera = flag(json, "tiltCamera", tiltCamera);
 		machineVolume = percent(json, "machineVolume", machineVolume);
 		particles = percent(json, "particles", particles);
+		cameraSmoothness = percent(json, "cameraSmoothness", cameraSmoothness);
 	}
 
 	@Override
@@ -89,5 +100,6 @@ public final class ClientConfig implements ConfigFile.Content {
 		json.addProperty("tiltCamera", tiltCamera);
 		json.addProperty("machineVolume", machineVolume);
 		json.addProperty("particles", particles);
+		json.addProperty("cameraSmoothness", cameraSmoothness);
 	}
 }

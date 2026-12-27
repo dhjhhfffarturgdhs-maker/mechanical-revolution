@@ -12,6 +12,7 @@ import net.fabricmc.loader.api.FabricLoader;
 
 import dev.mechanicalrevolution.MechanicalRevolution;
 import dev.mechanicalrevolution.blockentity.kinetic.SequencerBlockEntity;
+import dev.mechanicalrevolution.client.camera.CameraRemote;
 import dev.mechanicalrevolution.client.camera.CameraStudio;
 import dev.mechanicalrevolution.client.effect.EffectPlayer;
 import dev.mechanicalrevolution.client.flight.FlightCamera;
@@ -68,6 +69,7 @@ public final class MechanicalRevolutionClient implements ClientModInitializer {
 		FlightHud.initialize();
 		BlueprintOutline.initialize();
 		CameraStudio.initialize();
+		CameraRemote.initialize();
 		GuideScreen.initialize();
 		ClientTickEvents.END_CLIENT_TICK.register(minecraft -> {
 			FlightCamera.tick();

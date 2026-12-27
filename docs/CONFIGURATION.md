@@ -15,6 +15,7 @@ menu.
 | `tiltCamera` | `true`, `false` | `true` | The view leans together with the aircraft. |
 | `machineVolume` | 0 to 100 | 100 | Volume of machines, engines and vehicles in percent. |
 | `particles` | 0 to 100 | 100 | Share of the sparks, steam and smoke that is shown. |
+| `cameraSmoothness` | 0 to 100 | 50 | Time the pictures of cameras may take: 50 means 2.5 of the 50 milliseconds of a tick. 0 stops them. |
 
 ## Rules of the server
 
@@ -23,7 +24,7 @@ menu.
 | Entry | Range | Default | Meaning |
 |---|---|---|---|
 | `machineSpeed` | 0.1 to 20 | 1 | How fast machines process things at the same RPM. |
-| `powerGeneration` | 0.1 to 20 | 1 | Torque of all power sources. |
+| `powerGeneration` | 0.1 to 20 | 1 | Torque of all power sources and yield of solar panels. |
 | `stressLimit` | 0.2 to 10 | 1 | How much torque shafts and gears withstand. |
 | `fuelConsumption` | 0 to 20 | 1 | Fuel use of engines, boilers and vehicles. 0 means none. |
 | `conveyorSpeed` | 0.1 to 5 | 1 | Speed of belts at the same RPM. |
@@ -39,6 +40,7 @@ menu.
 | `overloadProtection` | `true`, `false` | `true` | Overloaded networks switch off for a moment instead of wearing out. |
 | `partsBreak` | `true`, `false` | `true` | Worn shafts and gears break. |
 | `crashDamage` | `true`, `false` | `true` | Crashes damage vehicles and hurt their crew. |
+| `electronicsNeedPower` | `true`, `false` | `true` | Packers, terminals, display boards, cameras and monitors have to be connected to a charged accumulator. Cameras and monitors need a cable between them in any case. |
 
 ## Data packs
 
@@ -51,6 +53,7 @@ Recipes, loot and ore veins can be changed by data packs, and so can these block
 | `mechanical_revolution:frames` | blocks that hold together in moving structures without welding |
 | `mechanical_revolution:aircraft_hull` | blocks that count as light hull of a vehicle |
 | `mechanical_revolution:immovable` | blocks nothing may move |
+| `mechanical_revolution:electric` | blocks with a socket for power cables |
 
 ### Assembly lines of your own
 

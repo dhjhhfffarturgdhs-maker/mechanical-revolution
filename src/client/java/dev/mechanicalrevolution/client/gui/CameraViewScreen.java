@@ -16,6 +16,7 @@ import net.minecraft.world.phys.Vec3;
 
 import dev.mechanicalrevolution.blockentity.electric.CameraBlockEntity;
 import dev.mechanicalrevolution.camera.CameraPose;
+import dev.mechanicalrevolution.client.camera.CameraRemote;
 import dev.mechanicalrevolution.entity.SeatEntity;
 import dev.mechanicalrevolution.registry.ModEntities;
 
@@ -59,9 +60,9 @@ public final class CameraViewScreen extends Screen {
 		int middle = width / 2;
 		int y = height - 21;
 		String[] signs = {"←", "↑", "↓", "→", "−", "+"};
-		Runnable[] actions = {() -> MonitorScreen.turn(via, camera(), -MonitorScreen.STEP, 0), () -> MonitorScreen.turn(via, camera(), 0, -MonitorScreen.STEP),
-				() -> MonitorScreen.turn(via, camera(), 0, MonitorScreen.STEP), () -> MonitorScreen.turn(via, camera(), MonitorScreen.STEP, 0),
-				() -> MonitorScreen.zoom(via, camera(), -1), () -> MonitorScreen.zoom(via, camera(), 1)};
+		Runnable[] actions = {() -> CameraRemote.turn(via, camera(), -MonitorScreen.STEP, 0), () -> CameraRemote.turn(via, camera(), 0, -MonitorScreen.STEP),
+				() -> CameraRemote.turn(via, camera(), 0, MonitorScreen.STEP), () -> CameraRemote.turn(via, camera(), MonitorScreen.STEP, 0),
+				() -> CameraRemote.zoom(via, camera(), -1), () -> CameraRemote.zoom(via, camera(), 1)};
 
 		for (int index = 0; index < signs.length; index++) {
 			Runnable action = actions[index];
@@ -95,13 +96,13 @@ public final class CameraViewScreen extends Screen {
 	public boolean mouseDragged(MouseButtonEvent event, double dragX, double dragY) {
 		CameraBlockEntity camera = camera();
 		double degrees = new CameraPose(0, 0, 0).width() / width;
-		MonitorScreen.turn(via, camera, -dragX * degrees, -dragY * degrees);
+		CameraRemote.turn(via, camera, -dragX * degrees, -dragY * degrees);
 		return camera != null;
 	}
 
 	@Override
 	public boolean mouseScrolled(double mouseX, double mouseY, double sideways, double amount) {
-		MonitorScreen.zoom(via, camera(), (int) Math.signum(amount));
+		CameraRemote.zoom(via, camera(), (int) Math.signum(amount));
 		return true;
 	}
 

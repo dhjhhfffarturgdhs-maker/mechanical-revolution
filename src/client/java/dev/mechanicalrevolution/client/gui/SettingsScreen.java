@@ -19,7 +19,7 @@ public final class SettingsScreen extends Screen {
 	static final String KEY = "screen." + MechanicalRevolution.MOD_ID + ".settings";
 
 	private static final int PANEL_WIDTH = 330;
-	private static final int PANEL_HEIGHT = 220;
+	private static final int PANEL_HEIGHT = 226;
 
 	private final @Nullable Screen parent;
 
@@ -76,8 +76,9 @@ public final class SettingsScreen extends Screen {
 		int half = (PANEL_WIDTH - 30) / 2;
 		addRenderableWidget(new PercentSlider(left() + 12, top() + 144, half, KEY + ".volume", config.machineVolume(), config::setMachineVolume));
 		addRenderableWidget(new PercentSlider(left() + 18 + half, top() + 144, half, KEY + ".particles", config.particles(), config::setParticles));
+		addRenderableWidget(new PercentSlider(left() + 12, top() + 170, PANEL_WIDTH - 24, KEY + ".cameras", config.cameraSmoothness(), config::setCameraSmoothness));
 		addRenderableWidget(Button.builder(Component.translatable(KEY + ".done"), pressed -> onClose())
-				.bounds((width - 120) / 2, top() + PANEL_HEIGHT - 32, 120, 20).build());
+				.bounds((width - 120) / 2, top() + PANEL_HEIGHT - 28, 120, 20).build());
 	}
 
 	@Override

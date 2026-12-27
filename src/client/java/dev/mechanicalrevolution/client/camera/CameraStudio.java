@@ -26,6 +26,7 @@ import dev.mechanicalrevolution.blockentity.electric.CameraBlockEntity;
 import dev.mechanicalrevolution.camera.Ambience;
 import dev.mechanicalrevolution.camera.CameraPose;
 import dev.mechanicalrevolution.camera.Picture;
+import dev.mechanicalrevolution.client.MechanicalRevolutionClient;
 
 /**
  * Takes the pictures of all cameras that somebody is looking at right now. All of them share a small amount of time per tick,
@@ -36,8 +37,8 @@ public final class CameraStudio {
 	public static final int SMALL = 96;
 	public static final int MEDIUM = 128;
 	public static final int LARGE = 160;
-	/** Nanoseconds per tick for all pictures together. */
-	private static final long BUDGET = 2_500_000;
+	/** Nanoseconds per tick for all pictures together, for every percent the player allows. */
+	private static final long BUDGET = 50_000;
 	/** Cameras nobody has looked at for so many ticks take a rest, and later their pictures are thrown away. */
 	private static final int REST = 10;
 	private static final int FORGET = 200;
@@ -52,12 +53,13 @@ public final class CameraStudio {
 		private Picture picture = new Picture(SMALL, SMALL * 3 / 4);
 		private @Nullable DynamicTexture texture;
 		private int wish = SMALL;
+		private long wishedAt;
 		private long wanted;
 		private boolean ready;
 
-		private Shot(BlockPos camera, int number) {
+		private Shot(BlockPos camera) {
 			this.camera = camera;
-			id = MechanicalRevolution.id("camera/" + number);
+			id = MechanicalRevolution.id("camera/" + camera.getX() + "_" + camera.getY() + "_" + camera.getZ());
 		}
 	}
 
@@ -69,7 +71,6 @@ public final class CameraStudio {
 	private static @Nullable Object shopMark;
 	private static @Nullable DynamicTexture noise;
 	private static long noiseWanted;
-	private static int number;
 
 	private CameraStudio() {
 	}
@@ -93,13 +94,20 @@ public final class CameraStudio {
 		Shot shot = SHOTS.get(camera);
 
 		if (shot == null) {
-			shot = new Shot(camera.immutable(), number++);
+			shot = new Shot(camera.immutable());
 			SHOTS.put(shot.camera, shot);
 			QUEUE.addLast(shot);
 		}
 
-		shot.wanted = level.getGameTime();
-		shot.wish = Math.max(shot.wish, width);
+		long now = level.getGameTime();
+		shot.wanted = now;
+
+		// The largest screen decides, until nobody looks at it any more.
+		if (width >= shot.wish || now - shot.wishedAt > REST) {
+			shot.wish = width;
+			shot.wishedAt = now;
+		}
+
 		return shot.ready ? shot.id : null;
 	}
 
@@ -161,7 +169,7 @@ public final class CameraStudio {
 		}
 
 		QUEUE.removeIf(shot -> now - shot.wanted > FORGET && forget(minecraft, shot));
-		long end = System.nanoTime() + BUDGET;
+		long end = System.nanoTime() + BUDGET * MechanicalRevolutionClient.config().cameraSmoothness();
 
 		for (int turn = QUEUE.size(); turn > 0 && System.nanoTime() < end; turn--) {
 			Shot shot = QUEUE.removeFirst();
@@ -207,8 +215,6 @@ public final class CameraStudio {
 			shot.picture = new Picture(shot.wish, shot.wish * 3 / 4);
 		}
 
-		// Whoever still wants a finer picture says so again before this one is finished.
-		shot.wish = SMALL;
 		CameraPose pose = camera.pose(0);
 		Vec3 eye = camera.eye(pose);
 		LevelScenery scenery = new LevelScenery(level, shop);

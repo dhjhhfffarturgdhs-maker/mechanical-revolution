@@ -130,7 +130,7 @@ final class GuideScene {
 	/** A single block, for the picture at the top of its page. */
 	static GuideScene of(Block block) {
 		GuideScene scene = new GuideScene(0);
-		BlockState state = block.defaultBlockState();
+		BlockState state = with(with(with(block.defaultBlockState(), "running", "true"), "lit", "true"), "charge", "4");
 		scene.add(new Placed(BlockPos.ZERO, state, blockEntity(BlockPos.ZERO, state, 1, ItemStack.EMPTY), false));
 		return scene;
 	}

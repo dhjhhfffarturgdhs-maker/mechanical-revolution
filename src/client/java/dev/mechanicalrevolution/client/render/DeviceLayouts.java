@@ -71,7 +71,7 @@ final class DeviceLayouts {
 	}
 
 	private static void board(DisplayBoardBlockEntity board, float partial, PartCollector parts) {
-		if (!board.isRunning()) {
+		if (!board.isRunning() || PartCollector.isTravelling(board)) {
 			return;
 		}
 

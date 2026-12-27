@@ -1,6 +1,7 @@
 package dev.mechanicalrevolution.client.gui;
 
 import java.util.List;
+import java.util.function.BiConsumer;
 
 import org.jetbrains.annotations.Nullable;
 
@@ -21,7 +22,7 @@ import dev.mechanicalrevolution.MechanicalRevolution;
 import dev.mechanicalrevolution.blockentity.electric.CameraBlockEntity;
 import dev.mechanicalrevolution.blockentity.electric.MonitorBlockEntity;
 import dev.mechanicalrevolution.camera.CameraPose;
-import dev.mechanicalrevolution.camera.Watch;
+import dev.mechanicalrevolution.client.camera.CameraRemote;
 import dev.mechanicalrevolution.client.camera.CameraStudio;
 import dev.mechanicalrevolution.network.CameraPayloads;
 import dev.mechanicalrevolution.network.ClientBridge;
@@ -88,25 +89,6 @@ public final class MonitorScreen extends Screen {
 		return shown != null && minecraft.level != null && minecraft.level.getBlockEntity(shown) instanceof CameraBlockEntity camera ? camera : null;
 	}
 
-	/** Changes a camera here at once and tells the server. */
-	static void send(BlockPos via, CameraBlockEntity camera, String name, CameraPose pose, boolean swinging, Watch watch) {
-		camera.setUp(name, pose, swinging, watch);
-		ClientPlayNetworking.send(new CameraPayloads.SetUp(via, camera.getBlockPos(), name, pose, swinging, watch));
-	}
-
-	static void turn(BlockPos via, @Nullable CameraBlockEntity camera, double yaw, double pitch) {
-		if (camera != null) {
-			double share = camera.pose().width() / new CameraPose(0, 0, 0).width();
-			send(via, camera, camera.givenName(), camera.pose().turned(share * yaw, share * pitch), camera.isSwinging(), camera.watch());
-		}
-	}
-
-	static void zoom(BlockPos via, @Nullable CameraBlockEntity camera, int by) {
-		if (camera != null) {
-			send(via, camera, camera.givenName(), camera.pose().zoomed(camera.pose().zoom() + by), camera.isSwinging(), camera.watch());
-		}
-	}
-
 	private int left() {
 		return (width - WIDTH) / 2;
 	}
@@ -131,16 +113,16 @@ public final class MonitorScreen extends Screen {
 		name.setResponder(this::rename);
 
 		int x = PICTURE_X;
-		button("←", x, CONTROLS_Y, 18, () -> turn(via, camera(), -STEP, 0));
-		button("↑", x + 20, CONTROLS_Y, 18, () -> turn(via, camera(), 0, -STEP));
-		button("↓", x + 40, CONTROLS_Y, 18, () -> turn(via, camera(), 0, STEP));
-		button("→", x + 60, CONTROLS_Y, 18, () -> turn(via, camera(), STEP, 0));
-		button("−", x + 86, CONTROLS_Y, 18, () -> zoom(via, camera(), -1));
-		button("+", x + 106, CONTROLS_Y, 18, () -> zoom(via, camera(), 1));
+		button("←", x, CONTROLS_Y, 18, () -> CameraRemote.turn(via, camera(), -STEP, 0));
+		button("↑", x + 20, CONTROLS_Y, 18, () -> CameraRemote.turn(via, camera(), 0, -STEP));
+		button("↓", x + 40, CONTROLS_Y, 18, () -> CameraRemote.turn(via, camera(), 0, STEP));
+		button("→", x + 60, CONTROLS_Y, 18, () -> CameraRemote.turn(via, camera(), STEP, 0));
+		button("−", x + 86, CONTROLS_Y, 18, () -> CameraRemote.zoom(via, camera(), -1));
+		button("+", x + 106, CONTROLS_Y, 18, () -> CameraRemote.zoom(via, camera(), 1));
 		addRenderableWidget(Button.builder(Component.translatable(KEY + "large"), button -> enlarge())
 				.bounds(left() + x + 130, top() + CONTROLS_Y, PICTURE_WIDTH - 130, 18).build());
-		swing = addRenderableWidget(Button.builder(Component.empty(), button -> change(true)).bounds(left() + x, top() + CONTROLS_Y + 21, 94, 18).build());
-		watch = addRenderableWidget(Button.builder(Component.empty(), button -> change(false)).bounds(left() + x + 98, top() + CONTROLS_Y + 21, 94, 18).build());
+		swing = addRenderableWidget(Button.builder(Component.empty(), button -> change(CameraRemote::toggleSwinging)).bounds(left() + x, top() + CONTROLS_Y + 21, 94, 18).build());
+		watch = addRenderableWidget(Button.builder(Component.empty(), button -> change(CameraRemote::watchForNext)).bounds(left() + x + 98, top() + CONTROLS_Y + 21, 94, 18).build());
 
 		if (!single) {
 			pause = addRenderableWidget(Button.builder(Component.empty(), button -> changePause()).bounds(left() + 12, top() + CONTROLS_Y, LIST_WIDTH, 18).build());
@@ -157,15 +139,15 @@ public final class MonitorScreen extends Screen {
 		CameraBlockEntity camera = camera();
 
 		if (camera != null && !Timetable.cleanName(text).equals(camera.givenName())) {
-			send(via, camera, text, camera.pose(), camera.isSwinging(), camera.watch());
+			CameraRemote.rename(via, camera, text);
 		}
 	}
 
-	private void change(boolean swings) {
+	private void change(BiConsumer<BlockPos, CameraBlockEntity> action) {
 		CameraBlockEntity camera = camera();
 
 		if (camera != null) {
-			send(via, camera, camera.givenName(), camera.pose(), swings != camera.isSwinging(), swings ? camera.watch() : camera.watch().next());
+			action.accept(via, camera);
 			describe();
 		}
 	}
@@ -287,7 +269,7 @@ public final class MonitorScreen extends Screen {
 		}
 
 		double degrees = new CameraPose(0, 0, 0).width() / PICTURE_WIDTH;
-		turn(via, camera(), -dragX * degrees, -dragY * degrees);
+		CameraRemote.turn(via, camera(), -dragX * degrees, -dragY * degrees);
 		return true;
 	}
 
@@ -300,7 +282,7 @@ public final class MonitorScreen extends Screen {
 	@Override
 	public boolean mouseScrolled(double mouseX, double mouseY, double sideways, double amount) {
 		if (isOnPicture(mouseX, mouseY)) {
-			zoom(via, camera(), (int) Math.signum(amount));
+			CameraRemote.zoom(via, camera(), (int) Math.signum(amount));
 		} else {
 			scroll = Math.clamp(scroll - (int) Math.signum(amount), 0, Math.max(0, feeds().size() - ROWS));
 		}

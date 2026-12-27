@@ -4,9 +4,9 @@
 
 | Command | What it checks | Needs |
 |---|---|---|
-| `python3 tools/validate.py` | assets, recipes, assembly lines, achievements, translations, loot, render layers, encyclopedia, whether every item can be obtained | Python 3 |
-| `./gradlew test` | everything that works without Minecraft: networks, engines, vehicles, trains, settings | Java 21 |
-| `./gradlew runGameTest` | blocks, machines, assembly line, conveyors, warehouses, liquids, devices, moving structures, aircraft and trains on a real server | Java 21 |
+| `python3 tools/validate.py` | assets, recipes, assembly lines, achievements, translations, loot, render layers, renderers, sockets for cables, encyclopedia, whether every item can be obtained | Python 3 |
+| `./gradlew test` | everything that works without Minecraft: networks, engines, vehicles, trains, pictures of cameras, settings | Java 21 |
+| `./gradlew runGameTest` | blocks, machines, assembly line, conveyors, warehouses, electricity, cameras, liquids, devices, moving structures, aircraft and trains on a real server | Java 21 |
 | `./gradlew runClientGameTest` | language switch, settings, encyclopedia and screenshots of all blocks in a real client | Java 21 and a display |
 
 `./gradlew build` includes the unit tests and the server tests.
@@ -21,6 +21,8 @@ Unit tests worth knowing about:
 - *throwsSwitchesIntoASidingAndBack* finds a way over switches, throws them and then drives along it.
 - *waitingLoadsNeverTouchEvenWhereTwoBeltsMeet* sends small items and boxes over three belts that keep stopping.
 - *shuttlesBetweenStations* lets the autopilot run a train to and fro for four minutes and checks where it stops.
+- *neighboursAgree* builds random walls of monitors and checks that every monitor belongs to exactly one screen.
+- *directionsAlongAxesAndCornersAreSafe* sends rays through the edges of a closed room; none may escape.
 - *picturesShowVehiclesThatWork* reads the vehicles out of the pictures of the encyclopedia and sends them through the
   pre-flight check.
 
@@ -74,7 +76,28 @@ Start a test world with `./gradlew runClient`.
     the wrong machine by hand: it must refuse it.
 24. Open the achievements. The tree starts with the handbook, its background is riveted steel, and flying ten seconds counts.
 
+**Electricity**
+
+25. Two solar panels, an accumulator, a lamp. The four lights on the accumulator follow its charge, the tachometer names income,
+    consumption and the remaining time. Take the accumulator away: the lamp goes out within a second.
+26. `/time set` to morning, noon, evening and midnight in front of a solar tracker. The panel follows the sun and never jumps.
+27. Two insulators on both sides of a river, a wire between them. It has to hang smoothly from both sides and disappear when one
+    end is broken. The wire comes back as items.
+28. An electric furnace with iron ore between two hoppers. Its wires glow only while it works.
+29. A packer, a terminal and a display board without a cable: their screens stay black, and the terminal says why.
+
+**Cameras**
+
+30. A camera on a wall and a monitor in the same network. The picture has to look like the real place: textures the right way up,
+    colours of grass and water, light of torches. Walk through the picture yourself.
+31. Pull at the picture, zoom with the wheel, open the full screen and leave it with the button and with Escape. The hand must not
+    be visible, and afterwards everything has to look as before.
+32. Midnight without lamps: the picture turns green and animals shine.
+33. Six monitors as a rectangle show one picture without gaps. Add a seventh beside them.
+34. An alarm for monsters with a redstone lamp next to the camera. Glass between them does not matter, a wall does.
+35. Ten monitors with ten cameras in view: the frame rate must hardly change. Try the slider in the settings.
+
 **Several players**
 
-25. Dedicated server with `./gradlew runServer`. One player drives, one rides along, one watches from the ground. All must see
+36. Dedicated server with `./gradlew runServer`. One player drives, one rides along, one watches from the ground. All must see
     the same thing. Let two players use the same machine at once.

@@ -12,7 +12,7 @@ build will tell which signatures the stand-ins got wrong. Expect some errors the
 
 ## Without Minecraft: tested
 
-300 unit tests, all successful.
+404 unit tests, all successful.
 
 | Part | What the tests show |
 |---|---|
@@ -21,6 +21,8 @@ build will tell which signatures the stand-ins got wrong. Expect some errors the
 | Flight | take-off, circuit and landing, helicopters, airships, damage, no energy out of nothing |
 | Cars and boats | acceleration, brakes, curves, stairs, hills, getting up after a fall |
 | Trains | rails, slopes, curves, crossings, brakes, autopilot between stations, the way over switches, timetables |
+| Electricity | the way of the sun, yield of fixed and turning panels, accumulators that fill together without losses, hanging wires |
+| Cameras | rays through blocks, holes, glass and water, creatures and moving structures, night vision, which monitors form one screen |
 | Programmed gearbox | turns end within one degree at 16 to 2048 RPM, errors do not add up over 60 rounds |
 | Conveyors, liquids, moving structures | movement, loads of different size that never touch, pressure, collisions of creatures with turning platforms |
 | Warehouses | addresses on parcels, the order a player puts together, who hears whose radio |
@@ -38,12 +40,13 @@ build will tell which signatures the stand-ins got wrong. Expect some errors the
 | 4 | conveyors with curves, slopes and lifts, splitting, sorting, loaders, arms, crates, pipes, pumps, tanks, filters |
 | 5 | bearings, actuators, winches, lifts, welding, drills and harvesters that travel along |
 | 6 | airplanes, helicopters, airships, seaplanes, cockpit, instruments, damage |
-| 7 | encyclopedia with 135 pages, 78 turnable pictures, recipes, search, lessons, help buttons |
+| 7 | encyclopedia with 144 pages, 83 turnable pictures, recipes, search, lessons, help buttons |
 | 8 | server settings, limits for effects, sound and particle settings |
 | 9 | cars, trucks, boats; radio links, timers, latches, levers, display boards; chutes, containers, catapults; wind that washes, smokes and smelts; goggles, reach extender, radio remote; 130 building blocks |
 | 10 | trains on ordinary rails with bogies, couplers, stations that load and unload, autopilot |
 | 11 | blueprints and a machine that builds from them, timetables with trains that throw switches themselves, a gearbox with a program, a filling machine, content sensors |
-| 12 | warehouses: packers, parcels with addresses, a terminal that takes orders; assembly lines with things that grow step by step, an assembler, recipes for the filling machine; 36 achievements |
+| 12 | warehouses: packers, parcels with addresses, a terminal that takes orders; assembly lines with things that grow step by step, an assembler, recipes for the filling machine; achievements |
+| 13 | solar panels, panels that follow the sun, wires between insulators, electric lamp and furnace, screens and packers that need an accumulator; cameras with live pictures, night vision and alarm, monitors that join into walls, a full screen view |
 
 ## Open
 
@@ -54,4 +57,7 @@ build will tell which signatures the stand-ins got wrong. Expect some errors the
 - Two trains that meet on a single track both stop. They need a place to pass each other
 - Blueprints do not copy the content of chests, item frames, or programs, filters and addresses of machines
 - A warehouse only knows storages in the loaded part of the world, at most 256 blocks away, and never loads more of it itself
+- The picture of a camera is made by the computer of the player, so the camera has to stand in the part of the world his computer
+  has loaded. Moving parts of machines, such as turning shafts, stand still in it, and creatures are simple figures
+- Electricity has no voltage and no losses, and cables carry any power
 - Anybody who knows the number of a warehouse can order from it. There is no other protection yet

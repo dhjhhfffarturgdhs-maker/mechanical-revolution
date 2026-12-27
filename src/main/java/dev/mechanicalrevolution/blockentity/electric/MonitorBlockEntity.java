@@ -52,7 +52,7 @@ public class MonitorBlockEntity extends ElectronicBlockEntity implements Usable 
 	private int pause;
 	private boolean signal;
 	private MonitorWall wall = new MonitorWall(0, 0, 1, 1);
-	private long wallKnown = Long.MIN_VALUE;
+	private long wallKnown = -INTERVAL;
 
 	public MonitorBlockEntity(BlockPos pos, BlockState state) {
 		super(ModBlockEntities.MONITOR, pos, state, Appliance.MONITOR);

@@ -6,6 +6,7 @@ import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -13,8 +14,8 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.phys.Vec3;
 
 import dev.mechanicalrevolution.MechanicalRevolution;
-import dev.mechanicalrevolution.block.MovingPartBlock.Part;
 import dev.mechanicalrevolution.block.electric.MonitorBlock;
+import dev.mechanicalrevolution.block.MovingPartBlock.Part;
 import dev.mechanicalrevolution.blockentity.electric.CameraBlockEntity;
 import dev.mechanicalrevolution.blockentity.electric.InsulatorBlockEntity;
 import dev.mechanicalrevolution.blockentity.electric.MonitorBlockEntity;
@@ -51,8 +52,8 @@ final class ElectricLayouts {
 
 	/** Both ends know the wire, but only one of them draws it. */
 	private static void wires(InsulatorBlockEntity insulator, float partial, PartCollector parts) {
-		if (insulator.getLevel() != null && insulator.getLevel().getBlockEntity(insulator.getBlockPos()) != insulator) {
-			// It rides on a structure that has torn itself loose from all wires.
+		if (PartCollector.isTravelling(insulator)) {
+			// The structure has torn itself loose from all wires.
 			return;
 		}
 
@@ -90,12 +91,12 @@ final class ElectricLayouts {
 
 	/** The monitor in the lower left corner draws the picture for the whole wall. */
 	private static void monitor(MonitorBlockEntity monitor, float partial, PartCollector parts) {
-		MonitorWall wall = monitor.wall();
-
 		// Without a world there is no camera either. The model shows a test picture instead.
-		if (monitor.getLevel() == null || !monitor.isRunning() || !wall.isFirst()) {
+		if (monitor.getLevel() == null || !monitor.isRunning() || PartCollector.isTravelling(monitor) || !monitor.wall().isFirst()) {
 			return;
 		}
+
+		MonitorWall wall = monitor.wall();
 
 		Minecraft minecraft = Minecraft.getInstance();
 		Direction front = monitor.getBlockState().getValue(MonitorBlock.FACING);
@@ -103,17 +104,30 @@ final class ElectricLayouts {
 		float height = wall.height() - 2 * FRAME;
 		Matrix4f corner = PartCollector.centred().mul(PartCollector.front(front)).translate(FRAME - 0.5F, FRAME - 0.5F, IN_FRONT);
 		BlockPos camera = monitor.chosen();
-		boolean near = minecraft.player != null && minecraft.player.distanceToSqr(Vec3.atCenterOf(monitor.getBlockPos())) < FARTHEST * FARTHEST;
+		boolean watched = isWatched(minecraft.player, monitor.getBlockPos(), front, wall);
 		int detail = wall.width() * wall.height() > 1 ? CameraStudio.MEDIUM : CameraStudio.SMALL;
-		// From far away nobody notices that a picture does not change.
-		Identifier picture = camera == null ? null : near ? CameraStudio.picture(camera, detail) : CameraStudio.lastPicture(camera);
+		// Nobody notices that a picture does not change when it is far away or behind him.
+		Identifier picture = camera == null ? null : watched ? CameraStudio.picture(camera, detail) : CameraStudio.lastPicture(camera);
 
-		if (picture == null && !near) {
+		if (picture == null && !watched) {
 			return;
 		}
 
 		parts.addPicture(picture == null ? CameraStudio.noise() : picture, new Matrix4f(corner), width, height, SHAPE);
 		label(monitor, camera, picture != null, corner, width, height, parts);
+	}
+
+	/** Whether the player is near enough, in front of the screen and does not turn his back to it. */
+	private static boolean isWatched(@Nullable LocalPlayer player, BlockPos corner, Direction front, MonitorWall wall) {
+		if (player == null) {
+			return false;
+		}
+
+		Direction right = front.getCounterClockWise();
+		Vec3 way = Vec3.atCenterOf(corner).add(right.getStepX() * (wall.width() - 1) / 2.0, (wall.height() - 1) / 2.0, right.getStepZ() * (wall.width() - 1) / 2.0)
+				.subtract(player.getEyePosition());
+		boolean isInFront = way.x * front.getStepX() + way.z * front.getStepZ() < 0;
+		return isInFront && way.lengthSqr() < FARTHEST * FARTHEST && (way.lengthSqr() < 16 || player.getLookAngle().dot(way) > 0);
 	}
 
 	/** The name of the camera, or the reason why there is no picture. */

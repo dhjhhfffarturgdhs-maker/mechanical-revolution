@@ -74,6 +74,11 @@ public final class PartCollector {
 		return readings == null ? List.of() : readings.lines();
 	}
 
+	/** Whether a block travels on a moving structure, where its position does not belong to the world. */
+	static boolean isTravelling(BlockEntity block) {
+		return block.getLevel() != null && block.getLevel().getBlockEntity(block.getBlockPos()) != block;
+	}
+
 	/** The block next to another one, for parts that connect neighbours. */
 	BlockState neighbour(BlockEntity block, Direction side) {
 		BlockPos pos = block.getBlockPos().relative(side);
