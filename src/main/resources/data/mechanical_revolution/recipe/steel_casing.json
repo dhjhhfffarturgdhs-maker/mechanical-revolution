@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "P": "#c:plates/steel",
+    "G": "mechanical_revolution:steel_gear",
+    "R": "mechanical_revolution:rivets",
+    "C": "mechanical_revolution:copper_casing"
+  },
+  "pattern": [
+    "GPR",
+    "PCP",
+    "RPG"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mechanical_revolution:steel_casing"
+  }
+}

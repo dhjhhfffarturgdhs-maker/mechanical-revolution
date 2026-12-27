@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "G": "#c:glass_panes",
+    "C": "mechanical_revolution:copper_coil",
+    "P": "#c:plates/steel",
+    "D": "#c:dusts/redstone"
+  },
+  "pattern": [
+    " G ",
+    "GCG",
+    "PDP"
+  ],
+  "result": {
+    "count": 2,
+    "id": "mechanical_revolution:industrial_lamp"
+  }
+}

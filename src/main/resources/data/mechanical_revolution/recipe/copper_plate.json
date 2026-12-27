@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "mechanical_revolution:forge_hammer",
+    "#c:ingots/copper",
+    "#c:ingots/copper",
+    "#c:ingots/copper"
+  ],
+  "result": {
+    "count": 2,
+    "id": "mechanical_revolution:copper_plate"
+  }
+}

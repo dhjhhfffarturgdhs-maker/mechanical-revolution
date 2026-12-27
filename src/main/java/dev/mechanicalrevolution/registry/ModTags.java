@@ -1,0 +1,22 @@
+package dev.mechanicalrevolution.registry;
+
+import net.minecraft.core.registries.Registries;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.level.block.Block;
+
+import dev.mechanicalrevolution.MechanicalRevolution;
+
+/** Block groups that data packs can change. */
+public final class ModTags {
+	/** Blocks the wrench may turn. Only blocks that cannot break by being turned belong here. */
+	public static final TagKey<Block> WRENCH_ROTATABLE = block("wrench_rotatable");
+	/** Blocks the wrench picks up when the player sneaks. */
+	public static final TagKey<Block> WRENCH_PICKUP = block("wrench_pickup");
+
+	private ModTags() {
+	}
+
+	private static TagKey<Block> block(String name) {
+		return TagKey.create(Registries.BLOCK, MechanicalRevolution.id(name));
+	}
+}

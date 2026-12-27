@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:blasting",
+  "category": "misc",
+  "cookingtime": 200,
+  "experience": 0.8,
+  "group": "aluminium_ingot",
+  "ingredient": "#c:raw_materials/bauxite",
+  "result": {
+    "id": "mechanical_revolution:aluminium_ingot"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "P": "#c:plates/brass",
+    "G": "mechanical_revolution:brass_gear",
+    "R": "mechanical_revolution:rivets",
+    "C": "mechanical_revolution:steel_casing"
+  },
+  "pattern": [
+    "GPR",
+    "PCP",
+    "RPG"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mechanical_revolution:brass_casing"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "half=bottom": {
+      "model": "mechanical_revolution:block/steel_grate_bottom"
+    },
+    "half=top": {
+      "model": "mechanical_revolution:block/steel_grate_top"
+    }
+  }
+}

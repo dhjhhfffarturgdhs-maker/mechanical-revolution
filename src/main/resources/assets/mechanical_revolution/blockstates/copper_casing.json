@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "mechanical_revolution:block/copper_casing"
+    }
+  }
+}

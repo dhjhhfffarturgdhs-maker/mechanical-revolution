@@ -1,0 +1,12 @@
+{
+  "values": [
+    "mechanical_revolution:zinc_ore",
+    "mechanical_revolution:deepslate_zinc_ore",
+    "mechanical_revolution:bauxite_ore",
+    "mechanical_revolution:raw_zinc_block",
+    "mechanical_revolution:raw_bauxite_block",
+    "mechanical_revolution:zinc_block",
+    "mechanical_revolution:brass_block",
+    "mechanical_revolution:duralumin_block"
+  ]
+}

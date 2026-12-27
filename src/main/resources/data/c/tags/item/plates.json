@@ -1,0 +1,9 @@
+{
+  "values": [
+    "#c:plates/iron",
+    "#c:plates/copper",
+    "#c:plates/brass",
+    "#c:plates/steel",
+    "#c:plates/duralumin"
+  ]
+}

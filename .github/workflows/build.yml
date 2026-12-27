@@ -16,6 +16,8 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+      - name: Check assets, recipes and translations
+        run: python3 tools/validate.py
       - name: Build and run unit tests
         run: chmod +x ./gradlew && ./gradlew build --stacktrace
       - uses: actions/upload-artifact@v4

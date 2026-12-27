@@ -1,0 +1,23 @@
+{
+  "values": [
+    "mechanical_revolution:zinc_ore",
+    "mechanical_revolution:deepslate_zinc_ore",
+    "mechanical_revolution:bauxite_ore",
+    "mechanical_revolution:raw_zinc_block",
+    "mechanical_revolution:raw_bauxite_block",
+    "mechanical_revolution:zinc_block",
+    "mechanical_revolution:brass_block",
+    "mechanical_revolution:steel_block",
+    "mechanical_revolution:duralumin_block",
+    "mechanical_revolution:copper_casing",
+    "mechanical_revolution:steel_casing",
+    "mechanical_revolution:brass_casing",
+    "mechanical_revolution:riveted_steel",
+    "mechanical_revolution:corrugated_steel",
+    "mechanical_revolution:hazard_block",
+    "mechanical_revolution:steel_grate",
+    "mechanical_revolution:steel_truss",
+    "mechanical_revolution:industrial_lamp",
+    "mechanical_revolution:duralumin_panel"
+  ]
+}

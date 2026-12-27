@@ -19,13 +19,12 @@ loom {
 }
 
 fabricApi {
-	// In-game tests: ./gradlew runGameTest -Paccept_minecraft_eula=true
+	// Tests that run inside the game. The server tests are part of every build.
 	configureTests {
 		createSourceSet = true
 		modId = 'mechanical_revolution_test'
 		enableGameTests = true
 		enableClientGameTests = true
-		eula = providers.gradleProperty('accept_minecraft_eula').getOrElse('false').toBoolean()
 	}
 }
 
@@ -43,6 +42,7 @@ dependencies {
 processResources {
 	def modVersion = project.version
 	inputs.property 'version', modVersion
+	filteringCharset = 'UTF-8'
 
 	filesMatching('fabric.mod.json') {
 		expand 'version': modVersion

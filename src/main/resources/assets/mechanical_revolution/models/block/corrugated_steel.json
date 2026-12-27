@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "side": "mechanical_revolution:block/corrugated_steel",
+    "end": "mechanical_revolution:block/corrugated_steel_end"
+  }
+}

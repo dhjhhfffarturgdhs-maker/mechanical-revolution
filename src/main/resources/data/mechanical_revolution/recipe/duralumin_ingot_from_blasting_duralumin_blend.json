@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:blasting",
+  "category": "misc",
+  "cookingtime": 200,
+  "experience": 0.8,
+  "group": "duralumin_ingot",
+  "ingredient": "mechanical_revolution:duralumin_blend",
+  "result": {
+    "id": "mechanical_revolution:duralumin_ingot"
+  }
+}

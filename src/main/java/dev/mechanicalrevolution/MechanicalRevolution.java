@@ -1,0 +1,34 @@
+package dev.mechanicalrevolution;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import net.minecraft.resources.Identifier;
+
+import net.fabricmc.api.ModInitializer;
+
+import dev.mechanicalrevolution.registry.ModBlocks;
+import dev.mechanicalrevolution.registry.ModCreativeTabs;
+import dev.mechanicalrevolution.registry.ModItems;
+import dev.mechanicalrevolution.registry.ModSounds;
+import dev.mechanicalrevolution.worldgen.ModOreGeneration;
+
+/** Entry point for both the client and the dedicated server. */
+public final class MechanicalRevolution implements ModInitializer {
+	public static final String MOD_ID = "mechanical_revolution";
+	public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
+
+	/** Creates an identifier in the namespace of this mod. */
+	public static Identifier id(String path) {
+		return Identifier.fromNamespaceAndPath(MOD_ID, path);
+	}
+
+	@Override
+	public void onInitialize() {
+		ModSounds.initialize();
+		ModBlocks.initialize();
+		ModItems.initialize();
+		ModCreativeTabs.initialize();
+		ModOreGeneration.initialize();
+	}
+}

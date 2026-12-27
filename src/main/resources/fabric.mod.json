@@ -1,0 +1,33 @@
+{
+	"schemaVersion": 1,
+	"id": "mechanical_revolution",
+	"version": "${version}",
+	"name": "Mechanical Revolution",
+	"description": "Інженерний мод: метали, сплави, промислові конструкції та механізми. / Инженерный мод: металлы, сплавы, промышленные конструкции и механизмы.",
+	"authors": [
+		"Mechanical Revolution"
+	],
+	"license": "All-Rights-Reserved",
+	"icon": "assets/mechanical_revolution/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"dev.mechanicalrevolution.MechanicalRevolution"
+		],
+		"client": [
+			"dev.mechanicalrevolution.client.MechanicalRevolutionClient"
+		]
+	},
+	"mixins": [
+		{
+			"config": "mechanical_revolution.client.mixins.json",
+			"environment": "client"
+		}
+	],
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~1.21.11",
+		"java": ">=21",
+		"fabric-api": "*"
+	}
+}

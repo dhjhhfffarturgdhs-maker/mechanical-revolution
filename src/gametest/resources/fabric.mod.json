@@ -1,0 +1,19 @@
+{
+	"schemaVersion": 1,
+	"id": "mechanical_revolution_test",
+	"version": "1.0.0",
+	"name": "Mechanical Revolution tests",
+	"environment": "*",
+	"entrypoints": {
+		"fabric-gametest": [
+			"dev.mechanicalrevolution.test.ContentGameTest",
+			"dev.mechanicalrevolution.test.ToolGameTest"
+		],
+		"fabric-client-gametest": [
+			"dev.mechanicalrevolution.test.SettingsClientTest"
+		]
+	},
+	"depends": {
+		"mechanical_revolution": "*"
+	}
+}

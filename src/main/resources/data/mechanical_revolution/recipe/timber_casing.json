@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "L": "#minecraft:logs",
+    "P": "#minecraft:planks",
+    "G": "mechanical_revolution:wooden_gear"
+  },
+  "pattern": [
+    "LPL",
+    "PGP",
+    "LPL"
+  ],
+  "result": {
+    "count": 4,
+    "id": "mechanical_revolution:timber_casing"
+  }
+}

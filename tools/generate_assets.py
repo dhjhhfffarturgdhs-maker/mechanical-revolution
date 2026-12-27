@@ -1,0 +1,326 @@
+"""Writes all textures, models, translations and data files of the mod.
+
+Usage: python3 tools/generate_assets.py
+
+The output below src/main/resources is committed, so the mod builds without Python. Run this only after changing
+content.py, pixelart.py or models.py.
+"""
+import json
+import pathlib
+import shutil
+
+from PIL import Image
+
+import models
+import pixelart
+from content import BLOCKS, ITEMS, NAMESPACE, translations
+
+RESOURCES = pathlib.Path(__file__).resolve().parent.parent / "src/main/resources"
+ASSETS = RESOURCES / "assets" / NAMESPACE
+DATA = RESOURCES / "data"
+
+ORES = {"zinc_ore": ("stone", "zinc_ore", "raw_zinc"), "deepslate_zinc_ore": ("deepslate", "zinc_ore", "raw_zinc"),
+        "bauxite_ore": ("stone", "bauxite_ore", "raw_bauxite")}
+CASINGS = ("timber", "copper", "steel", "brass")
+HANDHELD = ("forge_hammer", "wrench", "steel_rod")
+# metal name used by common tags -> our name
+METALS = {"zinc": "zinc", "brass": "brass", "steel": "steel", "duralumin": "duralumin", "aluminum": "aluminium"}
+
+
+def own(name):
+    return f"{NAMESPACE}:{name}"
+
+
+def write(path, content):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(content, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
+# -------------------------------------------------------------------------------------------------- textures
+
+def write_textures():
+    for folder, sprites in (("block", pixelart.BLOCKS), ("item", pixelart.ITEMS)):
+        target = ASSETS / "textures" / folder
+        target.mkdir(parents=True, exist_ok=True)
+        for name, painter in sprites.items():
+            painter().save(target / f"{name}.png")
+    icon = Image.new("RGBA", (16, 16), pixelart.rgb("#2a3038"))
+    icon.alpha_composite(pixelart.metal_gear("brass", "steel"))
+    icon.resize((128, 128), Image.NEAREST).save(ASSETS / "icon.png")
+
+
+# ---------------------------------------------------------------------------------------------------- models
+
+def cube(texture):
+    return {"parent": "minecraft:block/cube_all", "textures": {"all": own(f"block/{texture}")}}
+
+
+def block_models():
+    result = {name: models.ore(NAMESPACE, stone, overlay) for name, (stone, overlay, _) in ORES.items()}
+    result |= {f"{tier}_casing": models.casing(NAMESPACE, tier) for tier in CASINGS}
+    result |= {name: cube(name) for name in ("raw_zinc_block", "raw_bauxite_block", "zinc_block", "brass_block", "steel_block",
+                                             "duralumin_block", "riveted_steel", "hazard_block", "duralumin_panel")}
+    result["corrugated_steel"] = {"parent": "minecraft:block/cube_column", "textures": {
+        "side": own("block/corrugated_steel"), "end": own("block/corrugated_steel_end")}}
+    result["steel_grate_bottom"] = models.grate(NAMESPACE, False)
+    result["steel_grate_top"] = models.grate(NAMESPACE, True)
+    result["steel_truss"] = models.truss(NAMESPACE)
+    result["industrial_lamp_off"] = models.lamp(NAMESPACE, False)
+    result["industrial_lamp_on"] = models.lamp(NAMESPACE, True)
+    return result
+
+
+FACINGS = {"up": {}, "down": {"x": 180}, "north": {"x": 90}, "south": {"x": 90, "y": 180}, "west": {"x": 90, "y": 270},
+           "east": {"x": 90, "y": 90}}
+
+
+def block_state(name):
+    reference = own(f"block/{name}")
+    if name in ("steel_truss", "corrugated_steel"):
+        return {"variants": {"axis=x": {"model": reference, "x": 90, "y": 90}, "axis=y": {"model": reference},
+                             "axis=z": {"model": reference, "x": 90}}}
+    if name == "steel_grate":
+        return {"variants": {f"half={half}": {"model": f"{reference}_{half}"} for half in ("bottom", "top")}}
+    if name == "industrial_lamp":
+        return {"variants": {f"facing={facing},lit={'true' if lit == 'on' else 'false'}": {"model": f"{reference}_{lit}", **turn}
+                             for facing, turn in FACINGS.items() for lit in ("off", "on")}}
+    return {"variants": {"": {"model": reference}}}
+
+
+def write_models():
+    for name, content in block_models().items():
+        write(ASSETS / "models/block" / f"{name}.json", content)
+    shown = {"steel_grate": "steel_grate_bottom", "industrial_lamp": "industrial_lamp_off"}
+    for name in BLOCKS:
+        write(ASSETS / "blockstates" / f"{name}.json", block_state(name))
+        write(ASSETS / "items" / f"{name}.json",
+              {"model": {"type": "minecraft:model", "model": own(f"block/{shown.get(name, name)}")}})
+    for name in ITEMS:
+        write(ASSETS / "models/item" / f"{name}.json",
+              {"parent": f"minecraft:item/{'handheld' if name in HANDHELD else 'generated'}",
+               "textures": {"layer0": own(f"item/{name}")}})
+        write(ASSETS / "items" / f"{name}.json", {"model": {"type": "minecraft:model", "model": own(f"item/{name}")}})
+
+
+# ----------------------------------------------------------------------------------------------- loot tables
+
+def loot_table(name):
+    if name in ORES:
+        silk_touch = {"condition": "minecraft:match_tool", "predicate": {"predicates": {"minecraft:enchantments": [
+            {"enchantments": "minecraft:silk_touch", "levels": {"min": 1}}]}}}
+        entry = {"type": "minecraft:alternatives", "children": [
+            {"type": "minecraft:item", "conditions": [silk_touch], "name": own(name)},
+            {"type": "minecraft:item", "functions": [
+                {"enchantment": "minecraft:fortune", "formula": "minecraft:ore_drops", "function": "minecraft:apply_bonus"},
+                {"function": "minecraft:explosion_decay"}], "name": own(ORES[name][2])}]}
+        pool = {"bonus_rolls": 0.0, "entries": [entry], "rolls": 1.0}
+    else:
+        pool = {"bonus_rolls": 0.0, "conditions": [{"condition": "minecraft:survives_explosion"}],
+                "entries": [{"type": "minecraft:item", "name": own(name)}], "rolls": 1.0}
+    return {"type": "minecraft:block", "pools": [pool], "random_sequence": own(f"blocks/{name}")}
+
+
+# --------------------------------------------------------------------------------------------------- recipes
+
+RECIPES = {}
+
+
+def add(name, recipe, unlocked_by):
+    assert name not in RECIPES, name
+    RECIPES[name] = (recipe, unlocked_by)
+
+
+def shaped(result, count, pattern, key, category="misc", unlocked_by=None, name=None):
+    used = {char for row in pattern for char in row if char != " "}
+    assert used == set(key), (result, used, set(key))
+    add(name or result, {"type": "minecraft:crafting_shaped", "category": category, "key": key, "pattern": pattern,
+                         "result": {"count": count, "id": own(result)}}, unlocked_by or next(iter(key.values())))
+
+
+def shapeless(result, count, ingredients, category="misc", unlocked_by=None, name=None):
+    assert 1 <= len(ingredients) <= 9
+    add(name or result, {"type": "minecraft:crafting_shapeless", "category": category, "ingredients": ingredients,
+                         "result": {"count": count, "id": own(result)}}, unlocked_by or ingredients[0])
+
+
+def heated(result, ingredient, experience, blast_only=False, time=200):
+    label = ingredient.split("/")[-1] if "/" in ingredient else ingredient.split(":")[-1]
+    if ingredient.startswith("#c:ores/"):
+        label += "_ore"
+    kinds = {"blasting": time // 2} if blast_only else {"smelting": time, "blasting": time // 2}
+    for kind, duration in kinds.items():
+        add(f"{result}_from_{kind}_{label}",
+            {"type": f"minecraft:{kind}", "category": "misc", "cookingtime": duration, "experience": experience,
+             "group": result, "ingredient": ingredient, "result": {"id": own(result)}}, ingredient)
+
+
+def define_recipes():
+    hammer = own("forge_hammer")
+    planks, stick = "#minecraft:planks", "#c:rods/wooden"
+    ingot = {metal: f"#c:ingots/{metal}" for metal in ("iron", "copper", "zinc", "brass", "steel", "duralumin", "aluminum")}
+
+    # Tools
+    shaped("forge_hammer", 1, ["III", "ISI", " S "], {"I": ingot["iron"], "S": stick}, "equipment")
+    shaped("wrench", 1, ["P P", " P ", " S "], {"P": "#c:plates/iron", "S": stick}, "equipment")
+
+    # From ore to alloy
+    heated("zinc_ingot", "#c:raw_materials/zinc", 0.7)
+    heated("zinc_ingot", "#c:ores/zinc", 0.7)
+    heated("aluminium_ingot", "#c:raw_materials/bauxite", 0.8, blast_only=True, time=400)
+    heated("aluminium_ingot", "#c:ores/bauxite", 0.8, blast_only=True, time=400)
+    shapeless("brass_blend", 4, [ingot["copper"]] * 3 + [ingot["zinc"]], unlocked_by=ingot["zinc"])
+    heated("brass_ingot", own("brass_blend"), 0.7)
+    shapeless("steel_blend", 1, [ingot["iron"], "#minecraft:coals", "#minecraft:coals"])
+    heated("steel_ingot", own("steel_blend"), 0.8, blast_only=True, time=400)
+    shapeless("duralumin_blend", 4, [ingot["aluminum"]] * 3 + [ingot["copper"]])
+    heated("duralumin_ingot", own("duralumin_blend"), 0.8, blast_only=True, time=400)
+
+    # Storage
+    for metal, name in (("zinc", "zinc"), ("brass", "brass"), ("steel", "steel"), ("duralumin", "duralumin")):
+        shaped(f"{name}_block", 1, ["###"] * 3, {"#": ingot[metal]}, "building")
+        shapeless(f"{name}_ingot", 9, [own(f"{name}_block")], name=f"{name}_ingot_from_block")
+    for raw in ("zinc", "bauxite"):
+        shaped(f"raw_{raw}_block", 1, ["###"] * 3, {"#": f"#c:raw_materials/{raw}"}, "building")
+        shapeless(f"raw_{raw}", 9, [own(f"raw_{raw}_block")])
+    for metal in ("zinc", "brass", "steel"):
+        shapeless(f"{metal}_nugget", 9, [ingot[metal]])
+        shaped(f"{metal}_ingot", 1, ["###"] * 3, {"#": f"#c:nuggets/{metal}"}, name=f"{metal}_ingot_from_nuggets")
+
+    # Parts
+    for metal in ("iron", "copper", "brass", "steel", "duralumin"):
+        shapeless(f"{metal}_plate", 2, [hammer] + [ingot[metal]] * 3, unlocked_by=hammer)
+    shaped("steel_rod", 4, ["#", "#"], {"#": ingot["steel"]})
+    shapeless("rivets", 8, [hammer, own("steel_rod")], unlocked_by=own("steel_rod"))
+    shaped("wooden_gear", 2, [" S ", "SPS", " S "], {"S": stick, "P": planks}, unlocked_by=planks)
+    shaped("brass_gear", 2, [" B ", "BNB", " B "], {"B": ingot["brass"], "N": "#c:nuggets/steel"})
+    shaped("steel_gear", 2, [" S ", "SNS", " S "], {"S": ingot["steel"], "N": "#c:nuggets/brass"})
+    shaped("copper_coil", 2, [" C ", "CRC", " C "], {"C": ingot["copper"], "R": own("steel_rod")}, unlocked_by=own("steel_rod"))
+
+    # Casings: every tier is built around the previous one
+    shaped("timber_casing", 4, ["LPL", "PGP", "LPL"], {"L": "#minecraft:logs", "P": planks, "G": own("wooden_gear")},
+           "building", unlocked_by=own("wooden_gear"))
+    shaped("copper_casing", 1, [" P ", "PCP", " P "], {"P": "#c:plates/copper", "C": own("timber_casing")}, "building")
+    shaped("steel_casing", 1, ["GPR", "PCP", "RPG"], {"P": "#c:plates/steel", "G": own("steel_gear"), "R": own("rivets"),
+                                                      "C": own("copper_casing")}, "building")
+    shaped("brass_casing", 1, ["GPR", "PCP", "RPG"], {"P": "#c:plates/brass", "G": own("brass_gear"), "R": own("rivets"),
+                                                      "C": own("steel_casing")}, "building")
+
+    # Construction
+    shaped("riveted_steel", 8, ["PRP", "R R", "PRP"], {"P": "#c:plates/steel", "R": own("rivets")}, "building")
+    shaped("corrugated_steel", 6, ["NNN", "PPP"], {"P": "#c:plates/steel", "N": "#c:nuggets/zinc"}, "building")
+    shapeless("hazard_block", 4, [own("riveted_steel")] * 4 + ["#c:dyes/yellow", "#c:dyes/black"], "building")
+    shaped("steel_grate", 6, ["RRR", "RRR"], {"R": own("steel_rod")}, "building")
+    shaped("steel_truss", 4, ["R R", " R ", "R R"], {"R": own("steel_rod")}, "building")
+    shaped("industrial_lamp", 2, [" G ", "GCG", "PDP"], {"G": "#c:glass_panes", "C": own("copper_coil"),
+                                                         "P": "#c:plates/steel", "D": "#c:dusts/redstone"}, "redstone",
+           unlocked_by=own("copper_coil"))
+    shaped("duralumin_panel", 8, ["PRP", "R R", "PRP"], {"P": "#c:plates/duralumin", "R": own("rivets")}, "building")
+
+
+def write_recipes():
+    define_recipes()
+    for name, (recipe, unlocked_by) in RECIPES.items():
+        write(DATA / NAMESPACE / "recipe" / f"{name}.json", recipe)
+        write(DATA / NAMESPACE / "advancement/recipes" / f"{name}.json", {
+            "parent": "minecraft:recipes/root",
+            "criteria": {
+                "has_ingredient": {"conditions": {"items": [{"items": unlocked_by}]}, "trigger": "minecraft:inventory_changed"},
+                "has_the_recipe": {"conditions": {"recipe": own(name)}, "trigger": "minecraft:recipe_unlocked"}},
+            "requirements": [["has_the_recipe", "has_ingredient"]],
+            "rewards": {"recipes": [own(name)]}})
+
+
+# ------------------------------------------------------------------------------------------------------ tags
+
+def tag(kind, identifier, values):
+    namespace, path = identifier.split(":")
+    write(DATA / namespace / "tags" / kind / f"{path}.json", {"values": values})
+
+
+def write_tags():
+    pickaxe = [name for name in BLOCKS if name != "timber_casing"]
+    tag("block", "minecraft:mineable/pickaxe", [own(name) for name in pickaxe])
+    tag("block", "minecraft:mineable/axe", [own("timber_casing")])
+    tag("block", "minecraft:needs_stone_tool", [own(name) for name in (
+        *ORES, "raw_zinc_block", "raw_bauxite_block", "zinc_block", "brass_block", "duralumin_block")])
+    tag("block", "minecraft:needs_iron_tool", [own("steel_block")])
+    tag("block", "minecraft:beacon_base_blocks", [own(f"{metal}_block") for metal in ("zinc", "brass", "steel", "duralumin")])
+
+    # Vanilla blocks in this list cannot lose anything or break when the wrench turns them.
+    tag("block", own("wrench_rotatable"), [own("corrugated_steel"), own("steel_truss"), "#minecraft:logs", *(
+        f"minecraft:{name}" for name in (
+            "quartz_pillar", "purpur_pillar", "hay_block", "bone_block", "basalt", "polished_basalt", "deepslate",
+            "observer", "dispenser", "dropper", "barrel", "furnace", "blast_furnace", "smoker", "carved_pumpkin",
+            "jack_o_lantern", "stonecutter", "loom", "repeater", "comparator"))])
+    tag("block", own("wrench_pickup"), [own(name) for name in (
+        *(f"{tier}_casing" for tier in CASINGS), "riveted_steel", "corrugated_steel", "hazard_block", "duralumin_panel",
+        "steel_grate", "steel_truss", "industrial_lamp")])
+
+    # Common tags let other mods use our materials and the other way round.
+    for kind in ("block", "item"):
+        tag(kind, "c:ores/zinc", [own("zinc_ore"), own("deepslate_zinc_ore")])
+        tag(kind, "c:ores/bauxite", [own("bauxite_ore")])
+        tag(kind, "c:ores", ["#c:ores/zinc", "#c:ores/bauxite"])
+        tag(kind, "c:storage_blocks/raw_zinc", [own("raw_zinc_block")])
+        tag(kind, "c:storage_blocks/raw_bauxite", [own("raw_bauxite_block")])
+        stored = [name for name in ("zinc", "brass", "steel", "duralumin")]
+        for name in stored:
+            tag(kind, f"c:storage_blocks/{name}", [own(f"{name}_block")])
+        tag(kind, "c:storage_blocks", [f"#c:storage_blocks/{name}" for name in ("raw_zinc", "raw_bauxite", *stored)])
+    for common, name in METALS.items():
+        tag("item", f"c:ingots/{common}", [own(f"{name}_ingot")])
+    tag("item", "c:ingots", [f"#c:ingots/{common}" for common in METALS])
+    for group, folder, names in (("nugget", "nuggets", ("zinc", "brass", "steel")),
+                                 ("plate", "plates", ("iron", "copper", "brass", "steel", "duralumin")),
+                                 ("gear", "gears", ("wooden", "brass", "steel"))):
+        for name in names:
+            tag("item", f"c:{folder}/{name}", [own(f"{name}_{group}")])
+        tag("item", f"c:{folder}", [f"#c:{folder}/{name}" for name in names])
+    for name in ("zinc", "bauxite"):
+        tag("item", f"c:raw_materials/{name}", [own(f"raw_{name}")])
+    tag("item", "c:raw_materials", ["#c:raw_materials/zinc", "#c:raw_materials/bauxite"])
+    tag("item", "c:rods/steel", [own("steel_rod")])
+    tag("item", "c:rods", ["#c:rods/steel"])
+    tag("item", "c:tools/wrench", [own("wrench")])
+
+
+# ----------------------------------------------------------------------------------------------- ore generation
+
+def write_ore_generation():
+    veins = {
+        "zinc_ore": (8, [("stone", "zinc_ore"), ("deepslate", "deepslate_zinc_ore")], 9,
+                     {"type": "minecraft:trapezoid", "min_inclusive": {"absolute": -40}, "max_inclusive": {"absolute": 56}}),
+        "bauxite_ore": (10, [("stone", "bauxite_ore")], 7,
+                        {"type": "minecraft:uniform", "min_inclusive": {"absolute": 40}, "max_inclusive": {"absolute": 120}}),
+    }
+    for name, (size, targets, count, height) in veins.items():
+        write(DATA / NAMESPACE / "worldgen/configured_feature" / f"{name}.json", {
+            "type": "minecraft:ore",
+            "config": {"discard_chance_on_air_exposure": 0.0, "size": size, "targets": [
+                {"state": {"Name": own(block)},
+                 "target": {"predicate_type": "minecraft:tag_match", "tag": f"minecraft:{stone}_ore_replaceables"}}
+                for stone, block in targets]}})
+        write(DATA / NAMESPACE / "worldgen/placed_feature" / f"{name}.json", {
+            "feature": own(name),
+            "placement": [{"type": "minecraft:count", "count": count}, {"type": "minecraft:in_square"},
+                          {"type": "minecraft:height_range", "height": height}, {"type": "minecraft:biome"}]})
+
+
+def main():
+    for path in (ASSETS / "models", ASSETS / "blockstates", ASSETS / "items", ASSETS / "lang", ASSETS / "textures", DATA):
+        shutil.rmtree(path, ignore_errors=True)
+    write_textures()
+    write_models()
+    for index, language in enumerate(("uk_ua", "ru_ru")):
+        write(ASSETS / "lang" / f"{language}.json", translations(index))
+    for name in BLOCKS:
+        write(DATA / NAMESPACE / "loot_table/blocks" / f"{name}.json", loot_table(name))
+    write_recipes()
+    write_tags()
+    write_ore_generation()
+    files = [path for path in RESOURCES.rglob("*") if path.is_file()]
+    print(f"{len(files)} files, {len(BLOCKS)} blocks, {len(ITEMS)} items, {len(RECIPES)} recipes")
+
+
+if __name__ == "__main__":
+    main()

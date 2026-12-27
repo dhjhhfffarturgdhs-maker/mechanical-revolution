@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "mechanical_revolution:riveted_steel",
+    "mechanical_revolution:riveted_steel",
+    "mechanical_revolution:riveted_steel",
+    "mechanical_revolution:riveted_steel",
+    "#c:dyes/yellow",
+    "#c:dyes/black"
+  ],
+  "result": {
+    "count": 4,
+    "id": "mechanical_revolution:hazard_block"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "item.wrench.use": {
+    "subtitle": "subtitles.mechanical_revolution.item.wrench.use",
+    "sounds": [
+      "mechanical_revolution:item/wrench1",
+      "mechanical_revolution:item/wrench2",
+      "mechanical_revolution:item/wrench3"
+    ]
+  },
+  "item.forge_hammer.strike": {
+    "subtitle": "subtitles.mechanical_revolution.item.forge_hammer.strike",
+    "sounds": [
+      "mechanical_revolution:item/forge_hammer1",
+      "mechanical_revolution:item/forge_hammer2",
+      "mechanical_revolution:item/forge_hammer3"
+    ]
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "values": [
+    "mechanical_revolution:timber_casing",
+    "mechanical_revolution:copper_casing",
+    "mechanical_revolution:steel_casing",
+    "mechanical_revolution:brass_casing",
+    "mechanical_revolution:riveted_steel",
+    "mechanical_revolution:corrugated_steel",
+    "mechanical_revolution:hazard_block",
+    "mechanical_revolution:duralumin_panel",
+    "mechanical_revolution:steel_grate",
+    "mechanical_revolution:steel_truss",
+    "mechanical_revolution:industrial_lamp"
+  ]
+}

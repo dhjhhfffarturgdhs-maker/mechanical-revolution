@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "mechanical_revolution:block/corrugated_steel",
+      "x": 90,
+      "y": 90
+    },
+    "axis=y": {
+      "model": "mechanical_revolution:block/corrugated_steel"
+    },
+    "axis=z": {
+      "model": "mechanical_revolution:block/corrugated_steel",
+      "x": 90
+    }
+  }
+}

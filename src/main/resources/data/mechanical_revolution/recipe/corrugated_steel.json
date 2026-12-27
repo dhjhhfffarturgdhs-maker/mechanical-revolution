@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "P": "#c:plates/steel",
+    "N": "#c:nuggets/zinc"
+  },
+  "pattern": [
+    "NNN",
+    "PPP"
+  ],
+  "result": {
+    "count": 6,
+    "id": "mechanical_revolution:corrugated_steel"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "mechanical_revolution:forge_hammer",
+    "#c:ingots/duralumin",
+    "#c:ingots/duralumin",
+    "#c:ingots/duralumin"
+  ],
+  "result": {
+    "count": 2,
+    "id": "mechanical_revolution:duralumin_plate"
+  }
+}

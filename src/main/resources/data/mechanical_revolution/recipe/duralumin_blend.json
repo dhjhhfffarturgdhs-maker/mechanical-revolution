@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "#c:ingots/aluminum",
+    "#c:ingots/aluminum",
+    "#c:ingots/aluminum",
+    "#c:ingots/copper"
+  ],
+  "result": {
+    "count": 4,
+    "id": "mechanical_revolution:duralumin_blend"
+  }
+}

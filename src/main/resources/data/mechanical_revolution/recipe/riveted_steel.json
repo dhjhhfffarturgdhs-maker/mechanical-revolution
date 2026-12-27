@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "P": "#c:plates/steel",
+    "R": "mechanical_revolution:rivets"
+  },
+  "pattern": [
+    "PRP",
+    "R R",
+    "PRP"
+  ],
+  "result": {
+    "count": 8,
+    "id": "mechanical_revolution:riveted_steel"
+  }
+}
