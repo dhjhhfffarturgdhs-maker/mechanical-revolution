@@ -6,7 +6,6 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.Set;
 import java.util.WeakHashMap;
 
@@ -23,6 +22,7 @@ import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.InterpolationHandler;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.player.Player;
@@ -59,6 +59,7 @@ public abstract class FrameEntity extends Entity {
 	private final Map<BlockPos, BlockEntity> blockEntities = new LinkedHashMap<>();
 	protected final BoardTools tools = new BoardTools(this);
 	private final Map<BlockPos, SeatEntity> seats = new LinkedHashMap<>();
+	private final InterpolationHandler ignoredPositions = new IgnoredPositions(this);
 	private MovingFrame frame = new MovingFrame(Vector3.ZERO, Vector3.ZERO, Rotation.IDENTITY);
 	private MovingFrame previousFrame = frame;
 
@@ -397,7 +398,8 @@ public abstract class FrameEntity extends Entity {
 
 	/** Every side calculates the movement itself, so positions sent by the usual way would only disturb. */
 	@Override
-	public void moveOrInterpolateTo(Optional<Vec3> position, Optional<Float> yRot, Optional<Float> xRot) {
+	public InterpolationHandler getInterpolation() {
+		return ignoredPositions;
 	}
 
 	@Override

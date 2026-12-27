@@ -1,7 +1,6 @@
 package dev.mechanicalrevolution.entity;
 
 import java.util.List;
-import java.util.Optional;
 
 import org.jetbrains.annotations.Nullable;
 
@@ -15,6 +14,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.InterpolationHandler;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -39,6 +39,7 @@ public class SeatEntity extends Entity {
 	private static final EntityDataAccessor<BlockPos> PLACE = SynchedEntityData.defineId(SeatEntity.class, EntityDataSerializers.BLOCK_POS);
 	private static final double CUSHION = 0.4;
 
+	private final InterpolationHandler ignoredPositions = new IgnoredPositions(this);
 	private Vec3 before = Vec3.ZERO;
 
 	public SeatEntity(EntityType<? extends SeatEntity> type, Level level) {
@@ -221,6 +222,7 @@ public class SeatEntity extends Entity {
 
 	/** The structure tells its seats where they are. */
 	@Override
-	public void moveOrInterpolateTo(Optional<Vec3> position, Optional<Float> yRot, Optional<Float> xRot) {
+	public InterpolationHandler getInterpolation() {
+		return ignoredPositions;
 	}
 }
