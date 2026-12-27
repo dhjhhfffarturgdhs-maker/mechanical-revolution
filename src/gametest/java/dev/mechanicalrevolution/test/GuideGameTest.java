@@ -154,4 +154,34 @@ public class GuideGameTest {
 	public void sensor(GameTestHelper helper) {
 		turnsAsPainted(helper, "sensor_line");
 	}
+
+	@GameTest(maxTicks = 200)
+	public void flywheel(GameTestHelper helper) {
+		turnsAsPainted(helper, "flywheel_line");
+	}
+
+	@GameTest(maxTicks = 200)
+	public void clutch(GameTestHelper helper) {
+		turnsAsPainted(helper, "clutch_line");
+	}
+
+	@GameTest(maxTicks = 200)
+	public void brake(GameTestHelper helper) {
+		turnsAsPainted(helper, "brake_line");
+	}
+
+	@GameTest(maxTicks = 200)
+	public void conveyor(GameTestHelper helper) {
+		turnsAsPainted(helper, "conveyor_line");
+	}
+
+	@GameTest(maxTicks = 200)
+	public void displayBoard(GameTestHelper helper) {
+		turnsAsPainted(helper, "board_scene");
+	}
+
+	@GameTest(maxTicks = 200)
+	public void filler(GameTestHelper helper) {
+		turnsAsPainted(helper, "filler_line");
+	}
 }

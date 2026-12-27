@@ -115,7 +115,7 @@ scene("gearbox_line", ("Передача 1:4 робить із швидкого 
 scene("corner", ("Редуктор повертає обертання вгору та вбік", "Редуктор поворачивает вращение вверх и вбок"), """
 0 0 0 electric_motor facing=east
 1 0 0 steel_shaft axis=x
-2 0 0 angle_gearbox axis=z
+2 0 0 angle_gearbox axis=z *-1
 2 1 0 steel_shaft axis=y
 2 2 0 fan facing=up
 3 0 0 steel_shaft axis=x *-1
@@ -387,7 +387,7 @@ scene("deployer_wall", ("Рука ставить блоки перед собо�
 """)
 scene("fan_wind", ("Вентилятор піднімає все, що над ним", "Вентилятор поднимает всё, что над ним"), """
 0 0 0 steel_shaft axis=x
-1 0 0 angle_gearbox axis=z
+1 0 0 angle_gearbox axis=z *-1
 1 1 0 fan facing=up
 1 3 0 steel_grate half=bottom
 0 3 0 steel_grate half=bottom

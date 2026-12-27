@@ -7,6 +7,7 @@ import org.jetbrains.annotations.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
@@ -74,25 +75,45 @@ public class ConveyorBlock extends BeltBlock implements WrenchTarget {
 		}
 
 		Direction travel = state.getValue(FACING);
-		boolean behind = leadsTo(level, pos.relative(travel.getOpposite()), travel)
-				|| leadsUpTo(level, pos.relative(travel.getOpposite()).below(), travel);
-		boolean left = leadsTo(level, pos.relative(travel.getCounterClockWise()), travel.getClockWise());
-		boolean right = leadsTo(level, pos.relative(travel.getClockWise()), travel.getCounterClockWise());
+		boolean behind = leadsHere(level, pos, travel);
+		boolean left = leadsHere(level, pos, travel.getClockWise());
+		boolean right = leadsHere(level, pos, travel.getCounterClockWise());
 		ConveyorShape wanted = behind || left == right ? ConveyorShape.STRAIGHT : left ? ConveyorShape.LEFT : ConveyorShape.RIGHT;
 		return state.setValue(SHAPE, wanted);
 	}
 
-	/** Whether items leave the belt at a place in a certain direction without climbing. */
-	private static boolean leadsTo(BlockGetter level, BlockPos pos, Direction travel) {
-		BlockState state = level.getBlockState(pos);
-		return state.getBlock() instanceof ConveyorBlock belt && state.getValue(FACING) == travel
-				&& belt.shape(state) != ConveyorShape.RISING;
+	/** Whether a belt brings items to a place that move in a certain direction, either on the same level or from below. */
+	private static boolean leadsHere(BlockGetter level, BlockPos pos, Direction travel) {
+		BlockPos before = pos.relative(travel.getOpposite());
+		return leads(level.getBlockState(before), travel, false) || leads(level.getBlockState(before.below()), travel, true);
 	}
 
-	private static boolean leadsUpTo(BlockGetter level, BlockPos pos, Direction travel) {
-		BlockState state = level.getBlockState(pos);
+	private static boolean leads(BlockState state, Direction travel, boolean up) {
 		return state.getBlock() instanceof ConveyorBlock belt && state.getValue(FACING) == travel
-				&& belt.shape(state) == ConveyorShape.RISING;
+				&& (belt.shape(state) == ConveyorShape.RISING) == up;
+	}
+
+	/** A belt that climbs touches the next one only at an edge, and there the game tells nobody about changes. */
+	private void tellTheTop(Level level, BlockPos pos, BlockState state) {
+		if (state.is(this) && state.getValue(SHAPE) == ConveyorShape.RISING) {
+			level.neighborChanged(pos.relative(state.getValue(FACING)).above(), this, null);
+		}
+	}
+
+	@Override
+	protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState before, boolean movedByPiston) {
+		super.onPlace(state, level, pos, before, movedByPiston);
+
+		if (!level.isClientSide()) {
+			tellTheTop(level, pos, before);
+			tellTheTop(level, pos, state);
+		}
+	}
+
+	@Override
+	protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
+		super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
+		tellTheTop(level, pos, state);
 	}
 
 	@Override

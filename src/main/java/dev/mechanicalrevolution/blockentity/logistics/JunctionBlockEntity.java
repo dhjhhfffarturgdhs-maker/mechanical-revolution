@@ -69,8 +69,15 @@ public class JunctionBlockEntity extends ConveyorBlockEntity implements Filtered
 	}
 
 	private boolean passInTurn(Level level, Cargo<ItemStack> cargo, List<Direction> outputs) {
+		// Things only fall to the ground if there is no other way out.
+		boolean isConnected = outputs.stream().anyMatch(direction -> leadsSomewhere(level, direction));
+
 		for (int attempt = 0; attempt < outputs.size(); attempt++) {
 			int index = (next + attempt) % outputs.size();
+
+			if (isConnected && !leadsSomewhere(level, outputs.get(index))) {
+				continue;
+			}
 
 			if (pass(level, cargo, 0, outputs.get(index))) {
 				next = (index + 1) % outputs.size();

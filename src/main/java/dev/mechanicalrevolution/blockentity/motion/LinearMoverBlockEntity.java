@@ -36,6 +36,8 @@ public class LinearMoverBlockEntity extends MoverBlockEntity implements Adjustab
 	private final LinearTravel travel;
 	/** Height of the floor to which the winch was called before it knew the size of its platform. */
 	private @Nullable Integer calledFloor;
+	/** What shaft or signal asked for when the winch reached the floor it was called to. It stays there until they change their mind. */
+	private int ignoredWish;
 
 	public LinearMoverBlockEntity(BlockPos pos, BlockState state) {
 		super(ModBlockEntities.LINEAR_MOVER, pos, state);
@@ -92,6 +94,17 @@ public class LinearMoverBlockEntity extends MoverBlockEntity implements Adjustab
 		return mode() == 0 ? (int) Math.signum(omega()) : isPowered() ? 1 : -1;
 	}
 
+	/** Whether the platform waits at a floor. */
+	private boolean isWaiting() {
+		int wish = wish();
+
+		if (wish != 0 && wish != ignoredWish) {
+			ignoredWish = 0;
+		}
+
+		return ignoredWish != 0;
+	}
+
 	/** Calls the platform of a winch to a floor. */
 	public void call(int floor) {
 		if (isWinch()) {
@@ -107,7 +120,7 @@ public class LinearMoverBlockEntity extends MoverBlockEntity implements Adjustab
 		}
 
 		travel.setPosition(position);
-		return calledFloor != null ? drive() > 1.0e-4 : travel.wantsToMove(drive(), wish());
+		return calledFloor != null ? drive() > 1.0e-4 : !isWaiting() && travel.wantsToMove(drive(), wish());
 	}
 
 	/** Whatever hangs first below a resting winch is its platform. */
@@ -136,10 +149,12 @@ public class LinearMoverBlockEntity extends MoverBlockEntity implements Adjustab
 		}
 
 		Direction front = front();
+		boolean isCalled = !Double.isNaN(travel.target());
 
 		if (travel.advance(drive(), wish(), (place, direction) -> StructureAssembler.canAdvance(level, structure, originAt(place),
 				direction > 0 ? front : front.getOpposite()))) {
 			position = travel.position();
+			ignoredWish = isCalled ? wish() : 0;
 			settle(level, origin(), 0);
 		}
 
@@ -190,6 +205,7 @@ public class LinearMoverBlockEntity extends MoverBlockEntity implements Adjustab
 		output.putDouble("Target", travel.target());
 		output.putInt("Direction", travel.direction());
 		output.storeNullable("CalledFloor", Codec.INT, calledFloor);
+		output.putInt("IgnoredWish", ignoredWish);
 	}
 
 	@Override
@@ -198,5 +214,6 @@ public class LinearMoverBlockEntity extends MoverBlockEntity implements Adjustab
 		travel.restore(position, input.getIntOr("Range", travel.range()), input.getDoubleOr("Target", Double.NaN),
 				input.getIntOr("Direction", 1));
 		calledFloor = input.read("CalledFloor", Codec.INT).orElse(null);
+		ignoredWish = input.getIntOr("IgnoredWish", 0);
 	}
 }

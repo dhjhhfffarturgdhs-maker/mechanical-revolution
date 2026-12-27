@@ -79,7 +79,7 @@ jobs:
         if: always()
         run: |
           sudo apt-get install -y imagemagick > /dev/null
-          find build run -path '*screenshots*' -name '*.png' 2> /dev/null | sort | while read -r picture; do
+          find build -path '*screenshots*' -name '*.png' | sort | while read -r picture; do
             echo "=== $(basename "$picture" .png).jpg"
             convert "$picture" -quality 72 jpg:- | base64 -w 4000
           done

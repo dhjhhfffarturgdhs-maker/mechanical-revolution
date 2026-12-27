@@ -37,6 +37,11 @@ public class AviationGameTest {
 	/** A small helicopter with two rotors on one mast, looking south. */
 	private static void buildHelicopter(GameTestHelper helper, double fuel) {
 		helper.setBlock(COCKPIT, towards(ModBlocks.COCKPIT, Direction.SOUTH));
+
+		for (BlockPos pos : BlockPos.betweenClosed(new BlockPos(0, 0, 0), new BlockPos(7, 0, 7))) {
+			helper.setBlock(pos.immutable(), Blocks.STONE);
+		}
+
 		BlockPos middle = COCKPIT.north();
 
 		for (int side = -1; side <= 1; side++) {
@@ -62,10 +67,6 @@ public class AviationGameTest {
 
 	@GameTest(maxTicks = 900)
 	public void helicopterFliesAndReturns(GameTestHelper helper) {
-		for (BlockPos pos : BlockPos.betweenClosed(new BlockPos(0, 0, 0), new BlockPos(7, 0, 7))) {
-			helper.setBlock(pos.immutable(), Blocks.STONE);
-		}
-
 		buildHelicopter(helper, 1);
 		AircraftEntity aircraft = assemble(helper);
 		helper.assertBlockPresent(Blocks.AIR, COCKPIT);

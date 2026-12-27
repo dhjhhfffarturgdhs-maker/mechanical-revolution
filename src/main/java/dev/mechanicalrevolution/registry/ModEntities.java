@@ -43,10 +43,10 @@ public final class ModEntities {
 	public static final EntityType<TrainEntity> WAGON = register("wagon",
 			EntityType.Builder.<TrainEntity>of(TrainEntity::new, MobCategory.MISC).sized(1, 1).clientTrackingRange(20)
 					.updateInterval(NEVER).fireImmune().noSave());
-	/** Always made anew by whatever carries it. */
+	/** Always made anew by whatever carries it. It can be saved nevertheless, because the game lets nobody sit on anything else. */
 	public static final EntityType<SeatEntity> SEAT = register("seat",
 			EntityType.Builder.<SeatEntity>of(SeatEntity::new, MobCategory.MISC).sized(0.9F, 1.0F).clientTrackingRange(20)
-					.updateInterval(NEVER).fireImmune().noSave());
+					.updateInterval(NEVER).fireImmune());
 
 	private ModEntities() {
 	}

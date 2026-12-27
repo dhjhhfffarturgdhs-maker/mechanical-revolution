@@ -509,6 +509,28 @@ public class TrainEntity extends VehicleEntity {
 	}
 
 	@Override
+	FrameEntity lead() {
+		return leader();
+	}
+
+	@Override
+	int carNumber() {
+		List<TrainCar> all = leader().cars;
+		int number = 0;
+
+		while (number < all.size() && all.get(number).entity() != this) {
+			number++;
+		}
+
+		return number;
+	}
+
+	@Override
+	@Nullable FrameEntity car(int number) {
+		return number < cars.size() ? cars.get(number).entity() : null;
+	}
+
+	@Override
 	protected double fuel() {
 		TrainEntity leader = leader();
 		return leader.motion == null ? 1 : leader.motion.fuel();

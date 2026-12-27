@@ -24,7 +24,10 @@
 		"fabric-client-gametest": [
 			"dev.mechanicalrevolution.test.SettingsClientTest",
 			"dev.mechanicalrevolution.test.GuideClientTest",
-			"dev.mechanicalrevolution.test.ShowroomClientTest"
+			"dev.mechanicalrevolution.test.ShowroomClientTest",
+			"dev.mechanicalrevolution.test.CameraClientTest",
+			"dev.mechanicalrevolution.test.VehicleClientTest",
+			"dev.mechanicalrevolution.test.WindowClientTest"
 		]
 	},
 	"depends": {

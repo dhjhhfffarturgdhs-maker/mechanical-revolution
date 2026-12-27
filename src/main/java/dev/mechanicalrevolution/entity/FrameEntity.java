@@ -118,6 +118,21 @@ public abstract class FrameEntity extends Entity {
 		seats.put(seat.place(), seat);
 	}
 
+	/** The part of a longer vehicle that is saved and knows all others. */
+	FrameEntity lead() {
+		return this;
+	}
+
+	/** Number of this part within a longer vehicle. */
+	int carNumber() {
+		return 0;
+	}
+
+	/** The part of a longer vehicle with a certain number, or null while it does not exist yet. */
+	@Nullable FrameEntity car(int number) {
+		return this;
+	}
+
 	public @Nullable SeatEntity seat(BlockPos place) {
 		return seats.get(place);
 	}

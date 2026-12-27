@@ -46,7 +46,7 @@ import dev.mechanicalrevolution.registry.ModBlockEntities;
  */
 public class PumpBlockEntity extends KineticBlockEntity implements ServerTicking, Inspectable, Adjustable {
 	private static final double BAR_PER_RPM = 3.0 / 128;
-	private static final double MILLIBUCKETS_PER_REVOLUTION = 40;
+	private static final double MILLIBUCKETS_PER_REVOLUTION = 100;
 	private static final double SUCTION = 0.8;
 	private static final double TORQUE = 30;
 	private static final int MAX_PIPES = 256;

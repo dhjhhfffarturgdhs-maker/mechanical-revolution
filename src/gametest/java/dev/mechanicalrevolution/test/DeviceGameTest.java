@@ -231,7 +231,7 @@ public class DeviceGameTest {
 		});
 	}
 
-	@GameTest
+	@GameTest(maxTicks = 60)
 	public void sensorWatchesTheChest(GameTestHelper helper) {
 		helper.setBlock(POS, Blocks.CHEST);
 		helper.setBlock(POS.south(), directed(ModBlocks.CONTENT_SENSOR));

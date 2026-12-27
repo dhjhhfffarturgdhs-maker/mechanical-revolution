@@ -1,10 +1,12 @@
 package dev.mechanicalrevolution.entity;
 
 import java.util.List;
+import java.util.UUID;
 
 import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -33,14 +35,22 @@ import dev.mechanicalrevolution.registry.ModEntities;
  * never saved, whoever carries them makes new ones.
  */
 public class SeatEntity extends Entity {
-	/** Entity number of the structure that carries the seat, or -1 for a block in the world. */
+	/** Entity number of the structure that carries the seat, {@link #NONE} or {@link #LOST}. */
 	private static final EntityDataAccessor<Integer> CARRIER = SynchedEntityData.defineId(SeatEntity.class, EntityDataSerializers.INT);
 	/** Position of the block, in the coordinates of the carrier if there is one. */
 	private static final EntityDataAccessor<BlockPos> PLACE = SynchedEntityData.defineId(SeatEntity.class, EntityDataSerializers.BLOCK_POS);
 	private static final double CUSHION = 0.4;
+	/** The seat belongs to a block in the world. */
+	private static final int NONE = -1;
+	/** The seat has just been loaded together with whoever sits here and still looks for its structure. */
+	private static final int LOST = -2;
+	private static final int PATIENCE = 200;
 
 	private final InterpolationHandler ignoredPositions = new IgnoredPositions(this);
 	private Vec3 before = Vec3.ZERO;
+	/** The structure to look for after loading, and the number of its part. */
+	private @Nullable UUID lostCarrier;
+	private int lostCar;
 
 	public SeatEntity(EntityType<? extends SeatEntity> type, Level level) {
 		super(type, level);
@@ -49,14 +59,14 @@ public class SeatEntity extends Entity {
 
 	public SeatEntity(Level level, @Nullable FrameEntity carrier, BlockPos place) {
 		this(ModEntities.SEAT, level);
-		entityData.set(CARRIER, carrier == null ? -1 : carrier.getId());
+		entityData.set(CARRIER, carrier == null ? NONE : carrier.getId());
 		entityData.set(PLACE, place.immutable());
 	}
 
 	/** The seat on a block of the world, if somebody uses it. */
 	public static @Nullable SeatEntity find(Level level, BlockPos pos) {
 		List<SeatEntity> seats = level.getEntitiesOfClass(SeatEntity.class, new AABB(pos),
-				seat -> seat.entityData.get(CARRIER) < 0 && seat.place().equals(pos));
+				seat -> seat.entityData.get(CARRIER) == NONE && seat.place().equals(pos));
 		return seats.isEmpty() ? null : seats.getFirst();
 	}
 
@@ -108,6 +118,14 @@ public class SeatEntity extends Entity {
 
 	@Override
 	public void tick() {
+		if (entityData.get(CARRIER) == LOST) {
+			if (level() instanceof ServerLevel server) {
+				findCarrier(server);
+			}
+
+			return;
+		}
+
 		FrameEntity carrier = carrier();
 
 		if (carrier != null) {
@@ -122,8 +140,22 @@ public class SeatEntity extends Entity {
 		follow();
 	}
 
+	/** Brings whoever sits here to the seat that the structure has made for itself after loading. */
+	private void findCarrier(ServerLevel server) {
+		FrameEntity carrier = server.getEntity(lostCarrier) instanceof FrameEntity lead ? lead.car(lostCar) : null;
+		SeatEntity found = carrier == null ? null : carrier.seat(place());
+
+		if (found != null && !found.isVehicle()) {
+			handOver(found);
+		}
+
+		if (!isVehicle() || tickCount > PATIENCE) {
+			discard();
+		}
+	}
+
 	private boolean isUseless(@Nullable FrameEntity carrier) {
-		if (entityData.get(CARRIER) < 0) {
+		if (entityData.get(CARRIER) == NONE) {
 			return tickCount > 5 && !isVehicle() || !(level().getBlockState(place()).getBlock() instanceof SeatBlock);
 		}
 
@@ -208,16 +240,35 @@ public class SeatEntity extends Entity {
 
 	@Override
 	protected void defineSynchedData(SynchedEntityData.Builder builder) {
-		builder.define(CARRIER, -1);
+		builder.define(CARRIER, NONE);
 		builder.define(PLACE, BlockPos.ZERO);
+	}
+
+	/** Structures make new seats after loading. A seat only has to come back if a creature sits on it, which is saved along with it. */
+	@Override
+	public boolean shouldBeSaved() {
+		return isVehicle() && super.shouldBeSaved();
 	}
 
 	@Override
 	protected void readAdditionalSaveData(ValueInput input) {
+		entityData.set(PLACE, input.read("Place", BlockPos.CODEC).orElse(BlockPos.ZERO));
+		lostCarrier = input.read("Carrier", UUIDUtil.CODEC).orElse(null);
+		lostCar = input.getIntOr("Car", 0);
+		entityData.set(CARRIER, lostCarrier == null ? NONE : LOST);
 	}
 
 	@Override
 	protected void addAdditionalSaveData(ValueOutput output) {
+		output.store("Place", BlockPos.CODEC, place());
+
+		if (carrier() instanceof FrameEntity carrier) {
+			output.store("Carrier", UUIDUtil.CODEC, carrier.lead().getUUID());
+			output.putInt("Car", carrier.carNumber());
+		} else if (lostCarrier != null) {
+			output.store("Carrier", UUIDUtil.CODEC, lostCarrier);
+			output.putInt("Car", lostCar);
+		}
 	}
 
 	/** The structure tells its seats where they are. */

@@ -203,6 +203,12 @@ public class ConveyorBlockEntity extends KineticBlockEntity implements ServerTic
 		return level instanceof ServerLevel server && deliver(server, cargo, target(direction), direction);
 	}
 
+	/** Whether there is a belt or a container next to this block that things can go into. */
+	protected boolean leadsSomewhere(Level level, Direction direction) {
+		ConveyorBlockEntity next = nextBelt(level, direction);
+		return next != null ? next.entry(direction) >= 0 : ItemStorage.SIDED.find(level, target(direction), direction.getOpposite()) != null;
+	}
+
 	private boolean passToBelt(ConveyorBlockEntity next, Cargo<ItemStack> cargo, double overshoot, Direction direction) {
 		if (!next.receive(cargo.load(), direction, overshoot, cargo.side(), false)) {
 			return false;
