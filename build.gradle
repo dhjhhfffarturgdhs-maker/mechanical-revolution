@@ -59,8 +59,11 @@ tasks.withType(JavaCompile).configureEach {
 
 java {
 	withSourcesJar()
-	sourceCompatibility = JavaVersion.VERSION_21
-	targetCompatibility = JavaVersion.VERSION_21
+
+	// The game itself runs with Java 21, so the mod is compiled and tested with it. Only Loom needs a newer one.
+	toolchain {
+		languageVersion = JavaLanguageVersion.of(21)
+	}
 }
 
 test {

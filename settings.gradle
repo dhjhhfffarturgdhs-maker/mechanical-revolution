@@ -8,4 +8,9 @@ pluginManagement {
 	}
 }
 
+// Downloads Java 21 if there is none.
+plugins {
+	id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
+}
+
 rootProject.name = 'mechanical-revolution'
