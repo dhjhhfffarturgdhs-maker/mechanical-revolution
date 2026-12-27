@@ -51,6 +51,12 @@ import dev.mechanicalrevolution.registry.ModEntities;
 public abstract class FrameEntity extends Entity {
 	/** Ticks until news from the server have reached a player and his answer is back. */
 	private static final double PLAYER_DELAY = 5;
+	/** Whatever moves further than this within one tick has not moved but jumped. */
+	private static final double LONGEST_STEP = 8;
+	/** Cosine of the largest angle within one tick. */
+	private static final double WIDEST_TURN = 0.7;
+	/** How far the ground below a creature may sink in one tick without letting it float. */
+	private static final double STICKY = 0.1;
 	private static final EntityDataAccessor<MovingStructure> STRUCTURE = SynchedEntityData.defineId(FrameEntity.class,
 			ModEntities.STRUCTURE_DATA);
 
@@ -65,6 +71,7 @@ public abstract class FrameEntity extends Entity {
 	private final InterpolationHandler ignoredPositions = new IgnoredPositions(this);
 	private MovingFrame frame = new MovingFrame(Vector3.ZERO, Vector3.ZERO, Rotation.IDENTITY);
 	private MovingFrame previousFrame = frame;
+	private boolean placed;
 
 	protected FrameEntity(EntityType<? extends FrameEntity> type, Level level) {
 		super(type, level);
@@ -88,16 +95,36 @@ public abstract class FrameEntity extends Entity {
 	}
 
 	/** Puts the structure somewhere without any movement in between. */
-	public void place(MovingFrame placed) {
-		frame = placed;
-		previousFrame = placed;
+	public void place(MovingFrame there) {
+		placed = true;
+		frame = there;
+		previousFrame = there;
 		riders.clear();
-		setPos(placed.position().x(), placed.position().y(), placed.position().z());
+		setPos(there.position().x(), there.position().y(), there.position().z());
 		seats.values().forEach(SeatEntity::follow);
+	}
+
+	/** Whether the structure already knows where it is. */
+	protected boolean isPlaced() {
+		return placed;
+	}
+
+	private boolean isJump(MovingFrame next) {
+		return next.position().minus(frame.position()).length() > LONGEST_STEP || isTurnedFar(next, Vector3.UP) || isTurnedFar(next, Vector3.FORWARD);
+	}
+
+	private boolean isTurnedFar(MovingFrame next, Vector3 direction) {
+		return frame.rotation().toWorld(direction).dot(next.rotation().toWorld(direction)) < WIDEST_TURN;
 	}
 
 	/** Moves the structure to its place in this tick and takes everybody along. */
 	public void advance(MovingFrame next) {
+		if (!placed || isJump(next)) {
+			// A jump must not hurl anybody who happens to stand there.
+			place(next);
+			return;
+		}
+
 		previousFrame = frame;
 		frame = next;
 		setPos(next.position().x(), next.position().y(), next.position().z());
@@ -285,6 +312,7 @@ public abstract class FrameEntity extends Entity {
 	private void moveCreature(Entity entity) {
 		Contact contact = riders.get(entity);
 		Vector3 now = vector(entity.position());
+		Vector3 up = frame.rotation().toBody(Vector3.UP);
 		Vector3 from;
 		Vector3 to;
 
@@ -296,9 +324,13 @@ public abstract class FrameEntity extends Entity {
 			from = contact.local;
 			Vector3 carried = frame.toWorld(contact.local).minus(previousFrame.toWorld(contact.local));
 			to = frame.toLocal(now.plus(carried));
+
+			if (entity.getDeltaMovement().y <= 0) {
+				// Its feet stay on ground that sinks. Otherwise it would float and land again every few ticks.
+				to = to.plus(up, -STICKY);
+			}
 		}
 
-		Vector3 up = frame.rotation().toBody(Vector3.UP);
 		double radius = Math.max(0.1, entity.getBbWidth() / 2);
 		double height = Math.max(2 * radius, entity.getBbHeight());
 		CapsuleCollider.Result result = CapsuleCollider.move(from, to, up, radius, height,

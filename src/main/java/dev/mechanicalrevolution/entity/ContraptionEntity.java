@@ -22,6 +22,7 @@ import dev.mechanicalrevolution.registry.ModEntities;
 public class ContraptionEntity extends FrameEntity {
 	/** After this time without its mover a structure settles on the nearest place of the grid. */
 	private static final int PATIENCE = 60;
+	private static final Vector3 CENTRE = new Vector3(0.5, 0.5, 0.5);
 
 	private Direction.Axis axis = Direction.Axis.Y;
 	private double angle;
@@ -45,8 +46,17 @@ public class ContraptionEntity extends FrameEntity {
 
 	/** Frame of a structure whose first block sits at a place of the grid. */
 	public static MovingFrame frameAt(BlockPos origin, Rotation rotation) {
-		Vector3 centre = new Vector3(0.5, 0.5, 0.5);
-		return new MovingFrame(centre, new Vector3(origin.getX(), origin.getY(), origin.getZ()).plus(centre), rotation);
+		return new MovingFrame(CENTRE, new Vector3(origin.getX(), origin.getY(), origin.getZ()).plus(CENTRE), rotation);
+	}
+
+	/** Players hear from the mover a moment later. Until then the structure stands where it has appeared. */
+	@Override
+	protected void structureChanged() {
+		super.structureChanged();
+
+		if (level().isClientSide() && !isPlaced()) {
+			place(new MovingFrame(CENTRE, new Vector3(getX(), getY(), getZ()), Rotation.IDENTITY));
+		}
 	}
 
 	/** Moves the structure. The mover calls this every tick on both sides. */
@@ -107,7 +117,7 @@ public class ContraptionEntity extends FrameEntity {
 
 		angle = input.getDoubleOr("Angle", 0);
 		Vector3 position = new Vector3(input.getDoubleOr("FrameX", getX()), input.getDoubleOr("FrameY", getY()), input.getDoubleOr("FrameZ", getZ()));
-		place(new MovingFrame(new Vector3(0.5, 0.5, 0.5), position, turned(axis, angle)));
+		place(new MovingFrame(CENTRE, position, turned(axis, angle)));
 	}
 
 	/** Rotation around a positive axis. */

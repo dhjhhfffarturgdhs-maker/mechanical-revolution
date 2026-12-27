@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
+import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -57,6 +58,19 @@ public class LiftClientTest implements FabricClientGameTest {
 		}
 	}
 
+	/** Distance between the feet of the player and the platform below them as he sees it. */
+	private static double gap(Minecraft minecraft) {
+		double gap = 0;
+
+		for (Entity entity : minecraft.level.entitiesForRendering()) {
+			if (entity instanceof ContraptionEntity lift) {
+				gap = Math.abs(minecraft.player.getY() - lift.frame().position().y() - 0.5);
+			}
+		}
+
+		return gap;
+	}
+
 	/** Where player and platform are on both sides. */
 	private static String describe(ClientGameTestContext context, TestServerContext world) {
 		String here = context.computeOnClient(minecraft -> {
@@ -91,21 +105,23 @@ public class LiftClientTest implements FabricClientGameTest {
 			}
 		});
 		float health = 20;
+		double worst = 0;
 		List<String> trace = new ArrayList<>();
 
 		for (int tick = 0; tick < 160; tick++) {
 			trace.add(tick + ": " + describe(context, world));
 			context.waitTick();
 			health = Math.min(health, context.computeOnClient(minecraft -> minecraft.player.getHealth()));
+			worst = Math.max(worst, context.computeOnClient(LiftClientTest::gap));
 
 			if (tick == 25) {
 				context.takeScreenshot("lift-" + way.replace(' ', '-'));
 			}
 		}
 
-		if (health < 20) {
+		if (health < 20 || worst > 0.02) {
 			trace.forEach(System.out::println);
-			throw new AssertionError("on the way " + way + " the player got hurt and only had " + health + " of 20 left");
+			throw new AssertionError("on the way " + way + " the player had " + health + " of 20 hearts and was " + worst + " blocks away from the platform");
 		}
 		double here = context.computeOnClient(minecraft -> minecraft.player.getY());
 		double there = world.computeOnServer(server -> server.getPlayerList().getPlayers().getFirst().getY());
