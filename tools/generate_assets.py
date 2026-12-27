@@ -392,7 +392,7 @@ def write_tags():
     tag("block", "minecraft:beacon_base_blocks", [own(f"{metal}_block") for metal in ("zinc", "brass", "steel", "duralumin")])
 
     # Vanilla blocks in this list cannot lose anything or break when the wrench turns them.
-    tag("block", own("wrench_rotatable"), [own("corrugated_steel"), own("steel_truss"), "#minecraft:logs", *(
+    tag("block", own("wrench_rotatable"), [*map(own, ("corrugated_steel", "steel_truss", "crate", "stock_terminal")), "#minecraft:logs", *(
         f"minecraft:{name}" for name in (
             "quartz_pillar", "purpur_pillar", "hay_block", "bone_block", "basalt", "polished_basalt", "deepslate",
             "observer", "dispenser", "dropper", "barrel", "furnace", "blast_furnace", "smoker", "carved_pumpkin",

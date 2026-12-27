@@ -4,9 +4,9 @@
 
 | Command | What it checks | Needs |
 |---|---|---|
-| `python3 tools/validate.py` | assets, recipes, translations, loot, render layers, encyclopedia, whether every item can be obtained | Python 3 |
+| `python3 tools/validate.py` | assets, recipes, assembly lines, achievements, translations, loot, render layers, encyclopedia, whether every item can be obtained | Python 3 |
 | `./gradlew test` | everything that works without Minecraft: networks, engines, vehicles, trains, settings | Java 21 |
-| `./gradlew runGameTest` | blocks, machines, conveyors, liquids, devices, moving structures, aircraft and trains on a real server | Java 21 |
+| `./gradlew runGameTest` | blocks, machines, assembly line, conveyors, warehouses, liquids, devices, moving structures, aircraft and trains on a real server | Java 21 |
 | `./gradlew runClientGameTest` | language switch, settings, encyclopedia and screenshots of all blocks in a real client | Java 21 and a display |
 
 `./gradlew build` includes the unit tests and the server tests.
@@ -19,6 +19,7 @@ Unit tests worth knowing about:
 - *trainerFliesAFullCircuitFromTakeOffToLanding* flies a small aircraft from the runway into the air and back.
 - *turnsEndWhereTheyShould* couples a heavy bearing to a motor and checks the final angle at ten speeds.
 - *throwsSwitchesIntoASidingAndBack* finds a way over switches, throws them and then drives along it.
+- *waitingLoadsNeverTouchEvenWhereTwoBeltsMeet* sends small items and boxes over three belts that keep stopping.
 - *shuttlesBetweenStations* lets the autopilot run a train to and fro for four minutes and checks where it stops.
 - *picturesShowVehiclesThatWork* reads the vehicles out of the pictures of the encyclopedia and sends them through the
   pre-flight check.
@@ -64,7 +65,16 @@ Start a test world with `./gradlew runClient`.
 19. Two stations with names behind a switch, a timetable with both. The train has to throw the switch itself.
 20. A programmed gearbox in front of a rotary bearing: 360 degrees forward, a pause, 360 degrees back.
 
+**Warehouse and assembly line**
+
+21. Two chests with a packer each, a belt in front of them, at its end an unpacker with a chest. Order things from both chests at
+    the terminal. They arrive in parcels, the list shows less, nothing is lost.
+22. A second unpacker with an address and a sorter in front of it that knows a parcel with this address.
+23. The assembly line of lesson 16. Point at an unfinished mechanism: the hint names the next machine. Put a finished step into
+    the wrong machine by hand: it must refuse it.
+24. Open the achievements. The tree starts with the handbook, its background is riveted steel, and flying ten seconds counts.
+
 **Several players**
 
-21. Dedicated server with `./gradlew runServer`. One player drives, one rides along, one watches from the ground. All must see
+25. Dedicated server with `./gradlew runServer`. One player drives, one rides along, one watches from the ground. All must see
     the same thing. Let two players use the same machine at once.

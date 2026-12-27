@@ -2,6 +2,8 @@
   "values": [
     "mechanical_revolution:corrugated_steel",
     "mechanical_revolution:steel_truss",
+    "mechanical_revolution:crate",
+    "mechanical_revolution:stock_terminal",
     "#minecraft:logs",
     "minecraft:quartz_pillar",
     "minecraft:purpur_pillar",

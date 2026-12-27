@@ -13,13 +13,14 @@ show the result. Code that needs graphics lives in `src/client` and can never be
 | Package | Content |
 |---|---|
 | *(root)* | mod entry point |
-| `registry` | all blocks, items, entities, sounds, tags and creative pages; `DecorBlocks` registers families of building blocks |
+| `registry` | all blocks, items, entities, sounds, tags and creative pages; `DecorBlocks` registers families of building blocks, `Deed` gives achievements for what players do |
 | `block`, `blockentity`, `item` | behaviour of blocks and items, sorted by subject |
 | `mechanics`, `kinetic` | rotation networks and their connection to the world |
 | `power` | engines, wheels and generators |
 | `machine`, `recipe` | kinds of machines, their windows and recipes |
 | `construction` | plans of buildings, rules for copying blocks |
 | `logistics`, `fluid` | belts, arms, filters, liquids, search for pipes |
+| `warehouse` | orders, stock, parcels and their addresses |
 | `motion`, `entity` | structures that leave the grid, collisions, seats, welds |
 | `aviation`, `physics` | from blocks to a blueprint, from a blueprint to a simulation, pre-flight check |
 | `rail` | rails, routes, position of cars, autopilot, timetables, the way over switches |
@@ -51,6 +52,16 @@ who stand on them. `ContraptionEntity` is moved by a bearing or an actuator, `Ve
   `SwitchYard` makes sure that only one train at a time throws a switch.
 
 The server sends position, speed and turning rate. Clients move their copy on and pull it gently towards the truth.
+
+## Warehouses and assembly lines
+
+Packers and terminals report to a `Warehouse` in every tick, with their number as the channel, just like radio transmitters.
+Whoever falls silent is forgotten, so nothing has to be cleaned up. A `StockTerminalBlockEntity` keeps the orders; the packers
+ask it for work and take the goods out of the storage behind them in one transaction. A `Stock` counts slots, not
+containers, so two packers at one chest do not double it.
+
+An `UnfinishedItem` carries a component with the number of steps behind it. Every step is an ordinary `MachineRecipe` whose input
+asks for exactly this number. No machine needs to know that it belongs to a line, and data packs can add lines of their own.
 
 ## Languages
 

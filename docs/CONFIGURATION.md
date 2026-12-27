@@ -51,3 +51,26 @@ Recipes, loot and ore veins can be changed by data packs, and so can these block
 | `mechanical_revolution:frames` | blocks that hold together in moving structures without welding |
 | `mechanical_revolution:aircraft_hull` | blocks that count as light hull of a vehicle |
 | `mechanical_revolution:immovable` | blocks nothing may move |
+
+### Assembly lines of your own
+
+Every step is an ordinary machine recipe. The unfinished item carries the number of steps it has behind it in the component
+`mechanical_revolution:assembly_step`, and an ingredient asks for that number with `step`. This is the second step of the line for
+precision mechanisms, `data/mechanical_revolution/recipe/assembling/unfinished_mechanism_2.json`:
+
+```json
+{
+  "type": "mechanical_revolution:assembling",
+  "ticks": 40,
+  "ingredients": [
+    {"item": "mechanical_revolution:unfinished_mechanism", "step": 1},
+    {"item": "#c:rods/steel"}
+  ],
+  "results": [
+    {"item": {"id": "mechanical_revolution:unfinished_mechanism", "count": 1, "components": {"mechanical_revolution:assembly_step": 2}}}
+  ]
+}
+```
+
+An assembler puts the first ingredient into its upper slot and the second one into the lower slot. Recipes of the type
+`mechanical_revolution:filling` need one item and a `fluid` with `id` and `millibuckets`. All other machines can take a step as well.

@@ -7,6 +7,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Stream;
 
 import org.jetbrains.annotations.Nullable;
 
@@ -90,14 +91,14 @@ public final class GuideRecipes {
 		return result;
 	}
 
-	/** All ways to make one of the items. */
+	/** All ways to make one of the items. For things on an assembly line this includes the last step, which makes something else of them. */
 	static List<Card> making(Set<Item> items) {
 		List<Card> cards = new ArrayList<>();
 
 		for (Recipe<?> recipe : all()) {
 			Card card = card(recipe);
 
-			if (card != null && (card.results.stream().anyMatch(choices -> items.contains(choices.getFirst().getItem()))
+			if (card != null && (card.results.stream().anyMatch(choices -> items.contains(choices.getFirst().getItem())) || items.contains(unfinished(card).getItem())
 					|| card.fluidOut != null && items.contains(card.fluidOut.fluid().getBucket()))) {
 				cards.add(card);
 			}
@@ -108,13 +109,21 @@ public final class GuideRecipes {
 		return cards.size() > MANY ? merged(cards) : cards;
 	}
 
-	/** What travels along the line to which a recipe belongs, or an empty text. */
-	private static String line(Card card) {
-		return step(card) == 0 ? "" : card.results.getFirst().getFirst().getItem().getDescriptionId();
+	/** What travels along the assembly line to which a recipe belongs. Nothing for all ordinary recipes. */
+	private static ItemStack unfinished(Card card) {
+		return Stream.concat(card.results.stream(), card.inputs.stream()).filter(choices -> !choices.isEmpty()).map(List::getFirst)
+				.filter(stack -> UnfinishedItem.step(stack) > 0).findFirst().orElse(ItemStack.EMPTY);
 	}
 
+	private static String line(Card card) {
+		ItemStack unfinished = unfinished(card);
+		return unfinished.isEmpty() ? "" : unfinished.getItem().getDescriptionId();
+	}
+
+	/** Number of the step within its line, counted from 1, or 0. */
 	private static int step(Card card) {
-		return card.results.isEmpty() ? 0 : UnfinishedItem.step(card.results.getFirst().getFirst());
+		int before = card.inputs.isEmpty() || card.inputs.getFirst().isEmpty() ? 0 : UnfinishedItem.step(card.inputs.getFirst().getFirst());
+		return unfinished(card).isEmpty() ? 0 : before + 1;
 	}
 
 	/** What has to be done next with an unfinished item, or null if no machine can do anything with it. */
