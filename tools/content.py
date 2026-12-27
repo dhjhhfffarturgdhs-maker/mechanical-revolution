@@ -3,11 +3,12 @@
 Every entry carries its Ukrainian and Russian texts, so nothing can be added without a translation.
 """
 
+import content_logistics
 import content_machines
 import content_power
 
 NAMESPACE = "mechanical_revolution"
-PARTS = (content_power, content_machines)
+PARTS = (content_power, content_machines, content_logistics)
 
 # id: (Ukrainian name, Russian name, Ukrainian explanation, Russian explanation)
 BLOCKS = {

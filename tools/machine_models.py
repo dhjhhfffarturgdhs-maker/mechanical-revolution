@@ -228,5 +228,5 @@ def block_models():
     return result
 
 
-def block_state(name, facing_state, cable_state):
-    return facing_state({"": name}) if name in HOUSINGS else None
+def block_state(name, states):
+    return states.facing_state({"": name}) if name in HOUSINGS else None

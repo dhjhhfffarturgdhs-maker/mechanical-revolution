@@ -3,6 +3,7 @@ package dev.mechanicalrevolution.registry;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
@@ -23,8 +24,11 @@ import dev.mechanicalrevolution.MechanicalRevolution;
 import dev.mechanicalrevolution.block.IndustrialLampBlock;
 import dev.mechanicalrevolution.block.MovingPartBlock;
 import dev.mechanicalrevolution.block.PowerCableBlock;
+import dev.mechanicalrevolution.block.SimpleEntityBlock;
 import dev.mechanicalrevolution.block.SteelGrateBlock;
 import dev.mechanicalrevolution.block.SteelTrussBlock;
+import dev.mechanicalrevolution.block.fluid.PipeBlock;
+import dev.mechanicalrevolution.block.fluid.PumpBlock;
 import dev.mechanicalrevolution.block.kinetic.AngleGearboxBlock;
 import dev.mechanicalrevolution.block.kinetic.AxlePartBlock;
 import dev.mechanicalrevolution.block.kinetic.GearboxBlock;
@@ -33,6 +37,11 @@ import dev.mechanicalrevolution.block.kinetic.MachineBlock;
 import dev.mechanicalrevolution.block.kinetic.RotationSensorBlock;
 import dev.mechanicalrevolution.block.kinetic.SwitchedAxleBlock;
 import dev.mechanicalrevolution.block.kinetic.WaterWheelBlock;
+import dev.mechanicalrevolution.block.logistics.ConveyorBlock;
+import dev.mechanicalrevolution.block.logistics.CrateBlock;
+import dev.mechanicalrevolution.block.logistics.JunctionBlock;
+import dev.mechanicalrevolution.block.logistics.TransferBlock;
+import dev.mechanicalrevolution.item.ArmItem;
 import dev.mechanicalrevolution.kinetic.GearSize;
 import dev.mechanicalrevolution.mechanics.MechanicalSpec;
 
@@ -144,6 +153,31 @@ public final class ModBlocks {
 	public static final Block FAN = machine("fan", () -> ModBlockEntities.FAN,
 			MachineBlock.Design.of(4, 0.5, MachineBlock.Axle.BACK).withAnimation());
 
+	// Conveyors and automation
+	public static final Block CONVEYOR = register("conveyor",
+			properties -> new ConveyorBlock(properties, () -> ModBlockEntities.CONVEYOR), machine());
+	public static final Block SPLITTER = junction("splitter", JunctionBlock.Kind.SPLITTER);
+	public static final Block MERGER = junction("merger", JunctionBlock.Kind.MERGER);
+	public static final Block SORTER = junction("sorter", JunctionBlock.Kind.SORTER);
+	public static final Block LOADER = transfer("loader", TransferBlock.Kind.LOADER);
+	public static final Block UNLOADER = transfer("unloader", TransferBlock.Kind.UNLOADER);
+	public static final Block COLLECTOR = transfer("collector", TransferBlock.Kind.COLLECTOR);
+	public static final Block CRATE = register("crate", properties -> new CrateBlock(properties, () -> ModBlockEntities.CRATE),
+			wooden().strength(2.5F, 6.0F));
+	public static final Block MECHANICAL_ARM = register("mechanical_arm", properties -> new MachineBlock(properties,
+			() -> ModBlockEntities.MECHANICAL_ARM, MachineBlock.Design.of(3, 1.0, MachineBlock.Axle.CROSS).upright().withAnimation()),
+			machine(), ArmItem::new);
+
+	// Liquids
+	public static final Block FLUID_PIPE = pipe("fluid_pipe", PipeBlock.Kind.PLAIN);
+	public static final Block VALVE = pipe("valve", PipeBlock.Kind.VALVE);
+	public static final Block FLUID_FILTER = pipe("fluid_filter", PipeBlock.Kind.FILTER);
+	public static final Block MECHANICAL_PUMP = register("mechanical_pump",
+			properties -> new PumpBlock(properties, () -> ModBlockEntities.MECHANICAL_PUMP), machine());
+	public static final Block FLUID_TANK = tank("fluid_tank");
+	public static final Block DRUM = tank("drum");
+	public static final Block FLUID_DISTRIBUTOR = tank("fluid_distributor");
+
 	/** Holds the models of all moving parts. Has no item and never exists in a world. */
 	public static final Block MOVING_PART = registerWithoutItem("moving_part", MovingPartBlock::new,
 			BlockBehaviour.Properties.of().noOcclusion().noLootTable());
@@ -176,6 +210,22 @@ public final class ModBlocks {
 	private static Block switched(String name, SwitchedAxleBlock.Kind kind) {
 		return register(name, properties -> new SwitchedAxleBlock(properties, () -> ModBlockEntities.SWITCHED_AXLE, kind),
 				machine());
+	}
+
+	private static Block junction(String name, JunctionBlock.Kind kind) {
+		return register(name, properties -> new JunctionBlock(properties, () -> ModBlockEntities.JUNCTION, kind), machine());
+	}
+
+	private static Block transfer(String name, TransferBlock.Kind kind) {
+		return register(name, properties -> new TransferBlock(properties, () -> ModBlockEntities.TRANSFER, kind), machine());
+	}
+
+	private static Block pipe(String name, PipeBlock.Kind kind) {
+		return register(name, properties -> new PipeBlock(properties, () -> ModBlockEntities.PIPE, kind), machine());
+	}
+
+	private static Block tank(String name) {
+		return register(name, properties -> new SimpleEntityBlock(properties, () -> ModBlockEntities.TANK), machine());
 	}
 
 	/** A machine with its shaft running from left to right, so that a row of them shares one line. */
@@ -211,10 +261,15 @@ public final class ModBlocks {
 
 	private static Block register(String name, Function<BlockBehaviour.Properties, Block> factory,
 			BlockBehaviour.Properties properties) {
+		return register(name, factory, properties, BlockItem::new);
+	}
+
+	private static Block register(String name, Function<BlockBehaviour.Properties, Block> factory,
+			BlockBehaviour.Properties properties, BiFunction<Block, Item.Properties, Item> itemFactory) {
 		Block block = registerWithoutItem(name, factory, properties);
 		ResourceKey<Item> itemKey = ResourceKey.create(Registries.ITEM, MechanicalRevolution.id(name));
 		Item.Properties itemProperties = new Item.Properties().setId(itemKey).useBlockDescriptionPrefix();
-		Registry.register(BuiltInRegistries.ITEM, itemKey, new BlockItem(block, itemProperties));
+		Registry.register(BuiltInRegistries.ITEM, itemKey, itemFactory.apply(block, itemProperties));
 
 		ALL.add(block);
 		return block;

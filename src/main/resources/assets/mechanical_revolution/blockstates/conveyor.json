@@ -1,0 +1,109 @@
+{
+  "variants": {
+    "facing=north,shape=straight": {
+      "model": "mechanical_revolution:block/conveyor_straight"
+    },
+    "facing=east,shape=straight": {
+      "model": "mechanical_revolution:block/conveyor_straight",
+      "y": 90
+    },
+    "facing=south,shape=straight": {
+      "model": "mechanical_revolution:block/conveyor_straight",
+      "y": 180
+    },
+    "facing=west,shape=straight": {
+      "model": "mechanical_revolution:block/conveyor_straight",
+      "y": 270
+    },
+    "facing=north,shape=left": {
+      "model": "mechanical_revolution:block/conveyor_left"
+    },
+    "facing=east,shape=left": {
+      "model": "mechanical_revolution:block/conveyor_left",
+      "y": 90
+    },
+    "facing=south,shape=left": {
+      "model": "mechanical_revolution:block/conveyor_left",
+      "y": 180
+    },
+    "facing=west,shape=left": {
+      "model": "mechanical_revolution:block/conveyor_left",
+      "y": 270
+    },
+    "facing=north,shape=right": {
+      "model": "mechanical_revolution:block/conveyor_right"
+    },
+    "facing=east,shape=right": {
+      "model": "mechanical_revolution:block/conveyor_right",
+      "y": 90
+    },
+    "facing=south,shape=right": {
+      "model": "mechanical_revolution:block/conveyor_right",
+      "y": 180
+    },
+    "facing=west,shape=right": {
+      "model": "mechanical_revolution:block/conveyor_right",
+      "y": 270
+    },
+    "facing=north,shape=rising": {
+      "model": "mechanical_revolution:block/conveyor_rising"
+    },
+    "facing=east,shape=rising": {
+      "model": "mechanical_revolution:block/conveyor_rising",
+      "y": 90
+    },
+    "facing=south,shape=rising": {
+      "model": "mechanical_revolution:block/conveyor_rising",
+      "y": 180
+    },
+    "facing=west,shape=rising": {
+      "model": "mechanical_revolution:block/conveyor_rising",
+      "y": 270
+    },
+    "facing=north,shape=falling": {
+      "model": "mechanical_revolution:block/conveyor_falling"
+    },
+    "facing=east,shape=falling": {
+      "model": "mechanical_revolution:block/conveyor_falling",
+      "y": 90
+    },
+    "facing=south,shape=falling": {
+      "model": "mechanical_revolution:block/conveyor_falling",
+      "y": 180
+    },
+    "facing=west,shape=falling": {
+      "model": "mechanical_revolution:block/conveyor_falling",
+      "y": 270
+    },
+    "facing=north,shape=lift": {
+      "model": "mechanical_revolution:block/conveyor_lift"
+    },
+    "facing=east,shape=lift": {
+      "model": "mechanical_revolution:block/conveyor_lift",
+      "y": 90
+    },
+    "facing=south,shape=lift": {
+      "model": "mechanical_revolution:block/conveyor_lift",
+      "y": 180
+    },
+    "facing=west,shape=lift": {
+      "model": "mechanical_revolution:block/conveyor_lift",
+      "y": 270
+    },
+    "facing=north,shape=drop": {
+      "model": "mechanical_revolution:block/conveyor_drop"
+    },
+    "facing=east,shape=drop": {
+      "model": "mechanical_revolution:block/conveyor_drop",
+      "y": 90
+    },
+    "facing=south,shape=drop": {
+      "model": "mechanical_revolution:block/conveyor_drop",
+      "y": 180
+    },
+    "facing=west,shape=drop": {
+      "model": "mechanical_revolution:block/conveyor_drop",
+      "y": 270
+    }
+  }
+}

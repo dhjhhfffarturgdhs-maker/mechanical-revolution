@@ -52,6 +52,22 @@
     "mechanical_revolution:drill",
     "mechanical_revolution:harvester",
     "mechanical_revolution:deployer",
-    "mechanical_revolution:fan"
+    "mechanical_revolution:fan",
+    "mechanical_revolution:conveyor",
+    "mechanical_revolution:splitter",
+    "mechanical_revolution:merger",
+    "mechanical_revolution:sorter",
+    "mechanical_revolution:loader",
+    "mechanical_revolution:unloader",
+    "mechanical_revolution:collector",
+    "mechanical_revolution:crate",
+    "mechanical_revolution:mechanical_arm",
+    "mechanical_revolution:fluid_pipe",
+    "mechanical_revolution:valve",
+    "mechanical_revolution:fluid_filter",
+    "mechanical_revolution:mechanical_pump",
+    "mechanical_revolution:fluid_tank",
+    "mechanical_revolution:drum",
+    "mechanical_revolution:fluid_distributor"
   ]
 }

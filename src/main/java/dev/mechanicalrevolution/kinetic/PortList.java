@@ -68,9 +68,15 @@ public final class PortList {
 		return this;
 	}
 
-	/** The belt that connects one conveyor with the next. */
-	public PortList belt(BlockPos neighbour, double gain) {
-		ports.add(new MechanicalPort(neighbour.asLong(), Coupling.SHAFT, gain, BELT, BELT));
+	/** The belt that leads on to the next conveyor. */
+	public PortList beltTo(BlockPos next) {
+		ports.add(new MechanicalPort(next.asLong(), Coupling.SHAFT, 1.0, BELT, BELT + 1));
+		return this;
+	}
+
+	/** Lets a conveyor at the given place lead to this one. */
+	public PortList beltFrom(BlockPos previous) {
+		ports.add(new MechanicalPort(previous.asLong(), Coupling.SHAFT, 1.0, BELT + 1, BELT));
 		return this;
 	}
 

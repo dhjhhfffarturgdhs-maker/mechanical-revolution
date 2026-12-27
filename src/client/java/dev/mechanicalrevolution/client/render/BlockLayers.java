@@ -14,6 +14,6 @@ public final class BlockLayers {
 	public static void initialize() {
 		// Ores draw their minerals over the vanilla stone texture, so they match every resource pack.
 		BlockRenderLayerMap.putBlocks(ChunkSectionLayer.CUTOUT, ModBlocks.ZINC_ORE, ModBlocks.DEEPSLATE_ZINC_ORE,
-				ModBlocks.BAUXITE_ORE);
+				ModBlocks.BAUXITE_ORE, ModBlocks.FLUID_TANK);
 	}
 }

@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "R": "mechanical_revolution:steel_rod",
+    "H": "minecraft:hopper",
+    "U": "mechanical_revolution:control_unit",
+    "C": "mechanical_revolution:brass_casing",
+    "M": "mechanical_revolution:precision_mechanism"
+  },
+  "pattern": [
+    " RH",
+    "RU ",
+    "MCM"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mechanical_revolution:mechanical_arm"
+  }
+}

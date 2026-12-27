@@ -9,6 +9,7 @@ import net.fabricmc.loader.api.FabricLoader;
 
 import dev.mechanicalrevolution.MechanicalRevolution;
 import dev.mechanicalrevolution.client.gui.AdjustScreen;
+import dev.mechanicalrevolution.client.gui.FilterScreen;
 import dev.mechanicalrevolution.client.gui.ItemExplanations;
 import dev.mechanicalrevolution.client.gui.MachineScreen;
 import dev.mechanicalrevolution.client.gui.SettingsAccess;
@@ -43,6 +44,8 @@ public final class MechanicalRevolutionClient implements ClientModInitializer {
 		BlockRenderers.initialize();
 		EngineerHud.initialize();
 		MenuScreens.register(ModMenus.MACHINE, MachineScreen::new);
+		MenuScreens.register(ModMenus.FILTER, FilterScreen::new);
+		ClientBridge.setSpeedSource(ClientKinetics::omega);
 		ClientBridge.setHandlers(MechanicalRevolutionClient::openAdjustment, page -> {
 		});
 	}

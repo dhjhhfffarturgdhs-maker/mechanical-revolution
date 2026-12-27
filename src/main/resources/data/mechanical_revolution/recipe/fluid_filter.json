@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "minecraft:iron_bars",
+    "U": "#c:nuggets/brass",
+    "P": "mechanical_revolution:fluid_pipe"
+  },
+  "pattern": [
+    " B ",
+    "UPU"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mechanical_revolution:fluid_filter"
+  }
+}

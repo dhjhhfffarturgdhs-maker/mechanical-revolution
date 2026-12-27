@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "P": "mechanical_revolution:fluid_pipe",
+    "C": "mechanical_revolution:copper_casing"
+  },
+  "pattern": [
+    " P ",
+    "PCP",
+    " P "
+  ],
+  "result": {
+    "count": 1,
+    "id": "mechanical_revolution:fluid_distributor"
+  }
+}

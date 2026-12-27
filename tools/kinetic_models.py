@@ -294,7 +294,7 @@ AXLE_PARTS = ("wooden_shaft", "steel_shaft", "flywheel", "water_wheel", *(
 ITEM_MODELS = {name: f"moving/{name}" for name in AXLE_PARTS} | {"chain_drive": "moving/chain_sprocket"}
 
 
-def block_state(name, facing_state, cable_state):
+def block_state(name, states):
     if name in AXLE_PARTS or name == "chain_drive":
         # Drawn by the renderer for moving parts; the game only takes the colour of the dust from here.
         return {"variants": {"": {"model": own(f"block/{ITEM_MODELS[name]}")}}}
@@ -303,12 +303,12 @@ def block_state(name, facing_state, cable_state):
                              "axis=y": {"model": own("block/angle_gearbox")},
                              "axis=z": {"model": own("block/angle_gearbox"), "x": 90}}}
     if name == "gearbox":
-        return facing_state({f"gear={gear}": f"gearbox_{gear}" for gear in range(6)})
+        return states.facing_state({f"gear={gear}": f"gearbox_{gear}" for gear in range(6)})
     if name in ("clutch", "reverser", "brake"):
-        return facing_state({"powered=false": name, "powered=true": f"{name}_on"})
+        return states.facing_state({"powered=false": name, "powered=true": f"{name}_on"})
     if name == "power_cable":
-        return cable_state(name)
+        return states.cable_state("power_cable_arm", {"": "power_cable_core"})
     if name in ("speed_controller", "rotation_sensor", "hand_crank", "windmill", "steam_boiler", "steam_engine", "combustion_engine",
                 "electric_motor", "generator", "accumulator", "creative_motor"):
-        return facing_state({"": name})
+        return states.facing_state({"": name})
     return None

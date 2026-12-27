@@ -24,6 +24,7 @@ import dev.mechanicalrevolution.mechanics.MechanicalNode;
 import dev.mechanicalrevolution.mechanics.MechanicalSpec;
 import dev.mechanicalrevolution.mechanics.RotationUnits;
 import dev.mechanicalrevolution.mechanics.TorqueSource;
+import dev.mechanicalrevolution.network.ClientBridge;
 
 /** Base of everything that turns. Plain parts such as shafts use this class directly. */
 public class KineticBlockEntity extends BlockEntity {
@@ -73,13 +74,17 @@ public class KineticBlockEntity extends BlockEntity {
 		this.factor = factor;
 	}
 
-	/** Signed speed in rad/s. Server only; clients ask {@code ClientKinetics}. */
+	/** Signed speed in rad/s. Players know it a few ticks later than the server. */
 	public double omega() {
+		if (level != null && level.isClientSide()) {
+			return ClientBridge.omega(this);
+		}
+
 		MechanicalNode node = node();
 		return node == null ? 0.0 : node.omega();
 	}
 
-	/** Signed speed in revolutions per minute. Server only. */
+	/** Signed speed in revolutions per minute. */
 	public double rpm() {
 		return RotationUnits.radPerSecondToRpm(omega());
 	}

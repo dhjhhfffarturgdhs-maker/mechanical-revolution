@@ -9,7 +9,8 @@
 			"dev.mechanicalrevolution.test.ContentGameTest",
 			"dev.mechanicalrevolution.test.ToolGameTest",
 			"dev.mechanicalrevolution.test.KineticGameTest",
-			"dev.mechanicalrevolution.test.MachineGameTest"
+			"dev.mechanicalrevolution.test.MachineGameTest",
+			"dev.mechanicalrevolution.test.LogisticsGameTest"
 		],
 		"fabric-client-gametest": [
 			"dev.mechanicalrevolution.test.SettingsClientTest"

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "R": "mechanical_revolution:rubber",
+    "S": "mechanical_revolution:steel_shaft",
+    "C": "mechanical_revolution:copper_casing"
+  },
+  "pattern": [
+    "RRR",
+    "SCS"
+  ],
+  "result": {
+    "count": 12,
+    "id": "mechanical_revolution:conveyor"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "U": "mechanical_revolution:control_unit",
+    "P": "#c:plates/brass",
+    "B": "mechanical_revolution:conveyor"
+  },
+  "pattern": [
+    " U ",
+    "PBP"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mechanical_revolution:sorter"
+  }
+}

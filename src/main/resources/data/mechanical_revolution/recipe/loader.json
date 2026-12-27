@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "P": "#c:plates/brass",
+    "H": "minecraft:hopper",
+    "S": "mechanical_revolution:steel_shaft",
+    "G": "mechanical_revolution:brass_gear"
+  },
+  "pattern": [
+    "PHP",
+    "SGS",
+    " P "
+  ],
+  "result": {
+    "count": 1,
+    "id": "mechanical_revolution:loader"
+  }
+}

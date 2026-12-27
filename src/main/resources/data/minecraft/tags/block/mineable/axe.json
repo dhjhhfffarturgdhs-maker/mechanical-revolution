@@ -7,6 +7,7 @@
     "mechanical_revolution:wooden_large_cogwheel",
     "mechanical_revolution:hand_crank",
     "mechanical_revolution:water_wheel",
-    "mechanical_revolution:windmill"
+    "mechanical_revolution:windmill",
+    "mechanical_revolution:crate"
   ]
 }

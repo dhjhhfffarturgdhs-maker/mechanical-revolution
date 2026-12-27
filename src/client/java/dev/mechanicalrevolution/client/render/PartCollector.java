@@ -8,10 +8,13 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import org.joml.Matrix4f;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
+import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
@@ -30,8 +33,12 @@ public final class PartCollector {
 	private record PlacedItem(ItemStackRenderState item, Matrix4f pose) {
 	}
 
+	private record PlacedText(FormattedCharSequence text, int width, Matrix4f pose, int color) {
+	}
+
 	private final List<Placed> parts = new ArrayList<>();
 	private final List<PlacedItem> items = new ArrayList<>();
+	private final List<PlacedText> texts = new ArrayList<>();
 
 	public void add(Part part, Matrix4f pose) {
 		parts.add(new Placed(ModBlocks.MOVING_PART.defaultBlockState().setValue(MovingPartBlock.PART, part), pose));
@@ -50,6 +57,11 @@ public final class PartCollector {
 			minecraft.getItemModelResolver().updateForTopItem(item, stack, ItemDisplayContext.FIXED, minecraft.level, null, 0);
 			items.add(new PlacedItem(item, pose));
 		}
+	}
+
+	/** A line of text centred on the origin of the matrix. One unit is one pixel of the font. */
+	public void addText(String text, Matrix4f pose, int color) {
+		texts.add(new PlacedText(Component.literal(text).getVisualOrderText(), Minecraft.getInstance().font.width(text), pose, color));
 	}
 
 	/**
@@ -113,6 +125,7 @@ public final class PartCollector {
 	void clear() {
 		parts.clear();
 		items.clear();
+		texts.clear();
 	}
 
 	public void submit(PoseStack poseStack, SubmitNodeCollector collector, int light) {
@@ -127,6 +140,14 @@ public final class PartCollector {
 			poseStack.pushPose();
 			poseStack.mulPose(placed.pose());
 			placed.item().submit(poseStack, collector, light, OverlayTexture.NO_OVERLAY, 0);
+			poseStack.popPose();
+		}
+
+		for (PlacedText placed : texts) {
+			poseStack.pushPose();
+			poseStack.mulPose(placed.pose());
+			collector.submitText(poseStack, -placed.width() / 2.0F, -4, placed.text(), false, Font.DisplayMode.POLYGON_OFFSET, light,
+					placed.color(), 0, 0);
 			poseStack.popPose();
 		}
 	}

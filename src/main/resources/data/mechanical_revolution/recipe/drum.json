@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "P": "#c:plates/steel",
+    "D": "#c:dyes/blue"
+  },
+  "pattern": [
+    "PDP",
+    "P P",
+    "PPP"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mechanical_revolution:drum"
+  }
+}

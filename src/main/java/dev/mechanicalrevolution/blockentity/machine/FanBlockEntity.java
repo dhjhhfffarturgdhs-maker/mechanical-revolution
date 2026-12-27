@@ -11,8 +11,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -27,8 +25,6 @@ public class FanBlockEntity extends MachineBlockEntity implements ClientTicking 
 	private static final double FULL_RPM = 256;
 	private static final double MAX_PUSH = 0.9;
 
-	private double shownRpm;
-
 	public FanBlockEntity(BlockPos pos, BlockState state) {
 		super(ModBlockEntities.FAN, pos, state, MachineKind.FAN);
 	}
@@ -42,13 +38,6 @@ public class FanBlockEntity extends MachineBlockEntity implements ClientTicking 
 
 	@Override
 	protected boolean work(ServerLevel level, double rate) {
-		double rpm = rpm();
-
-		if (Math.abs(rpm - shownRpm) > 0.05 * Math.abs(shownRpm) + 1) {
-			shownRpm = rpm;
-			sync();
-		}
-
 		if (rate <= 0) {
 			return true; // The blades always meet air, so even a slow start needs torque.
 		}
@@ -67,7 +56,7 @@ public class FanBlockEntity extends MachineBlockEntity implements ClientTicking 
 	/** Players are moved by their own computer, otherwise they would jerk back and forth. */
 	@Override
 	public void clientTick() {
-		if (level == null || Math.abs(shownRpm) < 8) {
+		if (level == null || Math.abs(rpm()) < 8) {
 			return;
 		}
 
@@ -95,14 +84,14 @@ public class FanBlockEntity extends MachineBlockEntity implements ClientTicking 
 
 	private Vec3 wind() {
 		Direction front = getBlockState().getValue(FacingKineticBlock.FACING);
-		double push = Math.clamp(shownRpm / FULL_RPM, -1.0, 1.0) * MAX_PUSH;
+		double push = Math.clamp(rpm() / FULL_RPM, -1.0, 1.0) * MAX_PUSH;
 		return new Vec3(front.getStepX() * push, front.getStepY() * push, front.getStepZ() * push);
 	}
 
 	/** The space the wind reaches: up to the first solid block. */
 	private @Nullable AABB stream(Level level) {
 		Direction front = getBlockState().getValue(FacingKineticBlock.FACING);
-		int range = (int) Math.ceil(Math.min(1.0, Math.abs(shownRpm) / FULL_RPM) * MAX_RANGE);
+		int range = (int) Math.ceil(Math.min(1.0, Math.abs(rpm()) / FULL_RPM) * MAX_RANGE);
 		int open = 0;
 
 		while (open < range && !level.getBlockState(worldPosition.relative(front, open + 1))
@@ -124,17 +113,5 @@ public class FanBlockEntity extends MachineBlockEntity implements ClientTicking 
 		if (wind.y > 0) {
 			entity.resetFallDistance();
 		}
-	}
-
-	@Override
-	protected void saveAdditional(ValueOutput output) {
-		super.saveAdditional(output);
-		output.putDouble("Rpm", shownRpm);
-	}
-
-	@Override
-	protected void loadAdditional(ValueInput input) {
-		super.loadAdditional(input);
-		shownRpm = input.getDoubleOr("Rpm", 0);
 	}
 }

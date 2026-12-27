@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "rolls": 1.0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "mechanical_revolution:drum",
+          "functions": [
+            {
+              "function": "minecraft:copy_components",
+              "include": [
+                "mechanical_revolution:stored_fluid"
+              ],
+              "source": "block_entity"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "random_sequence": "mechanical_revolution:blocks/drum"
+}

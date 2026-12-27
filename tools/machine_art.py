@@ -232,7 +232,66 @@ def crafting_top():
     return sprite.image
 
 
+def slat():
+    """Rubber strip with a grip pattern."""
+    sprite = Sprite("slat")
+    sprite.grain(0, 0, 15, 15, "rubber", (3, 3, 4), run=5)
+    for x in range(16):
+        for y in range(16):
+            if (x + y) % 5 == 0:
+                sprite.set(x, y, "rubber", 5)
+            elif (x + y) % 5 == 1:
+                sprite.set(x, y, "rubber", 1)
+    return sprite.image
+
+
+def tank_glass():
+    """Clear pane with a metal edge, two reflections and marks for the filling level."""
+    sprite = Sprite("tank_glass")
+    for i in range(16):
+        for x, y in ((i, 0), (i, 15), (0, i), (15, i)):
+            sprite.set(x, y, "steel", 5 if y == 0 or x == 0 else 2)
+    for x, y in ((3, 4), (4, 3), (5, 2), (3, 5), (4, 4), (11, 13), (12, 12), (13, 11)):
+        sprite.set(x, y, "duralumin", 6)
+    for y in (4, 8, 12):
+        sprite.set(13, y, "brass", 4)
+        sprite.set(14, y, "brass", 4)
+    return sprite.image
+
+
+def liquid(ramp):
+    """Calm surface with soft waves."""
+    sprite = Sprite(f"liquid_{ramp}")
+    for y in range(16):
+        for x in range(16):
+            wave = math.sin(x * math.pi / 4 + 2 * math.sin(y * math.pi / 8)) + math.sin(y * math.pi / 4 + x * math.pi / 8)
+            sprite.set(x, y, ramp, 3 + (1 if wave > 0.9 else 0) + (1 if wave > 1.6 else 0) - (1 if wave < -1.1 else 0))
+    return sprite.image
+
+
+def arrow(ramp, turns):
+    """Plate with one arrow for every direction in which items can leave: 0 is straight on, 1 right and 3 left."""
+    sprite = Sprite(f"arrow_{ramp}")
+    sprite.grain(0, 0, 15, 15, ramp, (3, 3, 2, 3), run=4)
+    sprite.bevel(0, 0, 15, 15, ramp, 5, 1)
+    head = [(0, -5), (-1, -4), (0, -4), (1, -4), (-2, -3), (-1, -3), (0, -3), (1, -3), (2, -3), (0, -2), (0, -1)]
+    for turn in turns:
+        for x, y in head:
+            for _ in range(turn):
+                x, y = -y, x
+            sprite.fill(7 + x + (1 if x > 0 else 0), 7 + y + (1 if y > 0 else 0), 8 + x + (1 if x > 0 else 0), 8 + y + (1 if y > 0 else 0), "cloth", 6)
+    sprite.fill(7, 7, 8, 8, "cloth", 6)
+    return sprite.image
+
+
 BLOCKS = {
+    "slat": slat,
+    "tank_glass": tank_glass,
+    **{f"liquid_{ramp}": (lambda r=ramp: liquid(r)) for ramp in ("water", "glow", "green", "yellow", "zinc")},
+    "arrow_split": lambda: arrow("blue", (0, 1, 3)),
+    "arrow_merge": lambda: arrow("green", (0,)),
+    "arrow_sort": lambda: arrow("brass", (0, 1, 3)),
+    "arrow_flow": lambda: arrow("copper", (0,)),
     "grindstone": grindstone,
     "firebrick": firebrick,
     "crafting_top": crafting_top,

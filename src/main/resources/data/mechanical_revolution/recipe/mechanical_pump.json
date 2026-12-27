@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "G": "mechanical_revolution:steel_gear",
+    "S": "mechanical_revolution:steel_shaft",
+    "P": "mechanical_revolution:fluid_pipe",
+    "K": "#c:plates/copper",
+    "R": "mechanical_revolution:rubber"
+  },
+  "pattern": [
+    " G ",
+    "SPS",
+    "KRK"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mechanical_revolution:mechanical_pump"
+  }
+}

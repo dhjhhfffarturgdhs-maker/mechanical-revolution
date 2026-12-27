@@ -1,8 +1,11 @@
 package dev.mechanicalrevolution.network;
 
 import java.util.function.Consumer;
+import java.util.function.ToDoubleFunction;
 
 import net.minecraft.core.BlockPos;
+
+import dev.mechanicalrevolution.blockentity.KineticBlockEntity;
 
 /** Lets common code open client windows without touching client classes. Does nothing on a dedicated server. */
 public final class ClientBridge {
@@ -11,12 +14,24 @@ public final class ClientBridge {
 	private static Consumer<String> guide = page -> {
 	};
 
+	private static ToDoubleFunction<KineticBlockEntity> speed = block -> 0.0;
+
 	private ClientBridge() {
 	}
 
 	public static void setHandlers(Consumer<BlockPos> openAdjustment, Consumer<String> openGuide) {
 		adjustment = openAdjustment;
 		guide = openGuide;
+	}
+
+	/** Tells common code where players get the speed of a shaft from. */
+	public static void setSpeedSource(ToDoubleFunction<KineticBlockEntity> source) {
+		speed = source;
+	}
+
+	/** Signed speed in rad/s as far as the player's computer knows. */
+	public static double omega(KineticBlockEntity block) {
+		return speed.applyAsDouble(block);
 	}
 
 	public static void openAdjustment(BlockPos pos) {

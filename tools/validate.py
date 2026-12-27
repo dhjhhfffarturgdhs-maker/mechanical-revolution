@@ -23,7 +23,7 @@ KNOWN_TAGS = {
         "planks", "logs", "coals", "wool", "wooden_slabs", "bamboo_blocks", "crimson_stems", "warped_stems", "leaves", "sand",
         *(f"{wood}_logs" for wood in ("oak", "spruce", "birch", "jungle", "acacia", "dark_oak", "mangrove", "cherry", "pale_oak")))),
     *(f"c:{name}" for name in (
-        "rods/wooden", "rods/blaze", "ingots/iron", "ingots/copper", "dyes/yellow", "dyes/black", "glass_panes", "dusts/redstone",
+        "rods/wooden", "rods/blaze", "ingots/iron", "ingots/copper", "dyes/yellow", "dyes/black", "dyes/blue", "dyes/green", "leathers", "glass_panes", "dusts/redstone",
         "gems/quartz", "storage_blocks/iron", "raw_materials/iron", "raw_materials/copper", "raw_materials/gold", "cobblestones",
         "gravels", "stones", "seeds",
         *(f"ores/{ore}" for ore in ("iron", "copper", "gold", "coal", "redstone", "lapis", "diamond", "emerald", "quartz"))))}
@@ -235,7 +235,7 @@ def check_recipes():
 def check_blocks():
     for name in BLOCKS:
         text = json.dumps(load(DATA / NAMESPACE / "loot_table/blocks" / f"{name}.json"))
-        dropped = set(re.findall(rf'"{NAMESPACE}:(\w+)"', text))
+        dropped = set(re.findall(rf'"name": "{NAMESPACE}:(\w+)"', text))
         check(dropped and dropped <= {*BLOCKS, *ITEMS}, f"loot table of {name} drops {dropped}")
     mineable = set()
     for tool in ("pickaxe", "axe"):

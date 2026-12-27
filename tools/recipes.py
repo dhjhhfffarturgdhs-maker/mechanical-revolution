@@ -198,3 +198,37 @@ def machines(g):
         g.heated(f"minecraft:{metal}_ingot", own(f"crushed_{metal}"), 0.5)
     g.heated("zinc_ingot", own("crushed_zinc"), 0.5)
     g.heated("aluminium_ingot", own("alumina"), 0.8, blast_only=True, time=400)
+
+
+def logistics(g):
+    own = g.own
+    shaft, plate, redstone, unit = own("steel_shaft"), "#c:plates/steel", "#c:dusts/redstone", own("control_unit")
+    rubber, pipe = own("rubber"), own("steel_pipe")
+
+    # The first belts can be made of leather, rubber gives more.
+    g.shaped("conveyor", 4, ["LLL", "SCS"], {"L": "#c:leathers", "S": shaft, "C": own("copper_casing")}, unlocked_by=shaft)
+    g.shaped("conveyor", 12, ["RRR", "SCS"], {"R": rubber, "S": shaft, "C": own("copper_casing")}, name="conveyor_from_rubber", unlocked_by=rubber)
+    for name, dye in (("splitter", "blue"), ("merger", "green")):
+        g.shaped(name, 1, [" D ", "PBP"], {"D": f"#c:dyes/{dye}", "P": plate, "B": own("conveyor")}, unlocked_by=own("conveyor"))
+    g.shaped("sorter", 1, [" U ", "PBP"], {"U": unit, "P": "#c:plates/brass", "B": own("conveyor")}, unlocked_by=own("conveyor"))
+    g.shaped("loader", 1, ["PHP", "SGS", " P "], {"P": "#c:plates/brass", "H": "minecraft:hopper", "S": shaft, "G": own("brass_gear")},
+             unlocked_by=own("conveyor"))
+    g.shaped("unloader", 1, ["PHP", "SGS", " P "], {"P": "#c:plates/copper", "H": "minecraft:hopper", "S": shaft, "G": own("brass_gear")},
+             unlocked_by=own("conveyor"))
+    g.shaped("collector", 1, ["RHR", "SFS", " P "], {"R": rubber, "H": "minecraft:hopper", "S": shaft, "F": own("fan"), "P": plate},
+             unlocked_by=own("fan"))
+    g.shaped("crate", 1, ["LPL", "P P", "LPL"], {"L": "#minecraft:logs", "P": "#c:plates/iron"}, "building", unlocked_by="#c:plates/iron")
+    g.shaped("mechanical_arm", 1, [" RH", "RU ", "MCM"], {"R": own("steel_rod"), "H": "minecraft:hopper", "U": unit, "C": own("brass_casing"),
+                                                         "M": own("precision_mechanism")}, unlocked_by=own("precision_mechanism"))
+
+    g.shaped("fluid_pipe", 6, ["PGP"], {"P": pipe, "G": "#c:glass_panes"}, unlocked_by=pipe)
+    g.shaped("valve", 1, [" W ", " P "], {"W": "minecraft:lever", "P": own("fluid_pipe")}, "redstone", unlocked_by=own("fluid_pipe"))
+    g.shaped("fluid_filter", 1, [" B ", "UPU"], {"B": "minecraft:iron_bars", "U": "#c:nuggets/brass", "P": own("fluid_pipe")},
+             unlocked_by=own("fluid_pipe"))
+    g.shaped("mechanical_pump", 1, [" G ", "SPS", "KRK"], {"G": own("steel_gear"), "S": shaft, "P": own("fluid_pipe"), "K": "#c:plates/copper",
+                                                          "R": rubber}, unlocked_by=own("fluid_pipe"))
+    g.shaped("fluid_tank", 1, ["PGP", "G G", "PGP"], {"P": "#c:plates/copper", "G": "#c:glass_panes"}, unlocked_by="#c:plates/copper")
+    g.shaped("drum", 1, ["PDP", "P P", "PPP"], {"P": plate, "D": "#c:dyes/blue"}, unlocked_by=plate)
+    g.shaped("fluid_distributor", 1, [" P ", "PCP", " P "], {"P": own("fluid_pipe"), "C": own("copper_casing")}, unlocked_by=own("fluid_pipe"))
+    g.shaped("power_cable", 12, ["RRR", "WWW", "RRR"], {"R": rubber, "W": own("copper_wire")}, name="power_cable_from_rubber",
+             unlocked_by=own("copper_wire"))

@@ -2,6 +2,9 @@ package dev.mechanicalrevolution.registry;
 
 import java.util.concurrent.atomic.AtomicReference;
 
+import org.jetbrains.annotations.Nullable;
+
+import net.minecraft.core.Direction;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.block.Block;
@@ -10,12 +13,24 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 
 import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorage;
+import net.fabricmc.fabric.api.transfer.v1.item.ItemStorage;
+import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
+import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
 
 import dev.mechanicalrevolution.MechanicalRevolution;
 import dev.mechanicalrevolution.blockentity.KineticBlockEntity;
 import dev.mechanicalrevolution.blockentity.kinetic.BrakeBlockEntity;
 import dev.mechanicalrevolution.blockentity.kinetic.RotationSensorBlockEntity;
 import dev.mechanicalrevolution.blockentity.kinetic.SpeedControllerBlockEntity;
+import dev.mechanicalrevolution.blockentity.fluid.PipeBlockEntity;
+import dev.mechanicalrevolution.blockentity.fluid.PumpBlockEntity;
+import dev.mechanicalrevolution.blockentity.fluid.TankBlockEntity;
+import dev.mechanicalrevolution.blockentity.logistics.ArmBlockEntity;
+import dev.mechanicalrevolution.blockentity.logistics.ConveyorBlockEntity;
+import dev.mechanicalrevolution.blockentity.logistics.ConveyorStorage;
+import dev.mechanicalrevolution.blockentity.logistics.CrateBlockEntity;
+import dev.mechanicalrevolution.blockentity.logistics.JunctionBlockEntity;
+import dev.mechanicalrevolution.blockentity.logistics.TransferBlockEntity;
 import dev.mechanicalrevolution.blockentity.machine.CrafterBlockEntity;
 import dev.mechanicalrevolution.blockentity.machine.DeployerBlockEntity;
 import dev.mechanicalrevolution.blockentity.machine.DrillBlockEntity;
@@ -95,6 +110,22 @@ public final class ModBlockEntities {
 			ModBlocks.DEPLOYER);
 	public static final BlockEntityType<FanBlockEntity> FAN = register("fan", FanBlockEntity::new, ModBlocks.FAN);
 
+	public static final BlockEntityType<ConveyorBlockEntity> CONVEYOR = register("conveyor",
+			(pos, state) -> new ConveyorBlockEntity(ModBlockEntities.CONVEYOR, pos, state), ModBlocks.CONVEYOR);
+	public static final BlockEntityType<JunctionBlockEntity> JUNCTION = register("junction", JunctionBlockEntity::new,
+			ModBlocks.SPLITTER, ModBlocks.MERGER, ModBlocks.SORTER);
+	public static final BlockEntityType<TransferBlockEntity> TRANSFER = register("transfer", TransferBlockEntity::new,
+			ModBlocks.LOADER, ModBlocks.UNLOADER, ModBlocks.COLLECTOR);
+	public static final BlockEntityType<CrateBlockEntity> CRATE = register("crate", CrateBlockEntity::new, ModBlocks.CRATE);
+	public static final BlockEntityType<ArmBlockEntity> MECHANICAL_ARM = register("mechanical_arm", ArmBlockEntity::new,
+			ModBlocks.MECHANICAL_ARM);
+	public static final BlockEntityType<PipeBlockEntity> PIPE = register("pipe", PipeBlockEntity::new, ModBlocks.FLUID_PIPE,
+			ModBlocks.VALVE, ModBlocks.FLUID_FILTER);
+	public static final BlockEntityType<PumpBlockEntity> MECHANICAL_PUMP = register("mechanical_pump", PumpBlockEntity::new,
+			ModBlocks.MECHANICAL_PUMP);
+	public static final BlockEntityType<TankBlockEntity> TANK = register("tank", TankBlockEntity::new, ModBlocks.FLUID_TANK,
+			ModBlocks.DRUM, ModBlocks.FLUID_DISTRIBUTOR);
+
 	private ModBlockEntities() {
 	}
 
@@ -111,6 +142,10 @@ public final class ModBlockEntities {
 				FabricBlockEntityTypeBuilder.<T>create(factory, blocks).build());
 	}
 
+	private static Storage<ItemVariant> beltStorage(ConveyorBlockEntity belt, @Nullable Direction side) {
+		return new ConveyorStorage(belt, side == null ? Direction.UP : side);
+	}
+
 	/** Registers everything above and lets pipes and pumps reach the tanks. */
 	public static void initialize() {
 		FluidStorage.SIDED.registerForBlockEntity((engine, side) -> engine.tank(), COMBUSTION_ENGINE);
@@ -118,5 +153,9 @@ public final class ModBlockEntities {
 		FluidStorage.SIDED.registerForBlockEntity((machine, side) -> machine.fluidStorage(), MIXER);
 		FluidStorage.SIDED.registerForBlockEntity((machine, side) -> machine.fluidStorage(), WASHING_MACHINE);
 		FluidStorage.SIDED.registerForBlockEntity((machine, side) -> machine.fluidStorage(), CENTRIFUGE);
+		FluidStorage.SIDED.registerForBlockEntity((tank, side) -> tank.tank(), TANK);
+		ItemStorage.SIDED.registerForBlockEntity((crate, side) -> crate.content(), CRATE);
+		ItemStorage.SIDED.registerForBlockEntity(ModBlockEntities::beltStorage, CONVEYOR);
+		ItemStorage.SIDED.registerForBlockEntity(ModBlockEntities::beltStorage, JUNCTION);
 	}
 }

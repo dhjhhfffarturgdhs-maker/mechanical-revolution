@@ -123,6 +123,9 @@ COMMON = {"wood": "beam_timber", "planks": "planks", "band": "beam_carbon", "ste
           "dial_low": "dial_low", "firebox": "firebox", "lamp_on": "lamp_red_on", "lamp_off": "lamp_red_off", "cell": "cell",
           "selector": "gear_selector", "hazard": "hazard_block", "stone": "grindstone", "brick": "firebrick",
           "crafting_top": "crafting_top", "brass_panel": "brass_casing_panel", "copper_panel": "copper_casing_panel",
+          "slat": "slat", "glass": "tank_glass", "liquid_water": "liquid_water", "liquid_lava": "liquid_glow",
+          "liquid_biofuel": "liquid_green", "liquid_lubricant": "liquid_yellow", "liquid_other": "liquid_zinc",
+          "arrow_split": "arrow_split", "arrow_merge": "arrow_merge", "arrow_sort": "arrow_sort", "arrow_flow": "arrow_flow",
           "truss": "steel_beam", "duralumin": "duralumin_panel"}
 
 

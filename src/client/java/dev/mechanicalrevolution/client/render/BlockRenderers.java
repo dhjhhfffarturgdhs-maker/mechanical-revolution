@@ -14,6 +14,7 @@ public final class BlockRenderers {
 	public static void initialize() {
 		KineticLayouts.initialize();
 		MachineLayouts.initialize();
+		LogisticsLayouts.initialize();
 		movingParts(ModBlockEntities.AXLE_PART);
 		movingParts(ModBlockEntities.SWITCHED_AXLE);
 		movingParts(ModBlockEntities.SPEED_CONTROLLER);
@@ -40,6 +41,14 @@ public final class BlockRenderers {
 		movingParts(ModBlockEntities.HARVESTER);
 		movingParts(ModBlockEntities.DEPLOYER);
 		movingParts(ModBlockEntities.FAN);
+		movingParts(ModBlockEntities.CONVEYOR);
+		movingParts(ModBlockEntities.JUNCTION);
+		movingParts(ModBlockEntities.TRANSFER);
+		movingParts(ModBlockEntities.CRATE);
+		movingParts(ModBlockEntities.MECHANICAL_ARM);
+		movingParts(ModBlockEntities.PIPE);
+		movingParts(ModBlockEntities.MECHANICAL_PUMP);
+		movingParts(ModBlockEntities.TANK);
 	}
 
 	private static <T extends BlockEntity> void movingParts(BlockEntityType<T> type) {

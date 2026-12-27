@@ -98,6 +98,36 @@
     },
     "part=hand": {
       "model": "mechanical_revolution:block/moving/hand"
+    },
+    "part=belt_roller": {
+      "model": "mechanical_revolution:block/moving/belt_roller"
+    },
+    "part=slat": {
+      "model": "mechanical_revolution:block/moving/slat"
+    },
+    "part=arm_base": {
+      "model": "mechanical_revolution:block/moving/arm_base"
+    },
+    "part=arm_beam": {
+      "model": "mechanical_revolution:block/moving/arm_beam"
+    },
+    "part=arm_claw": {
+      "model": "mechanical_revolution:block/moving/arm_claw"
+    },
+    "part=liquid_water": {
+      "model": "mechanical_revolution:block/moving/liquid_water"
+    },
+    "part=liquid_lava": {
+      "model": "mechanical_revolution:block/moving/liquid_lava"
+    },
+    "part=liquid_biofuel": {
+      "model": "mechanical_revolution:block/moving/liquid_biofuel"
+    },
+    "part=liquid_lubricant": {
+      "model": "mechanical_revolution:block/moving/liquid_lubricant"
+    },
+    "part=liquid_other": {
+      "model": "mechanical_revolution:block/moving/liquid_other"
     }
   }
 }

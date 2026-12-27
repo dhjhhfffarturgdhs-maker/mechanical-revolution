@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "W": "minecraft:lever",
+    "P": "mechanical_revolution:fluid_pipe"
+  },
+  "pattern": [
+    " W ",
+    " P "
+  ],
+  "result": {
+    "count": 1,
+    "id": "mechanical_revolution:valve"
+  }
+}

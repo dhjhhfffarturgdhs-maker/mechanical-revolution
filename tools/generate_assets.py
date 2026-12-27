@@ -15,6 +15,7 @@ from PIL import Image
 import gui_art
 import item_art
 import kinetic_models
+import logistics_models
 import machine_art
 import machine_models
 import models
@@ -23,7 +24,7 @@ import recipes
 from content import BLOCKS, FLUIDS, ITEMS, NAMESPACE, translations
 from content import PARTS as CONTENT_PARTS
 
-PARTS = (kinetic_models, machine_models)
+PARTS = (kinetic_models, machine_models, logistics_models)
 RESOURCES = pathlib.Path(__file__).resolve().parent.parent / "src/main/resources"
 ASSETS = RESOURCES / "assets" / NAMESPACE
 DATA = RESOURCES / "data"
@@ -33,7 +34,7 @@ ORES = {"zinc_ore": ("stone", "zinc_ore", "raw_zinc"), "deepslate_zinc_ore": ("d
 CASINGS = ("timber", "copper", "steel", "brass")
 HANDHELD = ("forge_hammer", "wrench", "steel_rod", "tachometer")
 WOODEN = ("timber_casing", "wooden_shaft", "wooden_small_cogwheel", "wooden_cogwheel", "wooden_large_cogwheel", "hand_crank",
-          "water_wheel", "windmill")
+          "water_wheel", "windmill", "crate")
 # metal name used by common tags -> our name
 METALS = {"zinc": "zinc", "brass": "brass", "steel": "steel", "duralumin": "duralumin", "aluminum": "aluminium"}
 
@@ -95,26 +96,32 @@ FRONTS = {"north": {}, "east": {"y": 90}, "south": {"y": 180}, "west": {"y": 270
 AXES = {"x": {"x": 90, "y": 90}, "y": {}, "z": {"x": 90}}
 
 
-def facing_state(models_by_property):
+def facing_state(models_by_property, fronts=tuple(FRONTS)):
     """Block state for a front in six directions. Keys are other properties such as ``powered=true``."""
     variants = {}
     for properties, name in models_by_property.items():
-        for front, turn in FRONTS.items():
-            key = ",".join(sorted(filter(None, (f"facing={front}", properties))))
-            variants[key] = {"model": own(f"block/{name}"), **turn}
+        for front in fronts:
+            key = ",".join(sorted(filter(None, (f"facing={front}", *properties.split(",")))))
+            variants[key] = {"model": own(f"block/{name}"), **FRONTS[front]}
     return {"variants": variants}
 
 
-def cable_state(name):
-    core, arm = own(f"block/{name}_core"), own(f"block/{name}_arm")
-    return {"multipart": [{"apply": {"model": core}}] + [
-        {"when": {side: "true"}, "apply": {"model": arm, **turn}} for side, turn in FRONTS.items()]}
+def horizontal_state(models_by_property):
+    """The same for blocks that only look north, east, south or west."""
+    return facing_state(models_by_property, ("north", "east", "south", "west"))
+
+
+def cable_state(arm, cores):
+    """A core with an arm towards every connected side. ``cores`` maps a condition such as ``open=true`` to a model."""
+    parts = [{"apply": {"model": own(f"block/{core}")}} | ({"when": dict([condition.split("=")])} if condition else {})
+             for condition, core in cores.items()]
+    return {"multipart": parts + [{"when": {side: "true"}, "apply": {"model": own(f"block/{arm}"), **turn}} for side, turn in FRONTS.items()]}
 
 
 def block_state(name):
     reference = own(f"block/{name}")
     for part in PARTS:
-        state = part.block_state(name, facing_state, cable_state)
+        state = part.block_state(name, sys.modules[__name__])
         if state:
             return state
     if name in ("steel_truss", "corrugated_steel"):
@@ -153,6 +160,10 @@ def write_models():
 # ----------------------------------------------------------------------------------------------- loot tables
 
 def loot_table(name):
+    if name == "drum":
+        keep = {"function": "minecraft:copy_components", "include": [own("stored_fluid")], "source": "block_entity"}
+        return {"type": "minecraft:block", "pools": [{"bonus_rolls": 0.0, "rolls": 1.0, "entries": [
+            {"type": "minecraft:item", "name": own(name), "functions": [keep]}]}], "random_sequence": own(f"blocks/{name}")}
     if name in ORES:
         silk_touch = {"condition": "minecraft:match_tool", "predicate": {"predicates": {"minecraft:enchantments": [
             {"enchantments": "minecraft:silk_touch", "levels": {"min": 1}}]}}}
@@ -291,7 +302,7 @@ def define_recipes():
 
 def write_recipes():
     define_recipes()
-    for chapter in (recipes.power, recipes.machines):
+    for chapter in (recipes.power, recipes.machines, recipes.logistics):
         chapter(sys.modules[__name__])
     for name, (recipe, unlocked_by) in RECIPES.items():
         write(DATA / NAMESPACE / "recipe" / f"{name}.json", recipe)

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "P": "#c:plates/copper",
+    "G": "#c:glass_panes"
+  },
+  "pattern": [
+    "PGP",
+    "G G",
+    "PGP"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mechanical_revolution:fluid_tank"
+  }
+}

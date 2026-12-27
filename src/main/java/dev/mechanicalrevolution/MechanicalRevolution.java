@@ -13,6 +13,7 @@ import dev.mechanicalrevolution.network.ModNetworking;
 import dev.mechanicalrevolution.recipe.ModRecipes;
 import dev.mechanicalrevolution.registry.ModBlockEntities;
 import dev.mechanicalrevolution.registry.ModBlocks;
+import dev.mechanicalrevolution.registry.ModComponents;
 import dev.mechanicalrevolution.registry.ModCreativeTabs;
 import dev.mechanicalrevolution.registry.ModItems;
 import dev.mechanicalrevolution.registry.ModMenus;
@@ -32,6 +33,7 @@ public final class MechanicalRevolution implements ModInitializer {
 	@Override
 	public void onInitialize() {
 		ModSounds.initialize();
+		ModComponents.initialize();
 		ModBlocks.initialize();
 		ModFluids.initialize();
 		ModItems.initialize();

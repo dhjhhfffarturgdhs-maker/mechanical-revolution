@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "R": "mechanical_revolution:rubber",
+    "W": "mechanical_revolution:copper_wire"
+  },
+  "pattern": [
+    "RRR",
+    "WWW",
+    "RRR"
+  ],
+  "result": {
+    "count": 12,
+    "id": "mechanical_revolution:power_cable"
+  }
+}
