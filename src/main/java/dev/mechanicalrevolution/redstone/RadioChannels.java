@@ -1,6 +1,8 @@
 package dev.mechanicalrevolution.redstone;
 
+import java.util.Comparator;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -45,22 +47,36 @@ public final class RadioChannels<P> {
 		}
 	}
 
-	/** The strongest signal that arrives at a place. */
-	public int receive(int channel, P at, long time) {
+	/** Everything on a channel that is not too old. */
+	private Map<P, Message> fresh(int channel, long time) {
 		Map<P, Message> messages = channels.get(channel);
 
 		if (messages == null) {
-			return 0;
+			return Map.of();
 		}
 
 		messages.values().removeIf(message -> time - message.time > SILENCE || message.time > time);
 
 		if (messages.isEmpty()) {
 			channels.remove(channel);
-			return 0;
 		}
 
-		return messages.entrySet().stream().filter(entry -> distance.squared(entry.getKey(), at) <= range * range)
-				.mapToInt(entry -> entry.getValue().strength).max().orElse(0);
+		return messages;
+	}
+
+	private boolean reaches(P from, P at) {
+		return distance.squared(from, at) <= range * range;
+	}
+
+	/** The strongest signal that arrives at a place. */
+	public int receive(int channel, P at, long time) {
+		return fresh(channel, time).entrySet().stream().filter(entry -> reaches(entry.getKey(), at)).mapToInt(entry -> entry.getValue().strength)
+				.max().orElse(0);
+	}
+
+	/** Places of all transmitters that can be heard at a place, the nearest one first. */
+	public List<P> senders(int channel, P at, long time) {
+		return fresh(channel, time).keySet().stream().filter(from -> reaches(from, at))
+				.sorted(Comparator.comparingDouble(from -> distance.squared(from, at))).toList();
 	}
 }

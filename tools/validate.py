@@ -11,7 +11,7 @@ import sys
 import zlib
 
 import content_decor
-from content import BLOCKS, CREATIVE_ONLY, FLUIDS, INTERFACE, ITEMS, NAMESPACE, SAME_IN_BOTH, USED_DIRECTLY
+from content import BLOCKS, CREATIVE_ONLY, FLUIDS, INTERFACE, ITEMS, MADE_BY_BLOCKS, NAMESPACE, SAME_IN_BOTH, USED_DIRECTLY
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 RESOURCES = ROOT / "src/main/resources"
@@ -292,7 +292,7 @@ def check_recipes():
                     else ingredient in available or not own(ingredient) for ingredient in ingredients):
                 available |= set(results)
                 changed = True
-    impossible = everything - available - {f"{NAMESPACE}:{name}" for name in CREATIVE_ONLY}
+    impossible = everything - available - {f"{NAMESPACE}:{name}" for name in CREATIVE_ONLY | MADE_BY_BLOCKS}
     check(not impossible, f"impossible to obtain: {impossible}")
 
     # Parts nobody needs are clutter.

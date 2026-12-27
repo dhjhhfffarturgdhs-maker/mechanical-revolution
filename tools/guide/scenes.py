@@ -1,8 +1,9 @@
 """3D pictures of the encyclopedia.
 
 One block per line: x y z name [properties] [*speed]. Positive x is east, y up, z south. The speed is relative to the first
-part and negative when a part turns the other way. Arms of pipes and cables are found automatically. ``~water`` is a block of
-water. Aircraft are drawn from above, layer by layer, with their nose to the north.
+part and negative when a part turns the other way. ``@parcel`` puts an item on a belt or into a crate. Arms of pipes and cables
+are found automatically. ``~water`` is a block of water. Aircraft are drawn from above, layer by layer, with their nose to the
+north.
 """
 
 SCENES = {}
@@ -12,12 +13,14 @@ def scene(name, caption, text, turn=0):
     blocks = []
     for line in text.strip().splitlines():
         words = line.split()
-        speed = 1.0
+        speed, example = 1.0, ""
+        if words[-1].startswith("@"):
+            example = words.pop()[1:]
         if words[-1].startswith("*"):
             speed = float(words.pop()[1:])
         x, y, z, block = int(words[0]), int(words[1]), int(words[2]), words[3]
         properties = dict(pair.split("=") for pair in words[4].split(",")) if len(words) > 4 else {}
-        blocks.append({"at": (x, y, z), "block": block, "properties": properties, "speed": speed})
+        blocks.append({"at": (x, y, z), "block": block, "properties": properties, "speed": speed, "example": example})
     SCENES[name] = {"caption": caption, "blocks": blocks, "turn": turn}
 
 
@@ -51,7 +54,7 @@ def aircraft(name, caption, layers, turn=0):
                     properties = {"facing": "up"}
                 else:
                     properties = {"facing": "north"}
-                blocks.append({"at": (column - len(line) // 2, y, first + row), "block": block, "properties": properties, "speed": 1.0})
+                blocks.append({"at": (column - len(line) // 2, y, first + row), "block": block, "properties": properties, "speed": 1.0, "example": ""})
     SCENES[name] = {"caption": caption, "blocks": blocks, "turn": turn}
 
 
@@ -769,4 +772,21 @@ scene("switch_scene", ("Стрілка веде поїзд на вільну к�
 4 0 2 minecraft:rail shape=east_west
 0 -1 0 train_station lit=true,mode=unload
 0 -1 2 train_station lit=false,mode=load
+""")
+
+# ----------------------------------------------------------------------------------------- warehouses, assembly lines
+
+scene("warehouse_scene", ("Пакувальники відправляють замовлене, приймач розкладає його в ящик", "Упаковщики отправляют заказанное, приёмник раскладывает его в ящик"), """
+0 0 -2 crate facing=south @copper_plate
+0 0 -1 packer facing=south,unpacking=false
+2 0 -2 crate facing=south @steel_gear
+2 0 -1 packer facing=south,unpacking=false
+-1 0 0 conveyor facing=east,shape=straight @parcel
+0 0 0 conveyor facing=east,shape=straight @parcel
+1 0 0 conveyor facing=east,shape=straight @parcel
+2 0 0 conveyor facing=east,shape=straight @parcel
+3 0 0 conveyor facing=east,shape=straight @parcel
+4 0 0 packer facing=west,unpacking=true
+5 0 0 crate facing=south @copper_plate
+3 0 2 stock_terminal facing=south,lit=true
 """)

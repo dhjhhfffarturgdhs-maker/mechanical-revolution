@@ -8,6 +8,7 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
 import dev.mechanicalrevolution.blockentity.ItemHolder;
+import dev.mechanicalrevolution.item.ParcelItem;
 
 /** Up to nine pictures of items that are either wanted or unwanted. An empty filter lets everything through. */
 public final class ItemFilter implements ItemHolder {
@@ -44,7 +45,7 @@ public final class ItemFilter implements ItemHolder {
 			if (!picture.isEmpty()) {
 				empty = false;
 
-				if (ItemStack.isSameItem(picture, stack)) {
+				if (ParcelItem.isAlike(picture, stack)) {
 					return !excluding;
 				}
 			}

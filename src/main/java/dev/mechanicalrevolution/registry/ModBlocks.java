@@ -66,6 +66,8 @@ import dev.mechanicalrevolution.block.redstone.RadioLinkBlock;
 import dev.mechanicalrevolution.block.redstone.SmoothLeverBlock;
 import dev.mechanicalrevolution.block.redstone.TimerRelayBlock;
 import dev.mechanicalrevolution.block.redstone.ToggleLatchBlock;
+import dev.mechanicalrevolution.block.warehouse.PackerBlock;
+import dev.mechanicalrevolution.block.warehouse.StockTerminalBlock;
 import dev.mechanicalrevolution.item.ArmItem;
 import dev.mechanicalrevolution.kinetic.GearSize;
 import dev.mechanicalrevolution.mechanics.MechanicalSpec;
@@ -213,6 +215,9 @@ public final class ModBlocks {
 	public static final Block MECHANICAL_ARM = register("mechanical_arm", properties -> new MachineBlock(properties,
 			() -> ModBlockEntities.MECHANICAL_ARM, MachineBlock.Design.of(3, 1.0, MachineBlock.Axle.CROSS).upright().withAnimation()),
 			machine(), ArmItem::new);
+	public static final Block PACKER = register("packer", properties -> new PackerBlock(properties, () -> ModBlockEntities.PACKER), machine());
+	public static final Block STOCK_TERMINAL = register("stock_terminal", properties -> new StockTerminalBlock(properties,
+			() -> ModBlockEntities.STOCK_TERMINAL), machine());
 
 	// Liquids
 	public static final Block FLUID_PIPE = pipe("fluid_pipe", PipeBlock.Kind.PLAIN);

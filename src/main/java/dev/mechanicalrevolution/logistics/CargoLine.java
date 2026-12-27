@@ -3,6 +3,9 @@ package dev.mechanicalrevolution.logistics;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.function.ToDoubleFunction;
+
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Items on one conveyor block, ordered from the front to the back. Positions run from 0 at the entry to 1 at the exit.
@@ -13,7 +16,7 @@ import java.util.List;
  * @param <T> what is transported
  */
 public final class CargoLine<T> {
-	/** Smallest distance between two items. */
+	/** Room an ordinary item takes. */
 	public static final double SPACING = 0.28;
 
 	/** One item on its way. */
@@ -76,6 +79,23 @@ public final class CargoLine<T> {
 
 	private final List<Cargo<T>> cargo = new ArrayList<>();
 	private final List<Cargo<T>> view = Collections.unmodifiableList(cargo);
+	private final ToDoubleFunction<T> size;
+
+	public CargoLine() {
+		this(load -> SPACING);
+	}
+
+	/**
+	 * @param size how much of the belt something takes. Two neighbours touch each other when half of the one and half of the
+	 *             other lie between their positions
+	 */
+	public CargoLine(ToDoubleFunction<T> size) {
+		this.size = size;
+	}
+
+	private double gap(T first, T second) {
+		return (size.applyAsDouble(first) + size.applyAsDouble(second)) / 2;
+	}
 
 	/** All items, the one closest to the exit first. */
 	public List<Cargo<T>> cargo() {
@@ -90,10 +110,10 @@ public final class CargoLine<T> {
 		cargo.clear();
 	}
 
-	/** Whether there is room for another item at a position. */
-	public boolean hasRoom(double position) {
+	/** Whether there is room for something at a position. */
+	public boolean hasRoom(T load, double position) {
 		for (Cargo<T> present : cargo) {
-			if (Math.abs(present.position - position) < SPACING) {
+			if (Math.abs(present.position - position) < gap(present.load, load)) {
 				return false;
 			}
 		}
@@ -118,15 +138,26 @@ public final class CargoLine<T> {
 		cargo.remove(gone);
 	}
 
+	/** Moves all items. Nothing is in the way behind the exit. */
+	public void advance(double distance, double exit, Handover<T> handover) {
+		advance(distance, exit, null, handover);
+	}
+
 	/**
 	 * Moves all items.
 	 *
 	 * @param distance how far they move in this tick
 	 * @param exit     position at which items leave this block
-	 * @param handover receives every item that arrives there
+	 * @param next     the line that goes on behind position 1, or null
+	 * @param handover receives every item that arrives at the exit
 	 */
-	public void advance(double distance, double exit, Handover<T> handover) {
+	public void advance(double distance, double exit, @Nullable CargoLine<T> next, Handover<T> handover) {
 		double limit = Double.POSITIVE_INFINITY;
+
+		if (next != null && !next.isEmpty() && !isEmpty()) {
+			Cargo<T> ahead = next.cargo.getLast();
+			limit = 1 + ahead.position - gap(ahead.load, cargo.getFirst().load);
+		}
 
 		for (int index = 0; index < cargo.size(); index++) {
 			Cargo<T> moving = cargo.get(index);
@@ -135,14 +166,14 @@ public final class CargoLine<T> {
 			double wanted = moving.position + distance;
 			moving.side = approach(moving.side, distance);
 
-			if (wanted >= exit && limit == Double.POSITIVE_INFINITY && handover.pass(moving, wanted - exit)) {
+			if (wanted >= exit && limit >= exit && handover.pass(moving, wanted - exit)) {
 				cargo.remove(index--);
 				continue;
 			}
 
 			// Never backwards: an item that was placed a little too close simply waits.
 			moving.position = Math.max(moving.position, Math.min(wanted, Math.min(exit, limit)));
-			limit = moving.position - SPACING;
+			limit = index + 1 < cargo.size() ? moving.position - gap(moving.load, cargo.get(index + 1).load) : 0;
 		}
 	}
 

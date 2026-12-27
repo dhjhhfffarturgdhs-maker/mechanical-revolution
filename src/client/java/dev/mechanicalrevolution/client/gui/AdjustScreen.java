@@ -103,7 +103,8 @@ public final class AdjustScreen extends Screen {
 	protected void init() {
 		if (named != null) {
 			String typed = nameBox == null ? named.givenName() : nameBox.getValue();
-			nameBox = addRenderableWidget(new EditBox(font, left() + 12, top() + 26, WIDTH - 24, 18, Component.translatable(KEY + "name")));
+			nameBox = addRenderableWidget(new EditBox(font, left() + 12, top() + 26, WIDTH - 24, 18, Component.translatable(KEY + named.nameLabel())));
+			nameBox.setHint(Component.translatable(KEY + named.nameLabel()));
 			nameBox.setMaxLength(Timetable.LONGEST_NAME);
 			nameBox.setValue(typed);
 		}
@@ -139,7 +140,8 @@ public final class AdjustScreen extends Screen {
 	public void onClose() {
 		send();
 
-		if (named != null && nameBox != null && !nameBox.getValue().isBlank() && !nameBox.getValue().equals(named.givenName())) {
+		if (named != null && nameBox != null && (named.mayBeNameless() || !nameBox.getValue().isBlank())
+				&& !nameBox.getValue().equals(named.givenName())) {
 			ClientPlayNetworking.send(new NamePayload(pos, nameBox.getValue()));
 		}
 

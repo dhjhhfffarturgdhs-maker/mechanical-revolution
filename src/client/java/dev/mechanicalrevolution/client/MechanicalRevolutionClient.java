@@ -22,6 +22,7 @@ import dev.mechanicalrevolution.client.gui.ItemExplanations;
 import dev.mechanicalrevolution.client.gui.MachineScreen;
 import dev.mechanicalrevolution.client.gui.SequencerScreen;
 import dev.mechanicalrevolution.client.gui.SettingsAccess;
+import dev.mechanicalrevolution.client.gui.StockScreen;
 import dev.mechanicalrevolution.client.gui.TimetableScreen;
 import dev.mechanicalrevolution.client.guide.GuideScreen;
 import dev.mechanicalrevolution.client.hud.BlueprintOutline;
@@ -36,6 +37,7 @@ import dev.mechanicalrevolution.config.ConfigFile;
 import dev.mechanicalrevolution.entity.VehicleEntity;
 import dev.mechanicalrevolution.network.AircraftPayloads;
 import dev.mechanicalrevolution.network.ClientBridge;
+import dev.mechanicalrevolution.network.WarehousePayloads;
 import dev.mechanicalrevolution.registry.ModItems;
 import dev.mechanicalrevolution.registry.ModMenus;
 
@@ -75,6 +77,7 @@ public final class MechanicalRevolutionClient implements ClientModInitializer {
 		});
 		ClientPlayNetworking.registerGlobalReceiver(AircraftPayloads.Report.TYPE,
 				(report, context) -> context.client().setScreen(new AircraftScreen(report)));
+		ClientPlayNetworking.registerGlobalReceiver(WarehousePayloads.Shelf.TYPE, (shelf, context) -> StockScreen.receive(context.client(), shelf));
 		MenuScreens.register(ModMenus.MACHINE, MachineScreen::new);
 		MenuScreens.register(ModMenus.FILTER, FilterScreen::new);
 		ClientBridge.setSpeedSource(ClientKinetics::omega);

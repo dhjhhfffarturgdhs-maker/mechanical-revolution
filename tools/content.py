@@ -6,6 +6,7 @@ Every entry carries its Ukrainian and Russian texts, so nothing can be added wit
 import content_aviation
 import content_decor
 import content_extras
+import content_factory
 import content_guide
 import content_logistics
 import content_machines
@@ -14,7 +15,7 @@ import content_power
 import content_works
 
 NAMESPACE = "mechanical_revolution"
-PARTS = (content_power, content_machines, content_logistics, content_motion, content_aviation, content_extras, content_works, content_decor, content_guide)
+PARTS = (content_power, content_machines, content_logistics, content_motion, content_aviation, content_extras, content_works, content_factory, content_decor, content_guide)
 
 # id: (Ukrainian name, Russian name, Ukrainian explanation, Russian explanation)
 BLOCKS = {
@@ -182,6 +183,8 @@ INTERFACE = {
 
 FLUIDS = {}
 CREATIVE_ONLY = set()
+# Items that come out of a block without any recipe.
+MADE_BY_BLOCKS = set()
 USED_DIRECTLY = {"wrench"}
 SAME_IN_BOTH = {"Боксит", "Готово"}
 for part in PARTS:
@@ -189,6 +192,7 @@ for part in PARTS:
     SAME_IN_BOTH |= getattr(part, "SAME_IN_BOTH", set())
     FLUIDS |= getattr(part, "FLUIDS", {})
     CREATIVE_ONLY |= getattr(part, "CREATIVE_ONLY", set())
+    MADE_BY_BLOCKS |= getattr(part, "MADE_BY_BLOCKS", set())
     BLOCKS |= part.BLOCKS
     ITEMS |= part.ITEMS
     for prefix, name in (("reading", "READINGS"), ("adjust", "ADJUST"), ("message", "MESSAGES"), ("subtitles", "SUBTITLES"), ("entity", "ENTITIES"),

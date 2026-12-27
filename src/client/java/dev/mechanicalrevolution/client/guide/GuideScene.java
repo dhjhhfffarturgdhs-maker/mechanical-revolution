@@ -32,6 +32,7 @@ import dev.mechanicalrevolution.blockentity.aviation.AircraftPartBlockEntity;
 import dev.mechanicalrevolution.blockentity.logistics.ArmBlockEntity;
 import dev.mechanicalrevolution.blockentity.logistics.ConveyorBlockEntity;
 import dev.mechanicalrevolution.blockentity.logistics.CrateBlockEntity;
+import dev.mechanicalrevolution.blockentity.warehouse.PackerBlockEntity;
 import dev.mechanicalrevolution.client.kinetic.ClientKinetics;
 
 /** A small arrangement of blocks that is not part of any world: a picture in the encyclopedia whose machines really work. */
@@ -81,7 +82,8 @@ final class GuideScene {
 				}
 			}
 
-			scene.add(new Placed(pos, state, blockEntity(pos, state, entry.get(5).getAsFloat()), false));
+			ItemStack example = entry.size() > 6 ? new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse(entry.get(6).getAsString()))) : ItemStack.EMPTY;
+			scene.add(new Placed(pos, state, blockEntity(pos, state, entry.get(5).getAsFloat(), example), false));
 		}
 
 		scene.blocks.removeIf(scene::isHidden);
@@ -92,7 +94,7 @@ final class GuideScene {
 	static GuideScene of(Block block) {
 		GuideScene scene = new GuideScene(0);
 		BlockState state = block.defaultBlockState();
-		scene.add(new Placed(BlockPos.ZERO, state, blockEntity(BlockPos.ZERO, state, 1), false));
+		scene.add(new Placed(BlockPos.ZERO, state, blockEntity(BlockPos.ZERO, state, 1, ItemStack.EMPTY), false));
 		return scene;
 	}
 
@@ -106,7 +108,10 @@ final class GuideScene {
 		return parsed.map(found -> state.setValue(property, found)).orElse(state);
 	}
 
-	private static @Nullable BlockEntity blockEntity(BlockPos pos, BlockState state, float speed) {
+	/**
+	 * @param example what lies on it or in it, may be empty
+	 */
+	private static @Nullable BlockEntity blockEntity(BlockPos pos, BlockState state, float speed, ItemStack example) {
 		if (!(state.getBlock() instanceof EntityBlock block)) {
 			return null;
 		}
@@ -118,7 +123,11 @@ final class GuideScene {
 		}
 
 		if (blockEntity instanceof Demonstrable demonstrable) {
-			demonstrable.demonstrate();
+			if (example.isEmpty()) {
+				demonstrable.demonstrate();
+			} else {
+				demonstrable.demonstrate(example);
+			}
 		}
 
 		return blockEntity;
@@ -166,6 +175,8 @@ final class GuideScene {
 			} else if (placed.blockEntity instanceof ConveyorBlockEntity belt && belt.factor() != 0) {
 				// Items on all belts have the same position, so one seems to follow the other from belt to belt.
 				belt.line().cargo().forEach(cargo -> cargo.place(onBelt - Math.floor(onBelt)));
+			} else if (placed.blockEntity instanceof PackerBlockEntity packer) {
+				packer.show(onBelt - Math.floor(onBelt));
 			} else if (placed.blockEntity instanceof ArmBlockEntity arm) {
 				swing(arm, seconds / SWING_SECONDS);
 			}

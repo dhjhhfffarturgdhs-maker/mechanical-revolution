@@ -54,6 +54,7 @@ public final class BlockRenderers {
 		movingParts(ModBlockEntities.JUNCTION);
 		movingParts(ModBlockEntities.TRANSFER);
 		movingParts(ModBlockEntities.CRATE);
+		movingParts(ModBlockEntities.PACKER);
 		largeParts(ModBlockEntities.MECHANICAL_ARM);
 		movingParts(ModBlockEntities.PIPE);
 		movingParts(ModBlockEntities.MECHANICAL_PUMP);

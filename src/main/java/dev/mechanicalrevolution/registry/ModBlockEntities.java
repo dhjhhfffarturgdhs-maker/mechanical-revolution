@@ -63,6 +63,8 @@ import dev.mechanicalrevolution.blockentity.redstone.ContentSensorBlockEntity;
 import dev.mechanicalrevolution.blockentity.redstone.RadioLinkBlockEntity;
 import dev.mechanicalrevolution.blockentity.redstone.ShownBlockEntity;
 import dev.mechanicalrevolution.blockentity.redstone.TimerRelayBlockEntity;
+import dev.mechanicalrevolution.blockentity.warehouse.PackerBlockEntity;
+import dev.mechanicalrevolution.blockentity.warehouse.StockTerminalBlockEntity;
 import dev.mechanicalrevolution.machine.MachineKind;
 
 /** Types of all block entities. */
@@ -140,6 +142,9 @@ public final class ModBlockEntities {
 	public static final BlockEntityType<CatapultBlockEntity> CATAPULT = register("catapult", CatapultBlockEntity::new, ModBlocks.CATAPULT);
 	public static final BlockEntityType<ArmBlockEntity> MECHANICAL_ARM = register("mechanical_arm", ArmBlockEntity::new,
 			ModBlocks.MECHANICAL_ARM);
+	public static final BlockEntityType<PackerBlockEntity> PACKER = register("packer", PackerBlockEntity::new, ModBlocks.PACKER);
+	public static final BlockEntityType<StockTerminalBlockEntity> STOCK_TERMINAL = register("stock_terminal", StockTerminalBlockEntity::new,
+			ModBlocks.STOCK_TERMINAL);
 	public static final BlockEntityType<PipeBlockEntity> PIPE = register("pipe", PipeBlockEntity::new, ModBlocks.FLUID_PIPE,
 			ModBlocks.VALVE, ModBlocks.FLUID_FILTER);
 	public static final BlockEntityType<PumpBlockEntity> MECHANICAL_PUMP = register("mechanical_pump", PumpBlockEntity::new,
@@ -200,6 +205,7 @@ public final class ModBlockEntities {
 		FluidStorage.SIDED.registerForBlockEntity((tank, side) -> tank.tank(), TANK);
 		ItemStorage.SIDED.registerForBlockEntity((crate, side) -> crate.content(), CRATE);
 		ItemStorage.SIDED.registerForBlockEntity((chute, side) -> chute.content(), CHUTE);
+		ItemStorage.SIDED.registerForBlockEntity((packer, side) -> packer.box(), PACKER);
 		ItemStorage.SIDED.registerForBlockEntity(ModBlockEntities::beltStorage, CONVEYOR);
 		ItemStorage.SIDED.registerForBlockEntity(ModBlockEntities::beltStorage, JUNCTION);
 	}

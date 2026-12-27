@@ -41,6 +41,7 @@ import dev.mechanicalrevolution.logistics.CargoLine.Cargo;
 import dev.mechanicalrevolution.logistics.ConveyorShape;
 import dev.mechanicalrevolution.mechanics.MechanicalLoad;
 import dev.mechanicalrevolution.mechanics.RotationUnits;
+import dev.mechanicalrevolution.registry.ModItems;
 
 /**
  * Carries items. Server and players simulate the same movement, so nothing is sent while items just run from belt to belt.
@@ -54,8 +55,9 @@ public class ConveyorBlockEntity extends KineticBlockEntity implements ServerTic
 	private static final double GRIP = 0.45;
 	private static final int CORRECTION_INTERVAL = 40;
 	private static final int DELIVERY_INTERVAL = 4;
+	private static final double PARCEL_LENGTH = 0.62;
 
-	private final CargoLine<ItemStack> line = new CargoLine<>();
+	private final CargoLine<ItemStack> line = new CargoLine<>(stack -> stack.is(ModItems.PARCEL) ? PARCEL_LENGTH : CargoLine.SPACING);
 	private final MechanicalLoad load = speed -> BELT_FRICTION + FRICTION_PER_ITEM * line.cargo().size();
 	private double speedFactor = 1.0;
 	/** Players have to hear about a change at once. */
@@ -78,7 +80,12 @@ public class ConveyorBlockEntity extends KineticBlockEntity implements ServerTic
 
 	@Override
 	public void demonstrate() {
-		line.add(new ItemStack(Items.IRON_INGOT), 0.5, 0);
+		demonstrate(new ItemStack(Items.IRON_INGOT));
+	}
+
+	@Override
+	public void demonstrate(ItemStack example) {
+		line.add(example, 0.5, 0);
 	}
 
 	public Direction travel() {
@@ -126,7 +133,7 @@ public class ConveyorBlockEntity extends KineticBlockEntity implements ServerTic
 		}
 
 		if (!line.isEmpty()) {
-			line.advance(speed * RotationUnits.TICK_SECONDS / shape().length(), exitPosition(level),
+			line.advance(speed * RotationUnits.TICK_SECONDS / shape().length(), exitPosition(level), lineAhead(level),
 					(cargo, overshoot) -> pass(level, cargo, overshoot));
 			setChanged();
 		}
@@ -153,6 +160,29 @@ public class ConveyorBlockEntity extends KineticBlockEntity implements ServerTic
 		return level.getBlockEntity(pos) instanceof ConveyorBlockEntity belt ? belt : null;
 	}
 
+	private BlockPos target(Direction direction) {
+		BlockPos beside = worldPosition.relative(direction);
+		return shape() == ConveyorShape.RISING ? beside.above() : beside;
+	}
+
+	/** The belt next to this one. One that leads down starts a block lower. */
+	private @Nullable ConveyorBlockEntity nextBelt(Level level, Direction direction) {
+		BlockPos target = target(direction);
+		ConveyorBlockEntity next = belt(level, target);
+		return next == null && belt(level, target.below()) instanceof ConveyorBlockEntity lower && lower.shape() == ConveyorShape.FALLING
+				&& lower.travel() == direction ? lower : next;
+	}
+
+	/** The line that goes on where this one ends, so that loads do not touch where two blocks meet. */
+	protected @Nullable CargoLine<ItemStack> lineAhead(Level level) {
+		if (shape().isVertical()) {
+			return shaftGoesOn(level) && belt(level, nextInShaft()) instanceof ConveyorBlockEntity next ? next.line : null;
+		}
+
+		ConveyorBlockEntity next = nextBelt(level, travel());
+		return next != null && next.entry(travel()) == 0 ? next.line : null;
+	}
+
 	/** Hands an item over at the end of the belt. */
 	protected boolean pass(Level level, Cargo<ItemStack> cargo, double overshoot) {
 		if (shape().isVertical() && shaftGoesOn(level)) {
@@ -164,19 +194,13 @@ public class ConveyorBlockEntity extends KineticBlockEntity implements ServerTic
 
 	/** Hands an item over to whatever is next to this block in a horizontal direction. */
 	protected boolean pass(Level level, Cargo<ItemStack> cargo, double overshoot, Direction direction) {
-		BlockPos target = shape() == ConveyorShape.RISING ? worldPosition.relative(direction).above() : worldPosition.relative(direction);
-		ConveyorBlockEntity next = belt(level, target);
-
-		if (next == null && belt(level, target.below()) instanceof ConveyorBlockEntity lower && lower.shape() == ConveyorShape.FALLING
-				&& lower.travel() == direction) {
-			next = lower;
-		}
+		ConveyorBlockEntity next = nextBelt(level, direction);
 
 		if (next != null) {
 			return passToBelt(next, cargo, overshoot * shape().length(), direction);
 		}
 
-		return level instanceof ServerLevel server && deliver(server, cargo, target, direction);
+		return level instanceof ServerLevel server && deliver(server, cargo, target(direction), direction);
 	}
 
 	private boolean passToBelt(ConveyorBlockEntity next, Cargo<ItemStack> cargo, double overshoot, Direction direction) {
@@ -268,7 +292,7 @@ public class ConveyorBlockEntity extends KineticBlockEntity implements ServerTic
 
 		double position = Math.min(0.9, entry + (entry == 0 ? overshoot / shape().length() : 0));
 
-		if (!line.hasRoom(position)) {
+		if (!line.hasRoom(stack, position)) {
 			return false;
 		}
 
@@ -283,9 +307,9 @@ public class ConveyorBlockEntity extends KineticBlockEntity implements ServerTic
 	}
 
 	/** Whether {@link #receive} would work right now. */
-	public boolean hasRoomFrom(Direction direction) {
+	public boolean hasRoomFrom(Direction direction, ItemStack stack) {
 		double entry = entry(direction);
-		return entry >= 0 && line.hasRoom(entry);
+		return entry >= 0 && line.hasRoom(stack, entry);
 	}
 
 	/** Takes the first matching item off the belt, or returns an empty stack. */
@@ -343,7 +367,7 @@ public class ConveyorBlockEntity extends KineticBlockEntity implements ServerTic
 	/** Items that fall onto the belt become cargo. */
 	private void pickUp(ServerLevel level) {
 		for (ItemEntity item : level.getEntitiesOfClass(ItemEntity.class, surface(), ItemEntity::isAlive)) {
-			if (!item.onGround() || !line.hasRoom(0.5)) {
+			if (!item.onGround() || !line.hasRoom(item.getItem(), 0.5)) {
 				continue;
 			}
 

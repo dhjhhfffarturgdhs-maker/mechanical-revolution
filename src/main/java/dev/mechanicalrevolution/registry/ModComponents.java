@@ -16,6 +16,7 @@ import dev.mechanicalrevolution.construction.Plan;
 import dev.mechanicalrevolution.construction.Site;
 import dev.mechanicalrevolution.logistics.ArmPoint;
 import dev.mechanicalrevolution.rail.Timetable;
+import dev.mechanicalrevolution.warehouse.Parcel;
 
 /** Data that items of the mod carry with them. */
 public final class ModComponents {
@@ -48,6 +49,11 @@ public final class ModComponents {
 	public static final DataComponentType<Site> SITE = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE,
 			MechanicalRevolution.id("site"), DataComponentType.<Site>builder().persistent(Site.CODEC)
 					.networkSynchronized(ByteBufCodecs.fromCodec(Site.CODEC)).build());
+
+	/** What is in a parcel and where it goes. */
+	public static final DataComponentType<Parcel> PARCEL = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE,
+			MechanicalRevolution.id("parcel"), DataComponentType.<Parcel>builder().persistent(Parcel.CODEC)
+					.networkSynchronized(Parcel.STREAM_CODEC).build());
 
 	/** Names of the stations on a timetable. */
 	public static final DataComponentType<List<String>> STOPS = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE,

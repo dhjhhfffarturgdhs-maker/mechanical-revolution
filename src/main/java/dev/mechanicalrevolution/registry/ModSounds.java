@@ -23,6 +23,7 @@ public final class ModSounds {
 	public static final SoundEvent GRIND = register("block.machine.grind");
 	public static final SoundEvent SAW = register("block.saw.cut");
 	public static final SoundEvent CLUNK = register("block.machine.clunk");
+	public static final SoundEvent TAPE = register("block.packer.tape");
 
 	private ModSounds() {
 	}

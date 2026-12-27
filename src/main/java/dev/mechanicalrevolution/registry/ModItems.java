@@ -24,6 +24,7 @@ import dev.mechanicalrevolution.item.BlueprintItem;
 import dev.mechanicalrevolution.item.ForgeHammerItem;
 import dev.mechanicalrevolution.item.ForgedItem;
 import dev.mechanicalrevolution.item.GuideBookItem;
+import dev.mechanicalrevolution.item.ParcelItem;
 import dev.mechanicalrevolution.item.RadioRemoteItem;
 import dev.mechanicalrevolution.item.TimetableItem;
 import dev.mechanicalrevolution.item.WelderItem;
@@ -97,6 +98,7 @@ public final class ModItems {
 	public static final Item WELDER = register("welder", WelderItem::new, new Item.Properties().stacksTo(1));
 	public static final Item TIMETABLE = register("timetable", TimetableItem::new, new Item.Properties().stacksTo(1));
 	public static final Item BLUEPRINT = register("blueprint", BlueprintItem::new, new Item.Properties().stacksTo(1));
+	public static final Item PARCEL = register("parcel", ParcelItem::new, new Item.Properties().stacksTo(1));
 
 	private ModItems() {
 	}

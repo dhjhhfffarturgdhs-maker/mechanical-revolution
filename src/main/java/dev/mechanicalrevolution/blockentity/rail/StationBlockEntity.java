@@ -2,6 +2,7 @@ package dev.mechanicalrevolution.blockentity.rail;
 
 import java.util.UUID;
 import java.util.function.BiConsumer;
+import java.util.function.Predicate;
 
 import org.jetbrains.annotations.Nullable;
 
@@ -26,6 +27,7 @@ import dev.mechanicalrevolution.blockentity.Named;
 import dev.mechanicalrevolution.blockentity.ServerTicking;
 import dev.mechanicalrevolution.blockentity.SyncedBlockEntity;
 import dev.mechanicalrevolution.entity.TrainEntity;
+import dev.mechanicalrevolution.item.ParcelItem;
 import dev.mechanicalrevolution.rail.Timetable;
 import dev.mechanicalrevolution.registry.ModBlockEntities;
 
@@ -87,6 +89,9 @@ public class StationBlockEntity extends SyncedBlockEntity implements ServerTicki
 			return;
 		}
 
+		// Parcels for other places stay on the train.
+		Predicate<ItemVariant> wanted = mode == StationBlock.Mode.LOAD ? item -> true : item -> ParcelItem.mayLeaveAt(name, item);
+
 		for (Direction side : NEIGHBOURS) {
 			Storage<ItemVariant> store = ItemStorage.SIDED.find(level, worldPosition.relative(side), side.getOpposite());
 
@@ -97,8 +102,8 @@ public class StationBlockEntity extends SyncedBlockEntity implements ServerTicki
 			long left = ITEMS_PER_MOVE;
 
 			for (Storage<ItemVariant> cargo : train.cargo()) {
-				left -= mode == StationBlock.Mode.LOAD ? StorageUtil.move(store, cargo, item -> true, left, null)
-						: StorageUtil.move(cargo, store, item -> true, left, null);
+				left -= mode == StationBlock.Mode.LOAD ? StorageUtil.move(store, cargo, wanted, left, null)
+						: StorageUtil.move(cargo, store, wanted, left, null);
 
 				if (left <= 0) {
 					break;

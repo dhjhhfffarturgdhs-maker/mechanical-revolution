@@ -96,5 +96,13 @@
       "mechanical_revolution:block/clunk2",
       "mechanical_revolution:block/clunk3"
     ]
+  },
+  "block.packer.tape": {
+    "subtitle": "subtitles.mechanical_revolution.block.packer.tape",
+    "sounds": [
+      "mechanical_revolution:block/tape1",
+      "mechanical_revolution:block/tape2",
+      "mechanical_revolution:block/tape3"
+    ]
   }
 }

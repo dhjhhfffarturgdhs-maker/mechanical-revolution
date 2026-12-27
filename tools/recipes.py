@@ -103,6 +103,16 @@ def works(g):
     g.shapeless("timetable", 1, ["minecraft:paper", "minecraft:clock", rod], "equipment", unlocked_by="minecraft:clock")
 
 
+def factory(g):
+    """Warehouses and assembly lines."""
+    own = g.own
+    plate, unit = "#c:plates/steel", own("control_unit")
+    g.shaped("packer", 1, ["PFP", "UCR", "PFP"], {"P": plate, "F": own("pulp"), "U": unit, "C": own("steel_casing"), "R": own("rubber")}, "redstone",
+             unlocked_by=own("steel_casing"))
+    g.shaped("stock_terminal", 1, ["GDG", "UCU", "PPP"], {"G": "#c:glass_panes", "D": own("display_board"), "U": unit, "C": own("brass_casing"), "P": "#c:plates/brass"},
+             "redstone", unlocked_by=own("display_board"))
+
+
 def guide(g):
     g.shapeless("guide_book", 1, ["minecraft:book", "#c:ingots/copper"], "equipment", unlocked_by="#c:ingots/copper")
 

@@ -10,6 +10,7 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
 import dev.mechanicalrevolution.blockentity.logistics.ItemFilter;
+import dev.mechanicalrevolution.item.ParcelItem;
 import dev.mechanicalrevolution.machine.MachineMenu;
 import dev.mechanicalrevolution.registry.ModMenus;
 
@@ -89,7 +90,7 @@ public class FilterMenu extends AbstractContainerMenu {
 	public void clicked(int index, int button, ClickType type, Player player) {
 		if (index >= 0 && index < ItemFilter.SIZE) {
 			ItemStack held = getCarried();
-			slots.get(index).set(held.isEmpty() ? ItemStack.EMPTY : held.copyWithCount(1));
+			slots.get(index).set(held.isEmpty() ? ItemStack.EMPTY : ParcelItem.picture(held));
 			return;
 		}
 
@@ -113,14 +114,14 @@ public class FilterMenu extends AbstractContainerMenu {
 
 		if (index >= ItemFilter.SIZE && !stack.isEmpty()) {
 			for (int slot = 0; slot < ItemFilter.SIZE; slot++) {
-				if (ItemStack.isSameItem(filter.getItem(slot), stack)) {
+				if (ParcelItem.isAlike(filter.getItem(slot), stack)) {
 					return ItemStack.EMPTY;
 				}
 			}
 
 			for (int slot = 0; slot < ItemFilter.SIZE; slot++) {
 				if (filter.getItem(slot).isEmpty()) {
-					filter.setItem(slot, stack.copyWithCount(1));
+					filter.setItem(slot, ParcelItem.picture(stack));
 					break;
 				}
 			}

@@ -25,7 +25,7 @@ class CargoLineTest {
 						return !chestFull && chest.add(cargo.load());
 					}
 
-					if (!next.hasRoom(overshoot)) {
+					if (!next.hasRoom(cargo.load(), overshoot)) {
 						return false;
 					}
 
@@ -46,7 +46,7 @@ class CargoLineTest {
 		List<String> sent = new ArrayList<>();
 
 		for (int tick = 0; tick < 400; tick++) {
-			if (sent.size() < 12 && row.blocks.getFirst().hasRoom(0)) {
+			if (sent.size() < 12 && row.blocks.getFirst().hasRoom("item", 0)) {
 				sent.add("item " + sent.size());
 				row.blocks.getFirst().add(sent.getLast(), 0, 0);
 			}
@@ -65,7 +65,7 @@ class CargoLineTest {
 		int sent = 0;
 
 		for (int tick = 0; tick < 600; tick++) {
-			if (row.blocks.getFirst().hasRoom(0)) {
+			if (row.blocks.getFirst().hasRoom("item", 0)) {
 				row.blocks.getFirst().add("item " + sent++, 0, 0);
 			}
 
@@ -74,7 +74,7 @@ class CargoLineTest {
 
 		assertEquals(sent, row.count());
 		assertTrue(row.count() >= 9, "only " + row.count() + " items fit on three blocks");
-		assertFalse(row.blocks.getFirst().hasRoom(0));
+		assertFalse(row.blocks.getFirst().hasRoom("item", 0));
 		row.chestFull = false;
 
 		for (int tick = 0; tick < 300; tick++) {
@@ -94,7 +94,7 @@ class CargoLineTest {
 			double entry = random.nextBoolean() ? 0 : 0.5;
 			CargoLine<String> block = row.blocks.get(random.nextInt(3));
 
-			if (random.nextInt(4) == 0 && block.hasRoom(entry)) {
+			if (random.nextInt(4) == 0 && block.hasRoom("x", entry)) {
 				block.add("x", entry, entry == 0 ? 0 : 0.5);
 			}
 
@@ -124,5 +124,75 @@ class CargoLineTest {
 		assertEquals(0.4, cargo.side(0.5), 1.0e-9);
 		line.advance(0.4, 1.0, (gone, overshoot) -> false);
 		assertEquals(0.0, cargo.side(), 1.0e-9);
+	}
+
+	/** Boxes are more than half a block long, everything else is small. */
+	private static double size(String load) {
+		return load.equals("box") ? 0.6 : CargoLine.SPACING;
+	}
+
+	@Test
+	void largeLoadsNeedMoreRoom() {
+		CargoLine<String> line = new CargoLine<>(CargoLineTest::size);
+		line.add("box", 0.5, 0);
+		assertFalse(line.hasRoom("box", 0.0));
+		assertTrue(line.hasRoom("x", 0.05), "0.44 are enough for a small item");
+		assertTrue(line.hasRoom("x", 0.95));
+		assertFalse(line.hasRoom("x", 0.2));
+	}
+
+	@Test
+	void waitingLoadsNeverTouchEvenWhereTwoBeltsMeet() {
+		Random random = new Random(3);
+		List<CargoLine<String>> blocks = List.of(new CargoLine<>(CargoLineTest::size), new CargoLine<>(CargoLineTest::size), new CargoLine<>(CargoLineTest::size));
+		boolean open = false;
+		int arrived = 0;
+		int sent = 0;
+
+		for (int tick = 0; tick < 4000; tick++) {
+			open = random.nextInt(40) == 0 ? !open : open;
+			String load = random.nextBoolean() ? "box" : "x";
+
+			if (blocks.getFirst().hasRoom(load, 0)) {
+				blocks.getFirst().add(load, 0, 0);
+				sent++;
+			}
+
+			for (int index = 0; index < blocks.size(); index++) {
+				CargoLine<String> next = index + 1 < blocks.size() ? blocks.get(index + 1) : null;
+				boolean mayLeave = open;
+				int[] gone = {0};
+				blocks.get(index).advance(0.05, 1.0, next, (cargo, overshoot) -> {
+					if (next == null) {
+						gone[0] += mayLeave ? 1 : 0;
+						return mayLeave;
+					}
+
+					if (!next.hasRoom(cargo.load(), overshoot)) {
+						return false;
+					}
+
+					next.add(cargo.load(), overshoot, 0);
+					return true;
+				});
+				arrived += gone[0];
+			}
+
+			double ahead = Double.POSITIVE_INFINITY;
+			String neighbour = "";
+
+			for (int index = blocks.size() - 1; index >= 0; index--) {
+				for (CargoLine.Cargo<String> cargo : blocks.get(index).cargo()) {
+					double place = index + cargo.position();
+					// A load that has just entered may still be half a step too close to the one behind it.
+					assertTrue(ahead - place > (size(neighbour) + size(cargo.load())) / 2 - 0.051, tick + ": " + (ahead - place));
+					ahead = place;
+					neighbour = cargo.load();
+				}
+			}
+		}
+
+		assertEquals(sent, arrived + blocks.stream().mapToInt(block -> block.cargo().size()).sum());
+		assertTrue(arrived > 200, "only " + arrived + " arrived");
 	}
 }

@@ -18,6 +18,9 @@ public final class ModNetworking {
 		PayloadTypeRegistry.playC2S().register(ProgramPayload.TYPE, ProgramPayload.CODEC);
 		PayloadTypeRegistry.playC2S().register(NamePayload.TYPE, NamePayload.CODEC);
 		PayloadTypeRegistry.playC2S().register(TimetablePayload.TYPE, TimetablePayload.CODEC);
+		PayloadTypeRegistry.playS2C().register(WarehousePayloads.Shelf.TYPE, WarehousePayloads.Shelf.CODEC);
+		PayloadTypeRegistry.playC2S().register(WarehousePayloads.Look.TYPE, WarehousePayloads.Look.CODEC);
+		PayloadTypeRegistry.playC2S().register(WarehousePayloads.Purchase.TYPE, WarehousePayloads.Purchase.CODEC);
 		PayloadTypeRegistry.playS2C().register(AircraftPayloads.State.TYPE, AircraftPayloads.State.CODEC);
 		PayloadTypeRegistry.playS2C().register(AircraftPayloads.Report.TYPE, AircraftPayloads.Report.CODEC);
 		PayloadTypeRegistry.playC2S().register(AircraftPayloads.Keys.TYPE, AircraftPayloads.Keys.CODEC);
@@ -26,6 +29,8 @@ public final class ModNetworking {
 		ServerPlayNetworking.registerGlobalReceiver(ProgramPayload.TYPE, (payload, context) -> payload.handle(context.player()));
 		ServerPlayNetworking.registerGlobalReceiver(NamePayload.TYPE, (payload, context) -> payload.handle(context.player()));
 		ServerPlayNetworking.registerGlobalReceiver(TimetablePayload.TYPE, (payload, context) -> payload.handle(context.player()));
+		ServerPlayNetworking.registerGlobalReceiver(WarehousePayloads.Look.TYPE, (payload, context) -> payload.handle(context.player()));
+		ServerPlayNetworking.registerGlobalReceiver(WarehousePayloads.Purchase.TYPE, (payload, context) -> payload.handle(context.player()));
 		ServerPlayNetworking.registerGlobalReceiver(AircraftPayloads.Keys.TYPE, (payload, context) -> payload.handle(context.player()));
 		ServerPlayNetworking.registerGlobalReceiver(AircraftPayloads.Command.TYPE, (payload, context) -> payload.handle(context.player()));
 	}

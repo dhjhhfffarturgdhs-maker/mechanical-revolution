@@ -21,6 +21,8 @@ import decor_art
 import decor_models
 import extras_art
 import extras_models
+import factory_art
+import factory_models
 import gui_art
 import item_art
 import kinetic_models
@@ -36,7 +38,7 @@ import works_models
 from content import BLOCKS, FLUIDS, ITEMS, NAMESPACE, translations
 from content import PARTS as CONTENT_PARTS
 
-PARTS = (kinetic_models, machine_models, logistics_models, motion_models, aviation_models, extras_models, works_models, decor_models)
+PARTS = (kinetic_models, machine_models, logistics_models, motion_models, aviation_models, extras_models, works_models, factory_models, decor_models)
 RESOURCES = pathlib.Path(__file__).resolve().parent.parent / "src/main/resources"
 ASSETS = RESOURCES / "assets" / NAMESPACE
 DATA = RESOURCES / "data"
@@ -63,8 +65,9 @@ def write(path, content):
 # -------------------------------------------------------------------------------------------------- textures
 
 def write_textures():
-    for folder, sprites in (("block", pixelart.BLOCKS | machine_art.BLOCKS | aviation_art.BLOCKS | extras_art.BLOCKS | works_art.BLOCKS | decor_art.TEXTURES),
-                            ("item", pixelart.ITEMS | item_art.ITEMS | extras_art.ITEMS | works_art.ITEMS), ("entity/equipment/humanoid", extras_art.EQUIPMENT)):
+    for folder, sprites in (("block", pixelart.BLOCKS | machine_art.BLOCKS | aviation_art.BLOCKS | extras_art.BLOCKS | works_art.BLOCKS | factory_art.BLOCKS
+                             | decor_art.TEXTURES),
+                            ("item", pixelart.ITEMS | item_art.ITEMS | extras_art.ITEMS | works_art.ITEMS | factory_art.ITEMS), ("entity/equipment/humanoid", extras_art.EQUIPMENT)):
         target = ASSETS / "textures" / folder
         target.mkdir(parents=True, exist_ok=True)
         for name, painter in sprites.items():
@@ -166,9 +169,12 @@ def write_models():
         write(ASSETS / "models/block" / f"{name}.json", {"textures": {"particle": "minecraft:block/water_still"}})
         write(ASSETS / "blockstates" / f"{name}.json", {"variants": {"": {"model": own(f"block/{name}")}}})
     for name in ITEMS:
-        write(ASSETS / "models/item" / f"{name}.json",
-              {"parent": f"minecraft:item/{'handheld' if name in HANDHELD else 'generated'}",
-               "textures": {"layer0": own(f"item/{name}")}})
+        if name in factory_models.SOLID_ITEMS:
+            shape, places = factory_models.SOLID_ITEMS[name]
+            content = {"parent": own(f"block/{shape}"), "display": places}
+        else:
+            content = {"parent": f"minecraft:item/{'handheld' if name in HANDHELD else 'generated'}", "textures": {"layer0": own(f"item/{name}")}}
+        write(ASSETS / "models/item" / f"{name}.json", content)
         write(ASSETS / "items" / f"{name}.json", {"model": {"type": "minecraft:model", "model": own(f"item/{name}")}})
 
 
@@ -331,7 +337,8 @@ def define_recipes():
 
 def write_recipes():
     define_recipes()
-    for chapter in (recipes.power, recipes.machines, recipes.logistics, recipes.motion, recipes.aviation, recipes.extras, recipes.works, decor_models.recipes, recipes.guide):
+    for chapter in (recipes.power, recipes.machines, recipes.logistics, recipes.motion, recipes.aviation, recipes.extras, recipes.works, recipes.factory, decor_models.recipes,
+                    recipes.guide):
         chapter(sys.modules[__name__])
     for name, (recipe, unlocked_by) in RECIPES.items():
         write(DATA / NAMESPACE / "recipe" / f"{name}.json", recipe)

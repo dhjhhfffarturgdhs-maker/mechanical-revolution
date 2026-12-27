@@ -15,6 +15,7 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
 import dev.mechanicalrevolution.block.logistics.JunctionBlock;
+import dev.mechanicalrevolution.logistics.CargoLine;
 import dev.mechanicalrevolution.logistics.CargoLine.Cargo;
 import dev.mechanicalrevolution.registry.ModBlockEntities;
 
@@ -59,6 +60,12 @@ public class JunctionBlockEntity extends ConveyorBlockEntity implements Filtered
 		}
 
 		return passed;
+	}
+
+	/** Nobody knows yet which way the next item takes. */
+	@Override
+	protected @Nullable CargoLine<ItemStack> lineAhead(Level level) {
+		return null;
 	}
 
 	private boolean passInTurn(Level level, Cargo<ItemStack> cargo, List<Direction> outputs) {

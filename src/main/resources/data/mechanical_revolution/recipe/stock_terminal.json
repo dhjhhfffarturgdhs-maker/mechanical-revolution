@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "G": "#c:glass_panes",
+    "D": "mechanical_revolution:display_board",
+    "U": "mechanical_revolution:control_unit",
+    "C": "mechanical_revolution:brass_casing",
+    "P": "#c:plates/brass"
+  },
+  "pattern": [
+    "GDG",
+    "UCU",
+    "PPP"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mechanical_revolution:stock_terminal"
+  }
+}

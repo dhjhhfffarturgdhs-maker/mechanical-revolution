@@ -56,7 +56,12 @@ public class CrateBlockEntity extends SyncedBlockEntity
 
 	@Override
 	public void demonstrate() {
-		content.variant = ItemVariant.of(Items.IRON_INGOT);
+		demonstrate(new ItemStack(Items.IRON_INGOT));
+	}
+
+	@Override
+	public void demonstrate(ItemStack example) {
+		content.variant = ItemVariant.of(example);
 		content.amount = 256;
 	}
 

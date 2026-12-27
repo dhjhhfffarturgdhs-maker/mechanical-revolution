@@ -191,12 +191,27 @@ def clack(seed):
     return result
 
 
+def tape(seed):
+    """A strip of tape is pulled off its roll and torn, then a flap of cardboard falls shut."""
+    random = np.random.default_rng(1300 + seed)
+    result = np.zeros(int(RATE * 0.62))
+    pull = band(0.34, 1700, 7600, random)
+    time = np.arange(pull.size) / RATE
+    # The glue lets go in jerks that follow each other faster and faster.
+    jerks = 0.55 + 0.45 * np.sin(2 * np.pi * (70 * time + 95 * time ** 2) + random.uniform(0, 6.28))
+    mix(result, pull * jerks * (0.35 + 1.6 * time) * swell(pull.size, 0.02, 0.03), 0.0, 0.8)
+    mix(result, knock(0.03, 0.003, random), 0.34, 0.5)
+    mix(result, knock(0.14, 0.022, random, smooth=14), 0.42, 0.6)
+    mix(result, ring(0.12, [(165, 0.7, 0.025), (290, 0.3, 0.015)], random), 0.42, 0.6)
+    return result
+
+
 SOUNDS = {"entity.train.horn": ("entity/horn", horn, 1), "entity.train.clack": ("entity/clack", clack, 3), "item.wrench.use": ("item/wrench", ratchet, 3), "item.forge_hammer.strike": ("item/forge_hammer", clang, 3),
           "block.part.break": ("block/part_break", snap, 2), "block.network.overload": ("block/overload", overload, 1),
           "block.boiler.steam": ("block/steam", steam, 2), "block.steam_engine.stroke": ("block/chuff", chuff, 3),
           "block.engine.run": ("block/engine", engine, 3), "block.press.strike": ("block/press", strike, 3),
           "block.machine.grind": ("block/grind", grind, 3), "block.saw.cut": ("block/saw", saw, 3),
-          "block.machine.clunk": ("block/clunk", clunk, 3)}
+          "block.machine.clunk": ("block/clunk", clunk, 3), "block.packer.tape": ("block/tape", tape, 3)}
 
 
 def main():

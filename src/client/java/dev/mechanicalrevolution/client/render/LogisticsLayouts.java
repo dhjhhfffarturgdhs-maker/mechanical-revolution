@@ -16,17 +16,20 @@ import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
 import dev.mechanicalrevolution.block.MovingPartBlock.Part;
 import dev.mechanicalrevolution.block.PowerCableBlock;
 import dev.mechanicalrevolution.block.logistics.CrateBlock;
+import dev.mechanicalrevolution.block.warehouse.PackerBlock;
 import dev.mechanicalrevolution.blockentity.fluid.PipeBlockEntity;
 import dev.mechanicalrevolution.blockentity.fluid.TankBlockEntity;
 import dev.mechanicalrevolution.blockentity.logistics.ArmBlockEntity;
 import dev.mechanicalrevolution.blockentity.logistics.ConveyorBlockEntity;
 import dev.mechanicalrevolution.blockentity.logistics.CrateBlockEntity;
+import dev.mechanicalrevolution.blockentity.warehouse.PackerBlockEntity;
 import dev.mechanicalrevolution.client.kinetic.ClientKinetics;
 import dev.mechanicalrevolution.fluid.ModFluids;
 import dev.mechanicalrevolution.logistics.ArmPose;
 import dev.mechanicalrevolution.logistics.CargoLine.Cargo;
 import dev.mechanicalrevolution.logistics.ConveyorShape;
 import dev.mechanicalrevolution.registry.ModBlocks;
+import dev.mechanicalrevolution.registry.ModItems;
 
 /** Belts with their cargo, the arm, crates, and the liquid in pipes and tanks. */
 final class LogisticsLayouts {
@@ -45,6 +48,7 @@ final class LogisticsLayouts {
 		MovingPartRenderer.setLayout(KineticLayouts::axleEnds, ModBlocks.LOADER, ModBlocks.UNLOADER, ModBlocks.COLLECTOR,
 				ModBlocks.MECHANICAL_PUMP);
 		MovingPartRenderer.setLayout(LogisticsLayouts::crate, ModBlocks.CRATE);
+		MovingPartRenderer.setLayout(LogisticsLayouts::packer, ModBlocks.PACKER);
 		MovingPartRenderer.setLayout(LogisticsLayouts::arm, ModBlocks.MECHANICAL_ARM);
 		MovingPartRenderer.setLayout(LogisticsLayouts::pipe, ModBlocks.FLUID_PIPE, ModBlocks.VALVE, ModBlocks.FLUID_FILTER);
 		MovingPartRenderer.setLayout(LogisticsLayouts::tank, ModBlocks.FLUID_TANK);
@@ -83,6 +87,12 @@ final class LogisticsLayouts {
 
 		for (Cargo<ItemStack> cargo : belt.line().cargo()) {
 			Matrix4f pose = onBelt(belt, shape.at(cargo.position(partial), cargo.side(partial))).translate(0, 0.05F, 0);
+
+			if (cargo.load().is(ModItems.PARCEL)) {
+				parts.add(Part.PARCEL, PartCollector.uncentred(pose.translate(0, 0.46F, 0)));
+				continue;
+			}
+
 			int copies = cargo.load().getCount() > 32 ? 3 : cargo.load().getCount() > 1 ? 2 : 1;
 
 			for (int copy = 0; copy < copies; copy++) {
@@ -102,6 +112,15 @@ final class LogisticsLayouts {
 		parts.addItem(crate.content().variant.toStack(), new Matrix4f(front).translate(0, 0.09F, 0).scale(0.45F, 0.45F, 0.02F));
 		parts.addText(String.valueOf(crate.content().amount), new Matrix4f(front).translate(0, -0.21F, 0).scale(1.0F / 64, -1.0F / 64, 1.0F / 64),
 				0xFFFFF1BF);
+	}
+
+	/** The parcel slides out of the tunnel until its middle is where a belt takes over, or the other way round. */
+	private static void packer(PackerBlockEntity packer, float partial, PartCollector parts) {
+		if (!packer.parcel().isEmpty()) {
+			double way = packer.isUnpacking() ? 1 - packer.progress(partial) : packer.progress(partial);
+			Matrix4f pose = PartCollector.centred().mul(PartCollector.front(packer.getBlockState().getValue(PackerBlock.FACING)));
+			parts.add(Part.PARCEL, PartCollector.uncentred(pose.translate(0, 0.505F, (float) way * 0.5F)));
+		}
 	}
 
 	private static ArmPose.Point point(ArmBlockEntity arm, BlockPos pos) {

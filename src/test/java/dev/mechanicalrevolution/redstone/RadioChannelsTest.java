@@ -2,6 +2,8 @@ package dev.mechanicalrevolution.redstone;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import java.util.List;
+
 import org.junit.jupiter.api.Test;
 
 class RadioChannelsTest {
@@ -38,5 +40,17 @@ class RadioChannelsTest {
 	void olderWorldsDoNotKeepOldSignals() {
 		air.send(1, 0, 15, 5000);
 		assertEquals(0, air.receive(1, 5, 10), "the clock of a world can be set back");
+	}
+
+	@Test
+	void listsWhoIsOnTheAir() {
+		air.send(7, 60, 1, 10);
+		air.send(7, 10, 1, 10);
+		air.send(7, 500, 1, 10);
+		air.send(8, 11, 1, 10);
+		assertEquals(List.of(10, 60), air.senders(7, 0, 10));
+		air.send(7, 60, 1, 14);
+		assertEquals(List.of(60), air.senders(7, 0, 11 + RadioChannels.SILENCE));
+		assertEquals(List.of(), air.senders(9, 0, 10));
 	}
 }

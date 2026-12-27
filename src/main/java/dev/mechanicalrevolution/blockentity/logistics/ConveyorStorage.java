@@ -29,7 +29,7 @@ public final class ConveyorStorage extends SnapshotParticipant<ItemStack> implem
 
 	@Override
 	public long insert(ItemVariant item, long maxAmount, TransactionContext transaction) {
-		if (item.isBlank() || maxAmount <= 0 || !pending.isEmpty() || !belt.hasRoomFrom(direction)) {
+		if (item.isBlank() || maxAmount <= 0 || !pending.isEmpty() || !belt.hasRoomFrom(direction, item.toStack())) {
 			return 0;
 		}
 
