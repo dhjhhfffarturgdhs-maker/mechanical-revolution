@@ -1,8 +1,14 @@
 package dev.mechanicalrevolution.test;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.block.Block;
 
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
@@ -13,6 +19,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 import dev.mechanicalrevolution.block.kinetic.FacingKineticBlock;
 import dev.mechanicalrevolution.blockentity.motion.LinearMoverBlockEntity;
 import dev.mechanicalrevolution.blockentity.power.CreativeMotorBlockEntity;
+import dev.mechanicalrevolution.entity.ContraptionEntity;
 import dev.mechanicalrevolution.registry.ModBlocks;
 
 /** Stands on the platform of a lift while it moves. The player must neither fall through it nor be left behind nor get hurt. */
@@ -50,6 +57,32 @@ public class LiftClientTest implements FabricClientGameTest {
 		}
 	}
 
+	/** Where player and platform are on both sides. */
+	private static String describe(ClientGameTestContext context, TestServerContext world) {
+		String here = context.computeOnClient(minecraft -> {
+			StringBuilder text = new StringBuilder(String.format(Locale.ROOT, "player %.3f speed %.3f standing %b", minecraft.player.getY(),
+					minecraft.player.getDeltaMovement().y, minecraft.player.onGround()));
+
+			for (Entity entity : minecraft.level.entitiesForRendering()) {
+				if (entity instanceof ContraptionEntity lift) {
+					text.append(String.format(Locale.ROOT, ", platform %.3f", lift.frame().position().y() + 0.5));
+				}
+			}
+
+			return text.append(minecraft.level.getBlockState(minecraft.player.blockPosition().below()).isAir() ? "" : ", blocks").toString();
+		});
+		return here + world.computeOnServer(server -> {
+			ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+			StringBuilder text = new StringBuilder(String.format(Locale.ROOT, " | player %.3f fallen %.3f", player.getY(), player.fallDistance));
+
+			for (ContraptionEntity lift : server.overworld().getEntitiesOfClass(ContraptionEntity.class, player.getBoundingBox().inflate(30))) {
+				text.append(String.format(Locale.ROOT, ", platform %.3f", lift.frame().position().y() + 0.5));
+			}
+
+			return text.toString();
+		});
+	}
+
 	/** Calls the lift to a floor. The top of its platform ends up at this height. */
 	private static void ride(ClientGameTestContext context, TestServerContext world, int floor, String way) {
 		world.runOnServer(server -> {
@@ -58,17 +91,22 @@ public class LiftClientTest implements FabricClientGameTest {
 			}
 		});
 		float health = 20;
+		List<String> trace = new ArrayList<>();
 
-		for (int part = 0; part < 32; part++) {
-			context.waitTicks(5);
+		for (int tick = 0; tick < 160; tick++) {
+			trace.add(tick + ": " + describe(context, world));
+			context.waitTick();
 			health = Math.min(health, context.computeOnClient(minecraft -> minecraft.player.getHealth()));
 
-			if (part == 5) {
+			if (tick == 25) {
 				context.takeScreenshot("lift-" + way.replace(' ', '-'));
 			}
 		}
 
-		Stage.check(health == 20, "on the way " + way + " the player got hurt and only had " + health + " of 20 left");
+		if (health < 20) {
+			trace.forEach(System.out::println);
+			throw new AssertionError("on the way " + way + " the player got hurt and only had " + health + " of 20 left");
+		}
 		double here = context.computeOnClient(minecraft -> minecraft.player.getY());
 		double there = world.computeOnServer(server -> server.getPlayerList().getPlayers().getFirst().getY());
 		boolean arrived = world.computeOnServer(server -> server.overworld().getBlockState(new BlockPos(0, floor - 1, 0)).is(ModBlocks.STEEL_TRUSS));
