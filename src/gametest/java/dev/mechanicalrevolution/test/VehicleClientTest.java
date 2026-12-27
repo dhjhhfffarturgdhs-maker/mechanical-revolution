@@ -28,6 +28,15 @@ public class VehicleClientTest implements FabricClientGameTest {
 			drive(context, world.getServer(), "car", new BlockPos(1, -59, 2), options -> options.keyUp, 80, 8);
 			Stage.build(world.getServer(), "helicopter", new BlockPos(60, -60, 0));
 			drive(context, world.getServer(), "helicopter", new BlockPos(61, -59, 0), options -> options.keyJump, 160, 4);
+			Stage.build(world.getServer(), "train", new BlockPos(120, -60, 0));
+			world.getServer().runCommand("fill 121 -60 -100 121 -60 -1 minecraft:stone");
+			world.getServer().runCommand("fill 121 -59 -100 121 -59 -1 minecraft:rail[shape=north_south]");
+			drive(context, world.getServer(), "train", new BlockPos(121, -57, 4), options -> options.keyUp, 160, 8);
+			Stage.build(world.getServer(), "trainer", new BlockPos(180, -60, 0));
+			drive(context, world.getServer(), "trainer", new BlockPos(185, -59, 4), options -> options.keyJump, 240, 30);
+			world.getServer().runCommand("fill 230 -61 -70 250 -61 20 minecraft:water");
+			Stage.build(world.getServer(), "boat", new BlockPos(240, -60, 0));
+			drive(context, world.getServer(), "boat", new BlockPos(241, -59, 1), options -> options.keyJump, 200, 8);
 		}
 	}
 
