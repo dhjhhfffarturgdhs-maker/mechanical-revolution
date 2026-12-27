@@ -125,7 +125,7 @@ public class GuideGameTest {
 	private static void setUp(GameTestHelper helper, List<Placed> blocks) {
 		for (Placed placed : blocks) {
 			if (placed.state.is(BlockTags.RAILS) && helper.getBlockState(placed.pos.below()).isAir()) {
-				helper.setBlock(placed.pos.below(), Blocks.GRAVEL);
+				helper.setBlock(placed.pos.below(), Blocks.STONE);
 			}
 
 			helper.setBlock(placed.pos, placed.state);
