@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab_top",
+  "textures": {
+    "bottom": "mechanical_revolution:block/purple_airframe",
+    "top": "mechanical_revolution:block/purple_airframe",
+    "side": "mechanical_revolution:block/purple_airframe"
+  }
+}

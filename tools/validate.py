@@ -8,7 +8,9 @@ import pathlib
 import re
 import struct
 import sys
+import zlib
 
+import content_decor
 from content import BLOCKS, CREATIVE_ONLY, FLUIDS, INTERFACE, ITEMS, NAMESPACE, SAME_IN_BOTH, USED_DIRECTLY
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -23,7 +25,7 @@ KNOWN_TAGS = {
         "planks", "logs", "coals", "buttons", "wool", "wooden_slabs", "bamboo_blocks", "crimson_stems", "warped_stems", "leaves", "sand",
         *(f"{wood}_logs" for wood in ("oak", "spruce", "birch", "jungle", "acacia", "dark_oak", "mangrove", "cherry", "pale_oak")))),
     *(f"c:{name}" for name in (
-        "rods/wooden", "rods/blaze", "ingots/iron", "ingots/copper", "dyes/yellow", "dyes/red", "dyes/black", "dyes/blue", "dyes/green", "leathers", "glass_panes", "dusts/redstone",
+        "rods/wooden", "rods/blaze", "ingots/iron", "ingots/copper", *(f"dyes/{colour}" for colour in content_decor.COLOURS), "leathers", "glass_panes", "dusts/redstone",
         "gems/quartz", "storage_blocks/iron", "raw_materials/iron", "raw_materials/copper", "raw_materials/gold", "cobblestones",
         "gravels", "stones", "seeds",
         *(f"ores/{ore}" for ore in ("iron", "copper", "gold", "coal", "redstone", "lapis", "diamond", "emerald", "quartz"))))}
@@ -56,6 +58,7 @@ def check_registration():
     for name, table, file in (("blocks", set(BLOCKS), "ModBlocks"), ("items", set(ITEMS) - buckets, "ModItems")):
         # Every helper method takes the name of the block as its first argument.
         registered = set(re.findall(r'public static final \w+ \w+ = \w+\(\s*"(\w+)"', java(f"registry/{file}"))) - {"moving_part"}
+        registered |= decoration() if file == "ModBlocks" else set()
         check(registered == table, f"{name}: Java and content.py differ in {registered ^ table}")
     entities = set(re.findall(r'EntityType<\w+> \w+ = register\("(\w+)"', java("registry/ModEntities")))
     named = {key.split(".")[-1] for key in INTERFACE if key.startswith(f"entity.{NAMESPACE}.")}
@@ -63,6 +66,16 @@ def check_registration():
     parts = {name.lower() for name in re.findall(r"\b[A-Z][A-Z_]+\b", re.search(r"enum Part[^{]*\{([^;]*);", java("block/MovingPartBlock"))[1])}
     drawn = {path.stem for path in (ASSETS / "models/block/moving").glob("*.json")}
     check(parts == drawn, f"moving parts: Java and models differ in {parts ^ drawn}")
+
+
+def decoration():
+    """Names that the loops of DecorBlocks.java register."""
+    text = java("registry/DecorBlocks")
+    skipped = {name.lower() for name in re.findall(r"colour != DyeColor\.(\w+)", text)}
+    check(skipped == set(content_decor.OLD_ENVELOPES), f"envelopes: Java leaves out {skipped}")
+    families = re.findall(r'new Material\("(\w+)"', text) + [f"{colour}_airframe" for colour in content_decor.COLOURS]
+    result = {f"{family}{part}" for family in families for part in ("", "_stairs", "_slab")}
+    return result | set(re.findall(r'seeThrough\("(\w+)"', text)) | {f"{colour}_envelope" for colour in content_decor.COLOURS if colour not in skipped}
 
 
 def java(name):
@@ -93,13 +106,16 @@ def check_models():
     windows = {path.name for path in (ASSETS / "textures/gui").glob("*.png")}
     drawn = set(re.findall(r'"textures/gui/(\w+\.png)"', JAVA))
     check(windows == drawn, f"window textures: Java and files differ in {windows ^ drawn}")
+    for path in (ASSETS / "equipment").glob("*.json"):
+        used_textures |= {f"entity/equipment/{layer}/{own(entry['texture'])}" for layer, entries in load(path)["layers"].items() for entry in entries}
+        check(f'"{path.stem}"' in java("registry/ModItems"), f"equipment {path.stem} belongs to no item")
     files = {path.relative_to(ASSETS / "textures").with_suffix("").as_posix(): path
              for path in (ASSETS / "textures").rglob("*.png") if path.parent.name != "gui"}
     check(used_textures <= set(files), f"missing textures: {used_textures - set(files)}")
     check(set(files) <= used_textures, f"unused textures: {set(files) - used_textures}")
     for name, path in files.items():
         size = struct.unpack(">II", path.read_bytes()[16:24])
-        check(size == (16, 16), f"texture {name} is {size}")
+        check(size == ((64, 32) if "equipment" in name else (16, 16)), f"texture {name} is {size}")
 
     shown = set()
     for name in (*BLOCKS, *FLUIDS, "moving_part"):
@@ -112,6 +128,42 @@ def check_models():
         check(own(reference) in models, f"item {name}: model {reference} is missing")
         shown.add(own(reference))
     check(set(models) == shown, f"models that are never shown: {set(models) - shown}")
+    check_layers(models, files)
+
+
+def is_solid(path):
+    """Whether a texture covers everything. Reads the few kinds of PNG files our own tools write."""
+    data, place, packed = path.read_bytes(), 8, b""
+    width, _, depth, colour, *_ = struct.unpack(">IIBBBBB", data[16:29])
+    assert (depth, colour) == (8, 6), path
+    while place < len(data):
+        length, kind = struct.unpack(">I4s", data[place:place + 8])
+        packed += data[place + 8:place + 8 + length] if kind == b"IDAT" else b""
+        place += length + 12
+    raw, stride, above = zlib.decompress(packed), 4 * width, bytes(4 * width)
+    for row in range(len(raw) // (stride + 1)):
+        method, line = raw[row * (stride + 1)], bytearray(raw[row * (stride + 1) + 1:(row + 1) * (stride + 1)])
+        for i in range(stride):
+            a, b, c = line[i - 4] if i >= 4 else 0, above[i], above[i - 4] if i >= 4 else 0
+            near = min((abs(b - c), 0, a), (abs(a - c), 1, b), (abs(a + b - 2 * c), 2, c))[2]
+            line[i] = (line[i] + (0, a, b, (a + b) // 2, near)[method]) % 256
+        if min(line[3::4]) < 255:
+            return False
+        above = line
+    return True
+
+
+def check_layers(models, files):
+    """Blocks whose textures have holes need a render layer of their own, or the holes turn black."""
+    text = (ROOT / "src/client/java/dev/mechanicalrevolution/client/render/BlockLayers.java").read_text(encoding="utf-8")
+    layered = {name.lower() for name in re.findall(r"ModBlocks\.(\w+)", text)} | set(re.findall(r'seeThrough\("(\w+)"', java("registry/DecorBlocks")))
+    solid = {f"{NAMESPACE}:{name}": is_solid(path) for name, path in files.items() if name.startswith("block/")}
+    for name in BLOCKS:
+        state = load(ASSETS / "blockstates" / f"{name}.json")
+        parts = (*state.get("variants", {}).values(), *(part["apply"] for part in state.get("multipart", [])))
+        textures = {texture for part in parts for texture in models[own(part["model"])].get("textures", {}).values() if not texture.startswith("#")}
+        holes = {texture for texture in textures if not solid.get(texture, "ore" not in name)}
+        check(bool(holes) == (name in layered), f"block {name}: {'needs' if holes else 'does not need'} a see-through layer {holes or ''}")
 
 
 def check_languages():
@@ -221,6 +273,8 @@ def check_recipes():
             grid = tuple(tuple(recipe["key"].get(char, "") for char in row) for row in recipe["pattern"])
         elif recipe["type"] == "minecraft:crafting_shapeless":
             grid = tuple(sorted(recipe["ingredients"]))
+        elif recipe["type"] == "minecraft:stonecutting":
+            grid = (recipe["type"], recipe["ingredient"], recipe["result"]["id"])  # The player picks one of many results.
         else:
             grid = (recipe["type"], recipe["ingredient"])
         check(grid not in grids, f"recipes {path.stem} and {grids.get(grid)} use the same ingredients")
@@ -285,7 +339,7 @@ def check_guide():
                 rests = [wanted - set(key.split(",")) for key in state["variants"] if set(filter(None, key.split(","))) <= wanted]
                 check(any(rest <= {"axis=x", "axis=y", "axis=z", "facing=up"} for rest in rests), f"scene {name}: {block} has no state {properties}")
             else:
-                known = {f"{key}={value}" for part in state["multipart"] for key, value in part.get("when", {}).items()}
+                known = {f"{key}={choice}" for part in state["multipart"] for key, value in part.get("when", {}).items() for choice in value.split("|")}
                 check(all(value.replace("false", "true") in known for value in wanted), f"scene {name}: {block} has no state {properties}")
     for category in library["categories"]:
         check(any(page["category"] == category["id"] for page in pages.values()), f"encyclopedia: category {category['id']} is empty")

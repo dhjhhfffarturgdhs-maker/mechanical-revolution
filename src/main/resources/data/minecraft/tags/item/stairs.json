@@ -1,5 +1,31 @@
 {
   "values": [
-    "mechanical_revolution:airframe_stairs"
+    "mechanical_revolution:airframe_stairs",
+    "mechanical_revolution:industrial_bricks_stairs",
+    "mechanical_revolution:sooty_bricks_stairs",
+    "mechanical_revolution:concrete_panel_stairs",
+    "mechanical_revolution:concrete_tiles_stairs",
+    "mechanical_revolution:checker_plate_stairs",
+    "mechanical_revolution:rusted_steel_stairs",
+    "mechanical_revolution:steel_tiles_stairs",
+    "mechanical_revolution:copper_tiles_stairs",
+    "mechanical_revolution:brass_tiles_stairs",
+    "mechanical_revolution:zinc_tiles_stairs",
+    "mechanical_revolution:white_airframe_stairs",
+    "mechanical_revolution:orange_airframe_stairs",
+    "mechanical_revolution:magenta_airframe_stairs",
+    "mechanical_revolution:light_blue_airframe_stairs",
+    "mechanical_revolution:yellow_airframe_stairs",
+    "mechanical_revolution:lime_airframe_stairs",
+    "mechanical_revolution:pink_airframe_stairs",
+    "mechanical_revolution:gray_airframe_stairs",
+    "mechanical_revolution:light_gray_airframe_stairs",
+    "mechanical_revolution:cyan_airframe_stairs",
+    "mechanical_revolution:purple_airframe_stairs",
+    "mechanical_revolution:blue_airframe_stairs",
+    "mechanical_revolution:brown_airframe_stairs",
+    "mechanical_revolution:green_airframe_stairs",
+    "mechanical_revolution:red_airframe_stairs",
+    "mechanical_revolution:black_airframe_stairs"
   ]
 }

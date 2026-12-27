@@ -25,6 +25,7 @@ public final class ServerConfig implements ConfigFile.Content {
 		FUEL_CONSUMPTION("fuelConsumption", 1.0, 0.0, 20.0),
 		CONVEYOR_SPEED("conveyorSpeed", 1.0, 0.1, 5.0),
 		FLUID_FLOW("fluidFlow", 1.0, 0.1, 10.0),
+		EFFECT_RANGE("effectRange", 32, 0, 64),
 		MAX_CONTRAPTION_BLOCKS("maxContraptionBlocks", 512, 1, 4096),
 		MAX_AIRCRAFT_BLOCKS("maxAircraftBlocks", 1024, 8, 4096),
 		AIRCRAFT_LIFT("aircraftLift", 1.0, 0.1, 10.0),

@@ -7,7 +7,6 @@ import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.CraftingRecipe;
@@ -16,6 +15,7 @@ import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.block.state.BlockState;
 
 import dev.mechanicalrevolution.machine.MachineKind;
+import dev.mechanicalrevolution.network.WorldEffects;
 import dev.mechanicalrevolution.registry.ModBlockEntities;
 import dev.mechanicalrevolution.registry.ModSounds;
 
@@ -112,6 +112,6 @@ public class CrafterBlockEntity extends MachineBlockEntity {
 			}
 		}
 
-		level.playSound(null, worldPosition, ModSounds.CLUNK, SoundSource.BLOCKS, 0.4F, 1.2F);
+		WorldEffects.sound(level, worldPosition, ModSounds.CLUNK, 0.4, 1.2);
 	}
 }

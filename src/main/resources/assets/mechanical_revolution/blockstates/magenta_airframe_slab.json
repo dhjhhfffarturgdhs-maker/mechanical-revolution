@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "mechanical_revolution:block/magenta_airframe_slab"
+    },
+    "type=top": {
+      "model": "mechanical_revolution:block/magenta_airframe_slab_top"
+    },
+    "type=double": {
+      "model": "mechanical_revolution:block/magenta_airframe"
+    }
+  }
+}

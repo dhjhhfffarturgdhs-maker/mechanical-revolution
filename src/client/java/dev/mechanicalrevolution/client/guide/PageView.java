@@ -2,7 +2,9 @@ package dev.mechanicalrevolution.client.guide;
 
 import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import org.jetbrains.annotations.Nullable;
@@ -124,27 +126,24 @@ final class PageView {
 	}
 
 	private void numbers(GuidePage page) {
-		boolean first = true;
+		Map<List<Component>, ItemStack> found = new LinkedHashMap<>();
 
 		for (Identifier id : page.items()) {
 			ItemStack stack = GuidePage.stack(id);
+			List<Component> lines = stack.getItem() instanceof BlockItem item ? GuideNumbers.of(item.getBlock()) : List.of();
 
-			if (!(stack.getItem() instanceof BlockItem item)) {
-				continue;
+			// Blocks that only differ in their colour are only mentioned once.
+			if (!lines.isEmpty()) {
+				found.putIfAbsent(lines, stack);
 			}
+		}
 
-			List<Component> lines = GuideNumbers.of(item.getBlock());
+		if (!found.isEmpty()) {
+			heading("numbers");
+		}
 
-			if (lines.isEmpty()) {
-				continue;
-			}
-
-			if (first) {
-				heading("numbers");
-				first = false;
-			}
-
-			if (page.items().size() == 1) {
+		found.forEach((lines, stack) -> {
+			if (found.size() == 1) {
 				lines.forEach(line -> text(line, TEXT, 0));
 			} else {
 				pieces.add(new Name(stack));
@@ -154,7 +153,7 @@ final class PageView {
 			}
 
 			pieces.add(space(4));
-		}
+		});
 	}
 
 	private void recipes(GuidePage page) {
@@ -464,8 +463,7 @@ final class PageView {
 
 				if (index < card.inputs().size()) {
 					List<ItemStack> choices = card.inputs().get(index);
-					ItemStack shown = choices.isEmpty() ? ItemStack.EMPTY : choices.get((int) (Util.getMillis() / CHOICE_MILLIS % choices.size()));
-					slot(graphics, slotX, slotY, shown, null, null);
+					slot(graphics, slotX, slotY, current(choices), null, null);
 				} else {
 					fluid(graphics, slotX, slotY, card.fluidIn());
 				}
@@ -484,7 +482,7 @@ final class PageView {
 				if (index < card.results().size()) {
 					int percent = Math.round(card.chances().get(index) * 100);
 					boolean sure = percent >= 100;
-					slot(graphics, slotX, slotY, card.results().get(index), sure ? null : percent + "%",
+					slot(graphics, slotX, slotY, current(card.results().get(index)), sure ? null : percent + "%",
 							sure ? null : Component.translatable(GuidePage.KEY + "recipe.chance", percent));
 				} else {
 					fluid(graphics, slotX, slotY, card.fluidOut());
@@ -505,6 +503,11 @@ final class PageView {
 			slot(graphics, x, y, new ItemStack(portion.fluid().getBucket()), Integer.toString(portion.millibuckets()),
 					Component.translatable(GuidePage.KEY + "recipe.fluid", name, portion.millibuckets()));
 		}
+	}
+
+	/** The choice whose turn it is. Lists of the same length change together. */
+	private static ItemStack current(List<ItemStack> choices) {
+		return choices.isEmpty() ? ItemStack.EMPTY : choices.get((int) (Util.getMillis() / CHOICE_MILLIS % choices.size()));
 	}
 
 	/**

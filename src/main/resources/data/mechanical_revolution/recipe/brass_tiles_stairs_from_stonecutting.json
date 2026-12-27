@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "mechanical_revolution:brass_tiles",
+  "result": {
+    "count": 1,
+    "id": "mechanical_revolution:brass_tiles_stairs"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/template_glass_pane_noside_alt",
+  "textures": {
+    "pane": "mechanical_revolution:block/mesh_fence",
+    "edge": "mechanical_revolution:block/steel_edge"
+  }
+}

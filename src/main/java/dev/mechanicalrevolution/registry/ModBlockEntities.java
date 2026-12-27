@@ -27,6 +27,9 @@ import dev.mechanicalrevolution.blockentity.fluid.PipeBlockEntity;
 import dev.mechanicalrevolution.blockentity.fluid.PumpBlockEntity;
 import dev.mechanicalrevolution.blockentity.fluid.TankBlockEntity;
 import dev.mechanicalrevolution.blockentity.logistics.ArmBlockEntity;
+import dev.mechanicalrevolution.blockentity.logistics.CatapultBlockEntity;
+import dev.mechanicalrevolution.blockentity.logistics.ChuteBlockEntity;
+import dev.mechanicalrevolution.blockentity.logistics.ContainerBlockEntity;
 import dev.mechanicalrevolution.blockentity.logistics.ConveyorBlockEntity;
 import dev.mechanicalrevolution.blockentity.logistics.ConveyorStorage;
 import dev.mechanicalrevolution.blockentity.logistics.CrateBlockEntity;
@@ -52,6 +55,9 @@ import dev.mechanicalrevolution.blockentity.power.SteamBoilerBlockEntity;
 import dev.mechanicalrevolution.blockentity.power.SteamEngineBlockEntity;
 import dev.mechanicalrevolution.blockentity.power.WaterWheelBlockEntity;
 import dev.mechanicalrevolution.blockentity.power.WindmillBlockEntity;
+import dev.mechanicalrevolution.blockentity.redstone.RadioLinkBlockEntity;
+import dev.mechanicalrevolution.blockentity.redstone.ShownBlockEntity;
+import dev.mechanicalrevolution.blockentity.redstone.TimerRelayBlockEntity;
 import dev.mechanicalrevolution.machine.MachineKind;
 
 /** Types of all block entities. */
@@ -120,6 +126,10 @@ public final class ModBlockEntities {
 	public static final BlockEntityType<TransferBlockEntity> TRANSFER = register("transfer", TransferBlockEntity::new,
 			ModBlocks.LOADER, ModBlocks.UNLOADER, ModBlocks.COLLECTOR);
 	public static final BlockEntityType<CrateBlockEntity> CRATE = register("crate", CrateBlockEntity::new, ModBlocks.CRATE);
+	public static final BlockEntityType<ContainerBlockEntity> STEEL_CONTAINER = register("steel_container", ContainerBlockEntity::new,
+			ModBlocks.STEEL_CONTAINER);
+	public static final BlockEntityType<ChuteBlockEntity> CHUTE = register("chute", ChuteBlockEntity::new, ModBlocks.CHUTE);
+	public static final BlockEntityType<CatapultBlockEntity> CATAPULT = register("catapult", CatapultBlockEntity::new, ModBlocks.CATAPULT);
 	public static final BlockEntityType<ArmBlockEntity> MECHANICAL_ARM = register("mechanical_arm", ArmBlockEntity::new,
 			ModBlocks.MECHANICAL_ARM);
 	public static final BlockEntityType<PipeBlockEntity> PIPE = register("pipe", PipeBlockEntity::new, ModBlocks.FLUID_PIPE,
@@ -134,10 +144,18 @@ public final class ModBlockEntities {
 	public static final BlockEntityType<LinearMoverBlockEntity> LINEAR_MOVER = register("linear_mover", LinearMoverBlockEntity::new,
 			ModBlocks.LINEAR_ACTUATOR, ModBlocks.WINCH);
 
+	public static final BlockEntityType<RadioLinkBlockEntity> RADIO_LINK = register("radio_link", RadioLinkBlockEntity::new,
+			ModBlocks.RADIO_LINK);
+	public static final BlockEntityType<TimerRelayBlockEntity> TIMER_RELAY = register("timer_relay", TimerRelayBlockEntity::new,
+			ModBlocks.TIMER_RELAY);
+	/** Levers and display boards, which only need something drawn on them. */
+	public static final BlockEntityType<ShownBlockEntity> SHOWN = register("shown", ShownBlockEntity::new, ModBlocks.SMOOTH_LEVER,
+			ModBlocks.DISPLAY_BOARD);
+
 	/** Propellers, rotors, flaps and wheels. */
 	public static final BlockEntityType<AircraftPartBlockEntity> AIRCRAFT_PART = register("aircraft_part", AircraftPartBlockEntity::new,
 			ModBlocks.AILERON, ModBlocks.ELEVATOR, ModBlocks.RUDDER, ModBlocks.PROPELLER, ModBlocks.LARGE_PROPELLER, ModBlocks.MAIN_ROTOR,
-			ModBlocks.LARGE_MAIN_ROTOR, ModBlocks.TAIL_ROTOR, ModBlocks.LANDING_GEAR);
+			ModBlocks.LARGE_MAIN_ROTOR, ModBlocks.TAIL_ROTOR, ModBlocks.LANDING_GEAR, ModBlocks.DRIVE_WHEEL);
 
 	private ModBlockEntities() {
 	}
@@ -168,6 +186,7 @@ public final class ModBlockEntities {
 		FluidStorage.SIDED.registerForBlockEntity((machine, side) -> machine.fluidStorage(), CENTRIFUGE);
 		FluidStorage.SIDED.registerForBlockEntity((tank, side) -> tank.tank(), TANK);
 		ItemStorage.SIDED.registerForBlockEntity((crate, side) -> crate.content(), CRATE);
+		ItemStorage.SIDED.registerForBlockEntity((chute, side) -> chute.content(), CHUTE);
 		ItemStorage.SIDED.registerForBlockEntity(ModBlockEntities::beltStorage, CONVEYOR);
 		ItemStorage.SIDED.registerForBlockEntity(ModBlockEntities::beltStorage, JUNCTION);
 	}

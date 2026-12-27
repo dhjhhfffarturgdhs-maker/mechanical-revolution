@@ -7,7 +7,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -31,6 +30,7 @@ import dev.mechanicalrevolution.config.ServerConfig;
 import dev.mechanicalrevolution.fluid.ModFluids;
 import dev.mechanicalrevolution.mechanics.RotationUnits;
 import dev.mechanicalrevolution.mechanics.TorqueSource;
+import dev.mechanicalrevolution.network.WorldEffects;
 import dev.mechanicalrevolution.power.CombustionEngine;
 import dev.mechanicalrevolution.registry.ModBlockEntities;
 import dev.mechanicalrevolution.registry.ModSounds;
@@ -139,10 +139,8 @@ public class CombustionEngineBlockEntity extends KineticBlockEntity
 		}
 
 		if (running && level.getGameTime() % 5 == 0) {
-			level.sendParticles(ParticleTypes.SMOKE, worldPosition.getX() + 0.5, worldPosition.getY() + 1.05,
-					worldPosition.getZ() + 0.5, 1, 0.05, 0.02, 0.05, 0.02);
-			level.playSound(null, worldPosition, ModSounds.ENGINE, SoundSource.BLOCKS, 0.4F,
-					(float) Math.clamp(0.6 + 0.5 * rpm() / RATED_RPM, 0.5, 1.4));
+			WorldEffects.burst(level, worldPosition, 1.05, ParticleTypes.SMOKE, 1, 0.05, 0.02, 0.02);
+			WorldEffects.sound(level, worldPosition, ModSounds.ENGINE, 0.4, Math.clamp(0.6 + 0.5 * rpm() / RATED_RPM, 0.5, 1.4));
 		}
 	}
 

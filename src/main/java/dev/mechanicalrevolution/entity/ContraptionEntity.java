@@ -1,48 +1,28 @@
 package dev.mechanicalrevolution.entity;
 
-import java.util.LinkedHashMap;
-import java.util.Map;
-
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.Container;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.entity.HopperBlockEntity;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
-import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
-import net.fabricmc.fabric.api.transfer.v1.transaction.Transaction;
-
-import dev.mechanicalrevolution.block.kinetic.FacingKineticBlock;
-import dev.mechanicalrevolution.blockentity.logistics.CrateBlockEntity;
-import dev.mechanicalrevolution.blockentity.machine.CropHarvest;
-import dev.mechanicalrevolution.blockentity.machine.DrillBlockEntity;
 import dev.mechanicalrevolution.motion.MovingFrame;
 import dev.mechanicalrevolution.motion.MovingStructure;
 import dev.mechanicalrevolution.motion.StructureAssembler;
 import dev.mechanicalrevolution.physics.Rotation;
 import dev.mechanicalrevolution.physics.Vector3;
-import dev.mechanicalrevolution.registry.ModBlocks;
 import dev.mechanicalrevolution.registry.ModEntities;
 
 /**
- * Blocks moved by a bearing, an actuator or a winch. Drills and harvesters keep working on the way and fill the chests and
- * crates that travel along.
+ * Blocks moved by a bearing, an actuator or a winch. Drills, saws and harvesters keep working on the way and fill the chests
+ * and crates that travel along.
  */
 public class ContraptionEntity extends FrameEntity {
 	/** After this time without its mover a structure settles on the nearest place of the grid. */
 	private static final int PATIENCE = 60;
-	private static final double TICKS_PER_HARDNESS = 10;
 
-	private final Map<BlockPos, Double> drilling = new LinkedHashMap<>();
 	private Direction.Axis axis = Direction.Axis.Y;
 	private double angle;
 	private int ticksAlone;
@@ -96,88 +76,12 @@ public class ContraptionEntity extends FrameEntity {
 	}
 
 	/**
-	 * Lets drills and harvesters on board work.
+	 * Lets drills, saws and harvesters on board work.
 	 *
-	 * @return whether the structure has to wait, because something in front of a drill is still in the way
+	 * @return whether the structure has to wait, because something in front of a tool is still in the way
 	 */
 	public boolean work(ServerLevel level) {
-		boolean waiting = false;
-
-		for (MovingStructure.Part part : structure().parts()) {
-			BlockState state = part.state();
-			boolean drill = state.is(ModBlocks.DRILL);
-
-			if (!drill && !state.is(ModBlocks.HARVESTER)) {
-				continue;
-			}
-
-			Direction front = state.getValue(FacingKineticBlock.FACING);
-			Vector3 cell = frame().toWorld(new Vector3(part.pos().getX() + 0.5 + front.getStepX(), part.pos().getY() + 0.5 + front.getStepY(),
-					part.pos().getZ() + 0.5 + front.getStepZ()));
-			BlockPos target = BlockPos.containing(cell.x(), cell.y(), cell.z());
-
-			if (drill) {
-				waiting |= drill(level, part.pos(), target);
-			} else {
-				CropHarvest.harvest(level, target, stack -> stow(level, stack, target));
-				CropHarvest.harvest(level, target.below(), stack -> stow(level, stack, target));
-			}
-		}
-
-		return waiting;
-	}
-
-	private boolean drill(ServerLevel level, BlockPos part, BlockPos target) {
-		BlockState state = level.getBlockState(target);
-
-		if (!DrillBlockEntity.canDrill(level, target, state)) {
-			drilling.remove(part);
-			return false;
-		}
-
-		double done = drilling.merge(part, 1.0, Double::sum);
-		double needed = 1 + TICKS_PER_HARDNESS * state.getDestroySpeed(level, target);
-		level.destroyBlockProgress(getId() * 31 + part.hashCode(), target, (int) Math.min(9, 10 * done / needed));
-
-		if (done < needed) {
-			return true;
-		}
-
-		drilling.remove(part);
-		level.destroyBlockProgress(getId() * 31 + part.hashCode(), target, -1);
-
-		for (ItemStack drop : Block.getDrops(state, level, target, level.getBlockEntity(target), null, new ItemStack(Items.DIAMOND_PICKAXE))) {
-			stow(level, drop, target);
-		}
-
-		level.destroyBlock(target, false);
-		return false;
-	}
-
-	/** Puts an item into a container on board or drops it. */
-	private void stow(ServerLevel level, ItemStack stack, BlockPos found) {
-		ItemStack rest = stack;
-
-		for (BlockEntity blockEntity : blockEntities()) {
-			if (rest.isEmpty()) {
-				return;
-			}
-
-			if (blockEntity instanceof CrateBlockEntity crate) {
-				if (crate.content().amount > 0) {
-					try (Transaction transaction = Transaction.openOuter()) {
-						rest.shrink((int) crate.content().insert(ItemVariant.of(rest), rest.getCount(), transaction));
-						transaction.commit();
-					}
-				}
-			} else if (blockEntity instanceof Container container) {
-				rest = HopperBlockEntity.addItem(null, container, rest, null);
-			}
-		}
-
-		if (!rest.isEmpty()) {
-			Block.popResource(level, found, rest);
-		}
+		return tools.work(level);
 	}
 
 	@Override

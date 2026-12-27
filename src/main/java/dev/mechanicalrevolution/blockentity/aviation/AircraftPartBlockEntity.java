@@ -14,6 +14,8 @@ import dev.mechanicalrevolution.registry.ModBlockEntities;
 public class AircraftPartBlockEntity extends BlockEntity {
 	private float angle;
 	private float previousAngle;
+	private float steering;
+	private float previousSteering;
 
 	public AircraftPartBlockEntity(BlockPos pos, BlockState state) {
 		super(ModBlockEntities.AIRCRAFT_PART, pos, state);
@@ -39,5 +41,15 @@ public class AircraftPartBlockEntity extends BlockEntity {
 
 	public float angle(float partialTick) {
 		return Mth.lerp(partialTick, previousAngle, angle);
+	}
+
+	/** Turns a wheel to the side. */
+	public void steer(float radians) {
+		previousSteering = steering;
+		steering = radians;
+	}
+
+	public float steering(float partialTick) {
+		return Mth.lerp(partialTick, previousSteering, steering);
 	}
 }

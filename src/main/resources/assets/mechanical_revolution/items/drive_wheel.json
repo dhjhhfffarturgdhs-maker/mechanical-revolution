@@ -1,0 +1,6 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "mechanical_revolution:block/drive_wheel_item"
+  }
+}

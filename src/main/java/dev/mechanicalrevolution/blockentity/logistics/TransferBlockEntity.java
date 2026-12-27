@@ -30,6 +30,7 @@ import dev.mechanicalrevolution.blockentity.KineticBlockEntity;
 import dev.mechanicalrevolution.blockentity.RedstoneListener;
 import dev.mechanicalrevolution.blockentity.ServerTicking;
 import dev.mechanicalrevolution.mechanics.MechanicalLoad;
+import dev.mechanicalrevolution.network.WorldEffects;
 import dev.mechanicalrevolution.registry.ModBlockEntities;
 
 /** The working part of loaders, unloaders and collectors. A redstone signal stops them. */
@@ -173,7 +174,7 @@ public class TransferBlockEntity extends KineticBlockEntity implements ServerTic
 			insert(target, stack);
 
 			if (stack.getCount() < before) {
-				level.sendParticles(ParticleTypes.CLOUD, item.getX(), item.getY() + 0.2, item.getZ(), 2, 0.05, 0.05, 0.05, 0.01);
+				WorldEffects.burst(level, item.blockPosition(), 0.3, ParticleTypes.CLOUD, 2, 0.15, 0.05, 0.01);
 
 				if (stack.isEmpty()) {
 					item.discard();

@@ -29,6 +29,11 @@ final class AviationLayouts {
 		flap(ModBlocks.ELEVATOR, Part.ELEVATOR_FLAP, -1.5F / 16, false);
 		flap(ModBlocks.RUDDER, Part.RUDDER_FLAP, -1.5F / 16, true);
 		flap(ModBlocks.LANDING_GEAR, Part.WHEEL, 0, false);
+		MovingPartRenderer.<AircraftPartBlockEntity>setLayout((entity, partial, parts) ->
+				parts.add(Part.DRIVE_WHEEL, PartCollector.uncentred(PartCollector.centred()
+						.mul(PartCollector.front(entity.getBlockState().getValue(DirectedPartBlock.FACING)))
+						// Stands on the lower edge of its block and leaves some room below the arch.
+						.translate(0, -0.8F / 16, 0).rotateY(entity.steering(partial)).rotateX(entity.angle(partial)))), ModBlocks.DRIVE_WHEEL);
 	}
 
 	private static void propeller(Block block, Part part) {

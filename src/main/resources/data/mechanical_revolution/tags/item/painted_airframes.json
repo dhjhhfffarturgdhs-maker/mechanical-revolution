@@ -1,0 +1,21 @@
+{
+  "values": [
+    "mechanical_revolution:airframe",
+    "mechanical_revolution:white_airframe",
+    "mechanical_revolution:orange_airframe",
+    "mechanical_revolution:magenta_airframe",
+    "mechanical_revolution:light_blue_airframe",
+    "mechanical_revolution:yellow_airframe",
+    "mechanical_revolution:lime_airframe",
+    "mechanical_revolution:pink_airframe",
+    "mechanical_revolution:gray_airframe",
+    "mechanical_revolution:light_gray_airframe",
+    "mechanical_revolution:cyan_airframe",
+    "mechanical_revolution:purple_airframe",
+    "mechanical_revolution:blue_airframe",
+    "mechanical_revolution:brown_airframe",
+    "mechanical_revolution:green_airframe",
+    "mechanical_revolution:red_airframe",
+    "mechanical_revolution:black_airframe"
+  ]
+}

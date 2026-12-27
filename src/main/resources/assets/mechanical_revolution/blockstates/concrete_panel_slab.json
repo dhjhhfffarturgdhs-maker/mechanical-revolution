@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "mechanical_revolution:block/concrete_panel_slab"
+    },
+    "type=top": {
+      "model": "mechanical_revolution:block/concrete_panel_slab_top"
+    },
+    "type=double": {
+      "model": "mechanical_revolution:block/concrete_panel"
+    }
+  }
+}

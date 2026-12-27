@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/outer_stairs",
+  "textures": {
+    "bottom": "mechanical_revolution:block/sooty_bricks",
+    "top": "mechanical_revolution:block/sooty_bricks",
+    "side": "mechanical_revolution:block/sooty_bricks"
+  }
+}

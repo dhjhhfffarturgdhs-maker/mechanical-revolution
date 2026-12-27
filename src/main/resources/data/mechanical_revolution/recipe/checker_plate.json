@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "P": "#c:plates/steel",
+    "N": "#c:nuggets/steel"
+  },
+  "pattern": [
+    " P ",
+    "PNP",
+    " P "
+  ],
+  "result": {
+    "count": 8,
+    "id": "mechanical_revolution:checker_plate"
+  }
+}

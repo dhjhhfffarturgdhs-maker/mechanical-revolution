@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "B": "#c:plates/brass",
+    "G": "mechanical_revolution:brass_gear",
+    "R": "mechanical_revolution:steel_rod"
+  },
+  "pattern": [
+    " BG",
+    " RB",
+    "R  "
+  ],
+  "result": {
+    "count": 1,
+    "id": "mechanical_revolution:reach_extender"
+  }
+}

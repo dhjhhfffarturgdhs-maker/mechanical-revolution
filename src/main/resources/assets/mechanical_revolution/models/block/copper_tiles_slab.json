@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab",
+  "textures": {
+    "bottom": "mechanical_revolution:block/copper_tiles",
+    "top": "mechanical_revolution:block/copper_tiles",
+    "side": "mechanical_revolution:block/copper_tiles"
+  }
+}

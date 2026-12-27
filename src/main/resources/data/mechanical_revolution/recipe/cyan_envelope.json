@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "#": "mechanical_revolution:envelope",
+    "O": "#c:dyes/cyan"
+  },
+  "pattern": [
+    "###",
+    "#O#",
+    "###"
+  ],
+  "result": {
+    "count": 8,
+    "id": "mechanical_revolution:cyan_envelope"
+  }
+}

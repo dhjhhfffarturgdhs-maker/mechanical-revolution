@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "mechanical_revolution:block/steel_container"
+    },
+    "facing=east": {
+      "model": "mechanical_revolution:block/steel_container",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "mechanical_revolution:block/steel_container",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "mechanical_revolution:block/steel_container",
+      "y": 270
+    }
+  }
+}

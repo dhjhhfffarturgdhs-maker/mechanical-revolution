@@ -24,6 +24,18 @@ public record PilotKeys(int pressed) {
 	}
 
 	/**
+	 * Translates the keys for a vehicle on wheels: forward and back work like the pedals of a car, and the wrong one brakes.
+	 *
+	 * @param speed forward speed in m/s
+	 */
+	public FlightControls driving(double speed) {
+		int wish = axis(Key.BACK, Key.FORWARD);
+		boolean against = Math.abs(speed) > 1.0 && wish * speed < 0;
+		int steering = Math.clamp(axis(Key.LEFT, Key.RIGHT) + axis(Key.RUDDER_LEFT, Key.RUDDER_RIGHT), -1, 1);
+		return FlightControls.driving(against ? 0 : wish, steering, isDown(Key.BRAKE) || against ? 1 : 0);
+	}
+
+	/**
 	 * Translates the keys into stick and pedals.
 	 *
 	 * @param throttle position of the power lever

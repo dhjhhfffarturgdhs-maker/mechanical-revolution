@@ -56,6 +56,7 @@ public abstract class FrameEntity extends Entity {
 
 	private final Map<Entity, Contact> riders = new WeakHashMap<>();
 	private final Map<BlockPos, BlockEntity> blockEntities = new LinkedHashMap<>();
+	protected final BoardTools tools = new BoardTools(this);
 	private final Map<BlockPos, SeatEntity> seats = new LinkedHashMap<>();
 	private MovingFrame frame = new MovingFrame(Vector3.ZERO, Vector3.ZERO, Rotation.IDENTITY);
 	private MovingFrame previousFrame = frame;
@@ -358,6 +359,8 @@ public abstract class FrameEntity extends Entity {
 				}
 			}
 		}
+
+		tools.refresh();
 	}
 
 	private void load(BlockEntity blockEntity, @Nullable CompoundTag data) {

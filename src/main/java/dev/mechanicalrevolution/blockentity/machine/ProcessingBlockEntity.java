@@ -13,7 +13,6 @@ import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -32,6 +31,7 @@ import net.fabricmc.fabric.api.transfer.v1.storage.base.CombinedStorage;
 
 import dev.mechanicalrevolution.blockentity.Usable;
 import dev.mechanicalrevolution.machine.MachineKind;
+import dev.mechanicalrevolution.network.WorldEffects;
 import dev.mechanicalrevolution.recipe.MachineInput;
 import dev.mechanicalrevolution.recipe.MachineRecipe;
 import dev.mechanicalrevolution.recipe.ModRecipes;
@@ -208,15 +208,13 @@ public class ProcessingBlockEntity extends MachineBlockEntity implements Usable 
 			case CRUSHER, GRINDER, CENTRIFUGE -> ModSounds.GRIND;
 			default -> ModSounds.CLUNK;
 		};
-		level.playSound(null, worldPosition, sound, SoundSource.BLOCKS, 0.35F, 0.9F + level.getRandom().nextFloat() * 0.2F);
+		WorldEffects.sound(level, worldPosition, sound, 0.35, 0.9 + level.getRandom().nextDouble() * 0.2);
 		ItemStack shown = shownItem();
 
 		if (kind().takesFluid() && kind() != MachineKind.CENTRIFUGE) {
-			level.sendParticles(ParticleTypes.SPLASH, worldPosition.getX() + 0.5, worldPosition.getY() + 0.95,
-					worldPosition.getZ() + 0.5, 5, 0.2, 0.05, 0.2, 0.02);
+			WorldEffects.burst(level, worldPosition, 0.95, ParticleTypes.SPLASH, 5, 0.2, 0.05, 0.02);
 		} else if (!shown.isEmpty()) {
-			level.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, shown.copyWithCount(1)), worldPosition.getX() + 0.5,
-					worldPosition.getY() + 0.8, worldPosition.getZ() + 0.5, 5, 0.2, 0.1, 0.2, 0.03);
+			WorldEffects.burst(level, worldPosition, 0.8, new ItemParticleOption(ParticleTypes.ITEM, shown.copyWithCount(1)), 5, 0.2, 0.1, 0.03);
 		}
 	}
 

@@ -2,6 +2,7 @@ package dev.mechanicalrevolution.network;
 
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 import java.util.function.ToDoubleFunction;
 
 import net.minecraft.core.BlockPos;
@@ -18,6 +19,14 @@ public final class ClientBridge {
 	private static ToDoubleFunction<KineticBlockEntity> speed = block -> 0.0;
 
 	private static BooleanSupplier welding = () -> false;
+
+	/**
+	 * How much a player wants to hear and see of machines, from 0 to 1.
+	 */
+	public record Effects(float volume, float particles) {
+	}
+
+	private static Supplier<Effects> effects = () -> new Effects(1, 1);
 
 	private ClientBridge() {
 	}
@@ -40,6 +49,15 @@ public final class ClientBridge {
 	/** Tells common code how to find out whether the player holds a welder. */
 	public static void setWeldingCheck(BooleanSupplier check) {
 		welding = check;
+	}
+
+	/** Tells common code where the wishes of the player are kept. */
+	public static void setEffects(Supplier<Effects> source) {
+		effects = source;
+	}
+
+	public static Effects effects() {
+		return effects.get();
 	}
 
 	/** Whether the outlines of welds have to be shown. */

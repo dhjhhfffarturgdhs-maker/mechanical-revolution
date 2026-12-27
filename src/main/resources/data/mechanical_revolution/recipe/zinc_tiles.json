@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "P": "#c:ingots/zinc",
+    "R": "mechanical_revolution:rivets"
+  },
+  "pattern": [
+    " P ",
+    "PRP",
+    " P "
+  ],
+  "result": {
+    "count": 8,
+    "id": "mechanical_revolution:zinc_tiles"
+  }
+}

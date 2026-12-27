@@ -5,6 +5,8 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 
+import org.jetbrains.annotations.Nullable;
+
 import dev.mechanicalrevolution.power.CombustionEngine;
 
 /**
@@ -26,6 +28,21 @@ public final class Aircraft {
 	private static final double TYRE_GRIP = 0.8;
 	private static final double BRAKE_GRIP = 0.6;
 	private static final double HULL_GRIP = 0.55;
+	/** Driven wheels hold the ground better along than across, so that a fast vehicle slides before it falls over. */
+	private static final double DRIVE_GRIP = 0.9;
+	private static final double DRIVE_GRIP_ACROSS = 0.65;
+	/**
+	 * How far up towards the balance point the grip of driven wheels acts, as if a stabiliser held the vehicle upright. Cars
+	 * made of whole blocks are far too tall to corner without it.
+	 */
+	private static final double ANTI_ROLL = 0.75;
+	/** Highest step in blocks a driven wheel climbs. */
+	private static final double HIGHEST_STEP = 1.15;
+	/** Places along a tyre where it feels the ground, as a share of its radius. */
+	private static final double[] TYRE = {-0.95, -0.7, -0.4, 0.0, 0.4, 0.7, 0.95};
+	/** Largest push of a spring as a multiple of the weight it usually carries. */
+	private static final double STIFFEST = 25.0;
+	private static final double STIFFEST_DRIVEN = 5.0;
 	/** Fastest spin in rad/s. A real airframe would have come apart long before. */
 	private static final double MAX_SPIN = 20.0;
 	/** Speed in m/s below which friction fades out, which keeps a parked vehicle from trembling. */
@@ -50,6 +67,7 @@ public final class Aircraft {
 	private final Propeller[] propellers;
 	private final Rotor[] rotors;
 	private final PowerPlant[] engines;
+	private final WheelDrive[] drives;
 	private final double[] surfaceSigns;
 	private final double[] rotorSigns;
 	private final double[] engineSides;
@@ -72,6 +90,8 @@ public final class Aircraft {
 	private double loadFactor;
 	private boolean onGround;
 	private boolean afloat;
+	/** Force in newtons for every driven wheel, positive forward. */
+	private double traction;
 	private double gasLevel;
 	private double gasTrim;
 	private final boolean[] touching;
@@ -87,7 +107,13 @@ public final class Aircraft {
 		this.surfaces = design.surfaces().stream().map(AeroSurface::new).toArray(AeroSurface[]::new);
 		this.propellers = design.propellers().stream().map(Propeller::new).toArray(Propeller[]::new);
 		this.rotors = design.rotors().stream().map(Rotor::new).toArray(Rotor[]::new);
-		this.engines = design.engines().stream().map(this::createEngine).toArray(PowerPlant[]::new);
+		this.drives = design.engines().stream().map(mount -> mount.wheels() ? new WheelDrive(mount.design()) : null).toArray(WheelDrive[]::new);
+		this.engines = new PowerPlant[drives.length];
+
+		for (int i = 0; i < engines.length; i++) {
+			engines[i] = createEngine(design.engines().get(i), drives[i]);
+		}
+
 		this.surfaceSigns = new double[surfaces.length];
 		this.rotorSigns = new double[rotors.length];
 		this.engineSides = new double[engines.length];
@@ -107,8 +133,13 @@ public final class Aircraft {
 		telemetry = readInstruments(FlightControls.NEUTRAL, Vector3.ZERO);
 	}
 
-	private PowerPlant createEngine(AircraftDesign.EngineMount mount) {
+	private PowerPlant createEngine(AircraftDesign.EngineMount mount, @Nullable WheelDrive wheels) {
 		List<DrivenRotor> driven = new ArrayList<>();
+
+		if (wheels != null) {
+			driven.add(wheels);
+		}
+
 		mount.propellers().forEach(index -> driven.add(propellers[index]));
 		mount.rotors().forEach(index -> driven.add(rotors[index]));
 		return new PowerPlant(new CombustionEngine(mount.design()), mount.inertia(), driven, !mount.rotors().isEmpty());
@@ -431,9 +462,18 @@ public final class Aircraft {
 
 		// While the air is too slow for the rudder, different power on both sides turns the vehicle.
 		double split = SPLIT_THROTTLE * controls.yaw() * Math.clamp(1.0 - airspeed / 20.0, 0.0, 1.0);
+		double speed = body.rotation().toBody(body.velocity()).z();
+		traction = 0.0;
 
 		for (int i = 0; i < engines.length; i++) {
 			double throttle = Math.clamp(controls.throttle() + engineSides[i] * split, 0.0, 1.0);
+
+			if (drives[i] != null) {
+				drives[i].accelerate(controls.drive(), speed);
+				traction += Math.signum(controls.drive()) * drives[i].force(speed);
+				throttle = drives[i].throttle();
+			}
+
 			double burned = engines[i].step(dt, throttle, airspeed, density / Atmosphere.SEA_LEVEL_DENSITY, fuelEnergy);
 			fuelEnergy = Math.max(0.0, fuelEnergy - burned * settings.fuelConsumption());
 		}
@@ -500,13 +540,17 @@ public final class Aircraft {
 		int index = 0;
 		List<AircraftDesign.Wheel> wheels = design.wheels();
 
-		for (AircraftDesign.Wheel wheel : wheels) {
-			double steering = wheel.steered() ? -0.6 * controls.yaw() * steeringDirection(wheel) : 0.0;
-			Vector3 heading = rotation.toWorld(new Vector3(Math.sin(steering), 0, Math.cos(steering)));
-			double brake = wheel.steered() ? 0.0 : controls.brake() * BRAKE_GRIP;
-			touchGround(total, index++, wheel.position(), wheel.travel(), 0.3 * wheel.travel(), wheels.size(), heading,
-					Math.min(TYRE_GRIP, wheel.rolling() + brake), Math.max(TYRE_GRIP, wheel.rolling()),
-					SAFE_WHEEL_IMPACT_SPEED, rotation, terrain);
+		if (design.isGroundVehicle()) {
+			index = drive(total, controls, rotation, terrain);
+		} else {
+			for (AircraftDesign.Wheel wheel : wheels) {
+				double steering = wheel.steered() ? -0.6 * controls.yaw() * steeringDirection(wheel) : 0.0;
+				Vector3 heading = rotation.toWorld(new Vector3(Math.sin(steering), 0, Math.cos(steering)));
+				double brake = wheel.steered() ? 0.0 : controls.brake() * BRAKE_GRIP;
+				touchGround(total, index++, wheel.position(), wheel.travel(), 0.3 * wheel.travel(), wheels.size(), heading,
+						Math.min(TYRE_GRIP, wheel.rolling() + brake), Math.max(TYRE_GRIP, wheel.rolling()),
+						SAFE_WHEEL_IMPACT_SPEED, rotation, terrain);
+			}
 		}
 
 		Vector3 forward = rotation.toWorld(Vector3.FORWARD);
@@ -518,6 +562,188 @@ public final class Aircraft {
 	}
 
 	/**
+	 * Rolls over the ground on big wheels. They climb steps of one block, and the ground pushes at right angles to its average
+	 * slope, so that going uphill costs exactly the energy the height is worth.
+	 *
+	 * @return number of wheels
+	 */
+	private int drive(Forces total, FlightControls controls, Rotation rotation, Terrain terrain) {
+		List<AircraftDesign.Wheel> wheels = design.wheels();
+		int count = wheels.size();
+		double[] depths = new double[count];
+		Vector3[] offsets = new Vector3[count];
+		Vector3 ahead = rotation.toWorld(Vector3.FORWARD);
+		long driven = wheels.stream().filter(AircraftDesign.Wheel::driven).count();
+		double speed = Math.abs(body.velocity().dot(ahead));
+
+		for (int i = 0; i < count; i++) {
+			AircraftDesign.Wheel wheel = wheels.get(i);
+			offsets[i] = wheel.position().minus(centre);
+			Vector3 world = body.toWorldPoint(offsets[i]);
+			depths[i] = groundUnder(world, wheel, ahead, terrain) - world.y();
+
+			if (Double.isInfinite(depths[i])) {
+				if (depths[i] > 0.0) {
+					strikes.add(offsets[i]);
+				}
+
+				// Whatever is in the way does not carry the wheel.
+				depths[i] = Double.NEGATIVE_INFINITY;
+			}
+		}
+
+		Vector3 up = slope(offsets, depths, rotation);
+
+		for (int i = 0; i < count; i++) {
+			AircraftDesign.Wheel wheel = wheels.get(i);
+
+			if (!(depths[i] > 0.0)) {
+				touching[i] = false;
+				continue;
+			}
+
+			// The faster it goes, the less the wheels turn in.
+			double steering = wheel.steered() ? -0.6 * controls.yaw() * steeringDirection(wheel) / (1.0 + speed / 9.0) : 0.0;
+			Vector3 heading = rotation.toWorld(new Vector3(Math.sin(steering), 0, Math.cos(steering)));
+			roll(total, i, offsets[i], depths[i], wheel, count, heading, up, controls.brake(), wheel.driven() ? traction / driven : 0.0);
+		}
+
+		steady(total, controls, up, count);
+		return count;
+	}
+
+	/**
+	 * Keeps a vehicle on wheels from tumbling while it is in the air, and puts it back on its wheels when it lies on its side
+	 * or roof and the driver holds the brake.
+	 */
+	private void steady(Forces total, FlightControls controls, Vector3 ground, int count) {
+		int resting = 0;
+
+		for (int i = 0; i < count; i++) {
+			resting += touching[i] ? 1 : 0;
+		}
+
+		Vector3 wanted = body.rotation().toBody(ground);
+		boolean fallen = wanted.y() < 0.93 && controls.brake() > 0.0 && body.velocity().length() < 3.0;
+
+		// Exactly upside down there is no shortest way, so it takes the one over its side.
+		Vector3 way = wanted.y() < -0.99 ? Vector3.FORWARD : Vector3.UP.cross(wanted);
+		double strength = fallen ? 9.0 : resting > 0 ? 18.0 : 5.0;
+		Vector3 turning = way.times(strength).minus(body.angularVelocity().times(fallen || resting > 0 ? 3.0 : 1.5));
+
+		if (!fallen && resting > 0) {
+			// On the ground the springs hold the balance lengthways. A stabiliser only keeps it from falling sideways.
+			turning = new Vector3(0, 0, turning.z());
+		}
+
+		total.addTorque(body.inertia().times(turning));
+
+		if (fallen) {
+			total.add(wanted.times(0.9 * body.mass() * Atmosphere.GRAVITY));
+		}
+	}
+
+	/**
+	 * Height of the ground as a tyre feels it: steps lift it before its axle is above them.
+	 *
+	 * @return positive infinity if there is a wall that is too high to climb
+	 */
+	private static double groundUnder(Vector3 world, AircraftDesign.Wheel wheel, Vector3 ahead, Terrain terrain) {
+		double highest = Double.NEGATIVE_INFINITY;
+		double before = Double.NaN;
+
+		for (double share : TYRE) {
+			double way = share * wheel.radius();
+			double height = terrain.surfaceHeight(world.x() + ahead.x() * way, world.y() + HIGHEST_STEP + 0.1, world.z() + ahead.z() * way);
+
+			// On stairs the vehicle may lag behind by more than one step. Only a single high one is a wall.
+			if (height - world.y() > HIGHEST_STEP && Math.abs(height - before) > HIGHEST_STEP) {
+				return Double.POSITIVE_INFINITY;
+			}
+
+			before = height;
+			highest = Math.max(highest, height - wheel.radius() * (1.0 - Math.sqrt(1.0 - share * share)));
+		}
+
+		return highest;
+	}
+
+	/** Direction at right angles to the plane through the ground below all wheels that touch it. */
+	private Vector3 slope(Vector3[] offsets, double[] depths, Rotation rotation) {
+		double heights = 0.0;
+		double alongSum = 0.0;
+		double acrossSum = 0.0;
+		int count = 0;
+
+		for (int i = 0; i < offsets.length; i++) {
+			if (depths[i] > 0.0) {
+				heights += rotation.toWorld(offsets[i]).y() + depths[i];
+				alongSum += offsets[i].z();
+				acrossSum += offsets[i].x();
+				count++;
+			}
+		}
+
+		if (count < 3) {
+			return Vector3.UP;
+		}
+
+		double along = 0.0;
+		double across = 0.0;
+		double alongSquares = 1.0e-6;
+		double acrossSquares = 1.0e-6;
+
+		for (int i = 0; i < offsets.length; i++) {
+			if (depths[i] > 0.0) {
+				double height = rotation.toWorld(offsets[i]).y() + depths[i] - heights / count;
+				double z = offsets[i].z() - alongSum / count;
+				double x = offsets[i].x() - acrossSum / count;
+				along += z * height;
+				across += x * height;
+				alongSquares += z * z;
+				acrossSquares += x * x;
+			}
+		}
+
+		Vector3 forward = rotation.toWorld(Vector3.FORWARD);
+		Vector3 left = rotation.toWorld(Vector3.LEFT);
+		return Vector3.UP.plus(new Vector3(forward.x(), 0, forward.z()).normalized(), -Math.clamp(along / alongSquares, -1.5, 1.5))
+				.plus(new Vector3(left.x(), 0, left.z()).normalized(), -Math.clamp(across / acrossSquares, -1.5, 1.5)).normalized();
+	}
+
+	/** One tyre on the ground: spring, shock absorber, traction, brake and grip against sliding sideways. */
+	private void roll(Forces total, int index, Vector3 offset, double depth, AircraftDesign.Wheel wheel, int sharing, Vector3 heading, Vector3 up,
+			double brake, double pull) {
+		Vector3 velocity = body.velocityAt(offset);
+		double sinking = -velocity.dot(up);
+		double carried = body.mass() / sharing;
+		double weight = carried * Atmosphere.GRAVITY;
+		double spring = weight / (0.3 * wheel.travel());
+		double force = Math.clamp(spring * depth + 1.1 * Math.sqrt(spring * carried) * sinking, 0.0, STIFFEST_DRIVEN * weight);
+		onGround = true;
+
+		if (!touching[index]) {
+			touching[index] = true;
+
+			if (sinking > SAFE_WHEEL_IMPACT_SPEED) {
+				impact(offset, body.toWorldPoint(offset), sinking, SAFE_WHEEL_IMPACT_SPEED);
+			}
+		}
+
+		Vector3 along = heading.plus(up, -heading.dot(up)).normalized();
+		Vector3 across = up.cross(along);
+		double grip = Math.min(DRIVE_GRIP, wheel.rolling() + brake * DRIVE_GRIP);
+		double push = Math.clamp(pull, -DRIVE_GRIP * force, DRIVE_GRIP * force) - force * grip * fadeIn(velocity.dot(along));
+		total.addAt(offset, body.rotation().toBody(up.times(force)));
+		total.addAt(new Vector3(offset.x(), offset.y() * (1.0 - ANTI_ROLL), offset.z()), body.rotation().toBody(along.times(push)
+				.plus(across, -force * DRIVE_GRIP_ACROSS * fadeIn(velocity.dot(across)))));
+	}
+
+	private boolean hasWings() {
+		return design.surfaces().stream().anyMatch(surface -> surface.camber() > 0);
+	}
+
+	/**
 	 * Lets the vehicle float. The hull keeps it from sinking but brakes hard; pontoons lift it further out of the water and
 	 * glide.
 	 */
@@ -526,14 +752,17 @@ public final class Aircraft {
 		int index = design.wheels().size() + design.hull().contacts().size();
 		double weight = body.mass() * Atmosphere.GRAVITY;
 		int floats = Math.max(3, design.floats().size());
+		// Seaplanes glide over the water, everything without wings has to push it aside.
+		boolean boat = !hasWings();
+		double wave = boat ? 0.0016 * body.velocity().dot(body.velocity()) : 0.0;
 
 		for (Vector3 bottom : design.floats()) {
 			boolean rear = bottom.z() < centre.z();
-			double steering = rear ? 0.6 * controls.yaw() : 0.0;
+			double steering = !rear ? 0.0 : controls.yaw() * (boat ? 0.35 / (1.0 + body.velocity().length() / 10.0) : 0.6);
 			Vector3 heading = rotation.toWorld(new Vector3(Math.sin(steering), 0, Math.cos(steering)));
 			// Braking lowers flaps into the water.
-			swim(total, index++, bottom, 0.5, 1.8 * weight / floats, weight / floats, 0.06 + 0.14 * controls.brake(),
-					0.02 + 0.04 * controls.brake(), heading, rotation, terrain);
+			swim(total, index++, bottom, 0.5, 1.8 * weight / floats, weight / floats, 0.06 + wave + 0.14 * controls.brake(),
+					0.02 + 0.0016 * (boat ? body.velocity().length() : 0.0) + 0.04 * controls.brake(), boat ? 0.7 : 1.5, heading, rotation, terrain);
 		}
 
 		// Usually only the lowest corners get wet.
@@ -549,7 +778,7 @@ public final class Aircraft {
 				continue;
 			}
 
-			swim(total, index++, corner, 0.7, 2.0 * weight / corners, weight / corners, 1.5, 0.15, forward, rotation, terrain);
+			swim(total, index++, corner, 0.7, 2.0 * weight / corners, weight / corners, 1.5, 0.15, 1.5, forward, rotation, terrain);
 		}
 
 		onGround |= afloat;
@@ -563,9 +792,10 @@ public final class Aircraft {
 	 * @param share     part of the weight this point has to deal with
 	 * @param brake     highest resistance along the vehicle as a multiple of the share
 	 * @param thickness resistance per speed as a multiple of the share
+	 * @param keel      highest resistance against drifting sideways as a multiple of the share
 	 */
 	private void swim(Forces total, int index, Vector3 point, double draught, double most, double share, double brake,
-			double thickness, Vector3 heading, Rotation rotation, Terrain terrain) {
+			double thickness, double keel, Vector3 heading, Rotation rotation, Terrain terrain) {
 		Vector3 offset = point.minus(centre);
 		Vector3 world = body.toWorldPoint(offset);
 		double depth = terrain.waterHeight(world.x(), world.y(), world.z()) - world.y();
@@ -590,9 +820,11 @@ public final class Aircraft {
 		Vector3 across = Vector3.UP.cross(along);
 		double lift = most * Math.min(1.0, depth / draught) - share * Math.clamp(0.4 * velocity.y(), -4.0, 4.0);
 		Vector3 push = Vector3.UP.times(lift)
-				.plus(along, -share * Math.clamp(thickness * velocity.dot(along), -brake, brake))
-				.plus(across, -share * Math.clamp(0.3 * velocity.dot(across), -1.5, 1.5));
+				.plus(along, -share * Math.clamp(thickness * velocity.dot(along), -brake, brake));
 		total.addAt(offset, rotation.toBody(push));
+		// Without wings that hold a vehicle level, the keel must not pull it over.
+		Vector3 grip = hasWings() ? offset : new Vector3(offset.x(), offset.y() * (1.0 - ANTI_ROLL), offset.z());
+		total.addAt(grip, rotation.toBody(across.times(-share * Math.clamp(0.3 * velocity.dot(across), -keel, keel))));
 	}
 
 	/**
@@ -690,7 +922,7 @@ public final class Aircraft {
 			force += 6.0 * spring * (depth - travel);
 		}
 
-		force = Math.clamp(force, 0.0, 25.0 * weight);
+		force = Math.clamp(force, 0.0, STIFFEST * weight);
 		onGround = true;
 
 		if (!touching[index]) {

@@ -11,6 +11,7 @@ import dev.mechanicalrevolution.physics.MassProperties;
 import dev.mechanicalrevolution.physics.Propeller;
 import dev.mechanicalrevolution.physics.Rotor;
 import dev.mechanicalrevolution.physics.Vector3;
+import dev.mechanicalrevolution.physics.WheelDrive;
 
 /**
  * Tells the builder before take-off how the aircraft will behave: whether it is balanced, strong enough and complete. All
@@ -19,7 +20,7 @@ import dev.mechanicalrevolution.physics.Vector3;
 public record PreflightCheck(Type type, List<Line> lines) {
 	/** What the vehicle looks like. */
 	public enum Type {
-		UNFINISHED, AIRPLANE, HELICOPTER, AIRSHIP
+		UNFINISHED, AIRPLANE, HELICOPTER, AIRSHIP, CAR, BOAT
 	}
 
 	/** How bad a finding is. */
@@ -86,6 +87,8 @@ public record PreflightCheck(Type type, List<Line> lines) {
 				case AIRPLANE -> checkAirplane();
 				case HELICOPTER -> checkHelicopter();
 				case AIRSHIP -> checkAirship();
+				case CAR -> checkCar();
+				case BOAT -> checkBoat();
 				case UNFINISHED -> add(Level.PROBLEM, "nothing_to_fly_with");
 			}
 
@@ -105,7 +108,15 @@ public record PreflightCheck(Type type, List<Line> lines) {
 				return Type.AIRSHIP;
 			}
 
-			return blueprint.count(PartKind.WING) > 0 ? Type.AIRPLANE : Type.UNFINISHED;
+			if (blueprint.count(PartKind.WING) > 0) {
+				return Type.AIRPLANE;
+			}
+
+			if (blueprint.count(PartKind.DRIVE_WHEEL) > 0 && design.propellers().isEmpty()) {
+				return Type.CAR;
+			}
+
+			return !design.floats().isEmpty() ? Type.BOAT : Type.UNFINISHED;
 		}
 
 		private double thrust() {
@@ -268,6 +279,48 @@ public record PreflightCheck(Type type, List<Line> lines) {
 
 			if (design.engines().size() < 2) {
 				require(ControlAxis.YAW, Level.WARNING, "no_rudder");
+			}
+		}
+
+		/** Force of all engines at the wheels in newtons. */
+		private double pull(double speed) {
+			return design.engines().stream().filter(AircraftDesign.EngineMount::wheels).mapToDouble(engine -> WheelDrive.force(engine.design(), speed)).sum();
+		}
+
+		private void checkCar() {
+			double wheels = design.wheels().size();
+			double driven = design.wheels().stream().filter(AircraftDesign.Wheel::driven).count();
+
+			if (!design.engines().isEmpty()) {
+				double speed = 0;
+
+				while (speed < WheelDrive.TOP_SPEED && pull(speed) > 0.03 * weight
+						+ 0.5 * Atmosphere.SEA_LEVEL_DENSITY * design.hull().dragArea().z() * speed * speed) {
+					speed += 0.5;
+				}
+
+				double climb = Math.min(pull(0) / weight, 0.85 * driven / wheels) - 0.03;
+				add(speed < 6 ? Level.WARNING : Level.GOOD, "top_speed", round(speed * 3.6));
+				add(climb < 0.1 ? Level.PROBLEM : climb < 0.5 ? Level.WARNING : Level.GOOD, "climb", round(Math.max(0, climb) * 100));
+			}
+
+			double lowestWheel = design.wheels().stream().mapToDouble(wheel -> wheel.position().y()).min().orElse(0);
+
+			if (design.hull().min().y() - lowestWheel < 0.9) {
+				add(Level.WARNING, "low_clearance");
+			}
+
+			if (design.wheels().stream().noneMatch(AircraftDesign.Wheel::steered)) {
+				add(Level.WARNING, "no_steering");
+			}
+		}
+
+		private void checkBoat() {
+			double ratio = thrust() / weight;
+
+			if (!design.engines().isEmpty()) {
+				add(ratio < 0.03 ? Level.PROBLEM : ratio < 0.08 ? Level.WARNING : Level.GOOD, ratio < 0.03 ? "thrust_too_weak" : "boat_thrust",
+						round(ratio * 100));
 			}
 		}
 

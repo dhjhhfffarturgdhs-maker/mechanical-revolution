@@ -20,6 +20,7 @@ public final class BlockRenderers {
 		LogisticsLayouts.initialize();
 		MotionLayouts.initialize();
 		AviationLayouts.initialize();
+		DeviceLayouts.initialize();
 		movingParts(ModBlockEntities.AXLE_PART);
 		movingParts(ModBlockEntities.SWITCHED_AXLE);
 		movingParts(ModBlockEntities.SPEED_CONTROLLER);

@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/template_glass_pane_side_alt",
+  "textures": {
+    "pane": "mechanical_revolution:block/brass_glass",
+    "edge": "mechanical_revolution:block/brass_edge"
+  }
+}

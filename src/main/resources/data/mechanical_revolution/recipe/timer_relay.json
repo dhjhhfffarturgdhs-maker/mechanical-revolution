@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "D": "#c:dusts/redstone",
+    "G": "mechanical_revolution:brass_gear",
+    "P": "#c:plates/steel"
+  },
+  "pattern": [
+    "DGD",
+    "PPP"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mechanical_revolution:timer_relay"
+  }
+}

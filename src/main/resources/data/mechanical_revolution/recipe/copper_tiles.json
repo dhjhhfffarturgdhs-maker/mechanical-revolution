@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "P": "#c:plates/copper",
+    "R": "mechanical_revolution:rivets"
+  },
+  "pattern": [
+    " P ",
+    "PRP",
+    " P "
+  ],
+  "result": {
+    "count": 8,
+    "id": "mechanical_revolution:copper_tiles"
+  }
+}

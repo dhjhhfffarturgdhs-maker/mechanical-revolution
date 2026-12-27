@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "mechanical_revolution:checker_plate",
+  "result": {
+    "count": 1,
+    "id": "mechanical_revolution:checker_plate_stairs"
+  }
+}

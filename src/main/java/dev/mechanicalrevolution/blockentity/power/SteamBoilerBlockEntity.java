@@ -8,7 +8,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -31,6 +30,7 @@ import dev.mechanicalrevolution.blockentity.ItemHolder;
 import dev.mechanicalrevolution.blockentity.KineticBlockEntity;
 import dev.mechanicalrevolution.blockentity.ServerTicking;
 import dev.mechanicalrevolution.blockentity.Usable;
+import dev.mechanicalrevolution.network.WorldEffects;
 import dev.mechanicalrevolution.power.SteamBoiler;
 import dev.mechanicalrevolution.registry.ModBlockEntities;
 import dev.mechanicalrevolution.registry.ModItems;
@@ -125,7 +125,7 @@ public class SteamBoilerBlockEntity extends KineticBlockEntity implements Server
 
 			if (boiler.isVenting()) {
 				particles(level, ParticleTypes.CLOUD, 8);
-				level.playSound(null, worldPosition, ModSounds.STEAM, SoundSource.BLOCKS, 0.5F, 1.0F);
+				WorldEffects.sound(level, worldPosition, ModSounds.STEAM, 0.5, 1);
 			}
 
 			if (boiler.isLowOnWater() && burning) {
@@ -135,8 +135,7 @@ public class SteamBoilerBlockEntity extends KineticBlockEntity implements Server
 	}
 
 	private void particles(ServerLevel level, net.minecraft.core.particles.ParticleOptions type, int count) {
-		level.sendParticles(type, worldPosition.getX() + 0.5, worldPosition.getY() + 1.05, worldPosition.getZ() + 0.5, count,
-				0.2, 0.05, 0.2, 0.02);
+		WorldEffects.burst(level, worldPosition, 1.05, type, count, 0.2, 0.05, 0.02);
 	}
 
 	@Override

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "R": "mechanical_revolution:rubber",
+    "S": "mechanical_revolution:steel_shaft"
+  },
+  "pattern": [
+    "RRR",
+    "RSR",
+    "RRR"
+  ],
+  "result": {
+    "count": 2,
+    "id": "mechanical_revolution:drive_wheel"
+  }
+}

@@ -4,6 +4,8 @@ Every entry carries its Ukrainian and Russian texts, so nothing can be added wit
 """
 
 import content_aviation
+import content_decor
+import content_extras
 import content_guide
 import content_logistics
 import content_machines
@@ -11,7 +13,7 @@ import content_motion
 import content_power
 
 NAMESPACE = "mechanical_revolution"
-PARTS = (content_power, content_machines, content_logistics, content_motion, content_aviation, content_guide)
+PARTS = (content_power, content_machines, content_logistics, content_motion, content_aviation, content_extras, content_decor, content_guide)
 
 # id: (Ukrainian name, Russian name, Ukrainian explanation, Russian explanation)
 BLOCKS = {
@@ -140,6 +142,7 @@ ITEMS = {
 # Interface texts: key: (Ukrainian, Russian)
 INTERFACE = {
     f"itemGroup.{NAMESPACE}.main": ("Механічна революція", "Механическая революция"),
+    f"itemGroup.{NAMESPACE}.decor": ("Механічна революція: будівництво", "Механическая революция: строительство"),
     f"key.category.{NAMESPACE}.general": ("Механічна революція", "Механическая революция"),
     f"key.{NAMESPACE}.settings": ("Налаштування моду", "Настройки мода"),
     f"screen.{NAMESPACE}.settings.title": ("Механічна революція: налаштування", "Механическая революция: настройки"),
@@ -158,6 +161,12 @@ INTERFACE = {
     f"screen.{NAMESPACE}.settings.tilt.off": ("Нахил камери в польоті: вимкнено", "Наклон камеры в полёте: выключен"),
     f"screen.{NAMESPACE}.settings.tilt.hint": ("Картинка нахиляється разом з літаком. Вимкніть, якщо паморочиться в голові.",
                                                "Картинка наклоняется вместе с самолётом. Выключите, если кружится голова."),
+    f"screen.{NAMESPACE}.settings.volume": ("Гучність машин: %s %%", "Громкость машин: %s %%"),
+    f"screen.{NAMESPACE}.settings.volume.hint": ("Наскільки гучні машини, двигуни та літаки. Решта звуків гри не змінюється.",
+                                                 "Насколько громкие машины, двигатели и самолёты. Остальные звуки игры не меняются."),
+    f"screen.{NAMESPACE}.settings.particles": ("Частинки: %s %%", "Частицы: %s %%"),
+    f"screen.{NAMESPACE}.settings.particles.hint": ("Скільки іскор, пари й диму видно. Менше — швидше на слабкому комп'ютері.",
+                                                    "Сколько искр, пара и дыма видно. Меньше — быстрее на слабом компьютере."),
     f"screen.{NAMESPACE}.settings.done": ("Готово", "Готово"),
     f"message.{NAMESPACE}.lamp.normal": ("Світильник світить, коли є сигнал", "Светильник светит, когда есть сигнал"),
     f"message.{NAMESPACE}.lamp.inverted": ("Світильник світить, коли сигналу немає", "Светильник светит, когда сигнала нет"),

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "#": "#mechanical_revolution:painted_airframes",
+    "O": "#c:dyes/orange"
+  },
+  "pattern": [
+    "###",
+    "#O#",
+    "###"
+  ],
+  "result": {
+    "count": 8,
+    "id": "mechanical_revolution:orange_airframe"
+  }
+}

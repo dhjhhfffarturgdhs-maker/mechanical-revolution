@@ -6,10 +6,18 @@ import java.util.List;
 import java.util.function.Function;
 
 import net.minecraft.core.Registry;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.EquipmentSlotGroup;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
+import net.minecraft.world.item.equipment.EquipmentAssets;
+import net.minecraft.world.item.equipment.Equippable;
 
 import dev.mechanicalrevolution.MechanicalRevolution;
 import dev.mechanicalrevolution.item.ForgeHammerItem;
@@ -71,10 +79,23 @@ public final class ModItems {
 	public static final Item SAIL = register("sail");
 	public static final Item TACHOMETER = register("tachometer", Item::new, new Item.Properties().stacksTo(1));
 
+	/** Worn on the head it does the same as a tachometer in the hand. */
+	public static final Item GOGGLES = register("goggles", Item::new, new Item.Properties().stacksTo(1).component(DataComponents.EQUIPPABLE,
+			Equippable.builder(EquipmentSlot.HEAD).setAsset(ResourceKey.create(EquipmentAssets.ROOT_ID, MechanicalRevolution.id("goggles"))).build()));
+	/** Held in the second hand it lets players reach further. */
+	public static final Item REACH_EXTENDER = register("reach_extender", Item::new, new Item.Properties().stacksTo(1).component(
+			DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.builder()
+					.add(Attributes.BLOCK_INTERACTION_RANGE, reach("block_reach"), EquipmentSlotGroup.OFFHAND)
+					.add(Attributes.ENTITY_INTERACTION_RANGE, reach("entity_reach"), EquipmentSlotGroup.OFFHAND).build()));
+
 	public static final Item GUIDE_BOOK = register("guide_book", GuideBookItem::new, new Item.Properties().stacksTo(1));
 	public static final Item WELDER = register("welder", WelderItem::new, new Item.Properties().stacksTo(1));
 
 	private ModItems() {
+	}
+
+	private static AttributeModifier reach(String name) {
+		return new AttributeModifier(MechanicalRevolution.id(name), 3, AttributeModifier.Operation.ADD_VALUE);
 	}
 
 	private static Item register(String name) {

@@ -3,7 +3,6 @@ package dev.mechanicalrevolution.blockentity.machine;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -13,6 +12,7 @@ import net.minecraft.world.phys.AABB;
 
 import dev.mechanicalrevolution.block.kinetic.FacingKineticBlock;
 import dev.mechanicalrevolution.machine.MachineKind;
+import dev.mechanicalrevolution.network.WorldEffects;
 import dev.mechanicalrevolution.registry.ModBlockEntities;
 import dev.mechanicalrevolution.registry.ModSounds;
 
@@ -79,6 +79,6 @@ public class DrillBlockEntity extends MachineBlockEntity {
 
 	@Override
 	protected void showWork(ServerLevel level) {
-		level.playSound(null, worldPosition, ModSounds.GRIND, SoundSource.BLOCKS, 0.4F, 1.3F);
+		WorldEffects.sound(level, worldPosition, ModSounds.GRIND, 0.4, 1.3);
 	}
 }

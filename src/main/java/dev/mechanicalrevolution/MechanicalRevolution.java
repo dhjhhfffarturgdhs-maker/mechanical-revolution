@@ -11,6 +11,7 @@ import dev.mechanicalrevolution.fluid.ModFluids;
 import dev.mechanicalrevolution.kinetic.KineticWorld;
 import dev.mechanicalrevolution.network.ModNetworking;
 import dev.mechanicalrevolution.recipe.ModRecipes;
+import dev.mechanicalrevolution.registry.DecorBlocks;
 import dev.mechanicalrevolution.registry.ModBlockEntities;
 import dev.mechanicalrevolution.registry.ModBlocks;
 import dev.mechanicalrevolution.registry.ModComponents;
@@ -36,6 +37,7 @@ public final class MechanicalRevolution implements ModInitializer {
 		ModSounds.initialize();
 		ModComponents.initialize();
 		ModBlocks.initialize();
+		DecorBlocks.initialize();
 		ModFluids.initialize();
 		ModItems.initialize();
 		ModBlockEntities.initialize();

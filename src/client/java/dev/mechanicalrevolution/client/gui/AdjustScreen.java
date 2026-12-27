@@ -13,14 +13,17 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 
 import dev.mechanicalrevolution.MechanicalRevolution;
 import dev.mechanicalrevolution.blockentity.Adjustable;
+import dev.mechanicalrevolution.client.hud.Readings;
 import dev.mechanicalrevolution.network.AdjustPayload;
 import dev.mechanicalrevolution.network.ClientBridge;
 
-/** Small window with one slider, for example the speed of a motor. */
+/** Small window with one slider, for example the speed of a motor, and everything the instruments say about the block. */
 public final class AdjustScreen extends Screen {
 	private static final String KEY = "adjust." + MechanicalRevolution.MOD_ID + ".";
 	private static final int WIDTH = 236;
 	private static final int HEIGHT = 104;
+	/** Room for the readings, which can change their number while the window is open. */
+	private static final int READINGS_HEIGHT = 7 * Readings.LINE_HEIGHT + 8;
 
 	private final BlockPos pos;
 	private final Block block;
@@ -73,7 +76,7 @@ public final class AdjustScreen extends Screen {
 	}
 
 	private int top() {
-		return (height - HEIGHT) / 2;
+		return (height - HEIGHT - READINGS_HEIGHT) / 2;
 	}
 
 	@Override
@@ -93,9 +96,9 @@ public final class AdjustScreen extends Screen {
 		}
 
 		addRenderableWidget(Button.builder(Component.literal("?"), button -> ClientBridge.openGuide(
-				BuiltInRegistries.BLOCK.getKey(block).getPath())).bounds(left() + 12, top() + 76, 20, 20).build());
+				BuiltInRegistries.BLOCK.getKey(block).getPath())).bounds(left() + 12, top() + READINGS_HEIGHT + 76, 20, 20).build());
 		addRenderableWidget(Button.builder(Component.translatable(SettingsScreen.KEY + ".done"), button -> onClose())
-				.bounds(left() + WIDTH / 2 - 50, top() + 76, 100, 20).build());
+				.bounds(left() + WIDTH / 2 - 50, top() + READINGS_HEIGHT + 76, 100, 20).build());
 	}
 
 	private void send() {
@@ -124,13 +127,20 @@ public final class AdjustScreen extends Screen {
 
 	@Override
 	public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
-		Panels.plate(graphics, left(), top(), WIDTH, HEIGHT);
+		Panels.plate(graphics, left(), top(), WIDTH, HEIGHT + READINGS_HEIGHT);
 	}
 
 	@Override
 	public void render(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
 		super.render(graphics, mouseX, mouseY, delta);
 		graphics.drawCenteredString(font, title, width / 2, top() + 10, Panels.WHITE);
+		Readings readings = minecraft.level == null ? null : Readings.of(minecraft.level.getBlockEntity(pos));
+
+		if (readings != null) {
+			int y = top() + 76;
+			graphics.fill(left() + 12, y - 3, left() + WIDTH - 12, y - 2, Panels.DARK);
+			readings.draw(graphics, font, left() + 14, y + 2, WIDTH - 28);
+		}
 	}
 
 	@Override

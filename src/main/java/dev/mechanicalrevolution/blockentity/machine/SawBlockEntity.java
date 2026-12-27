@@ -9,13 +9,13 @@ import java.util.Set;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
 import dev.mechanicalrevolution.block.kinetic.FacingKineticBlock;
 import dev.mechanicalrevolution.machine.MachineKind;
+import dev.mechanicalrevolution.network.WorldEffects;
 import dev.mechanicalrevolution.registry.ModBlockEntities;
 import dev.mechanicalrevolution.registry.ModSounds;
 
@@ -70,7 +70,7 @@ public class SawBlockEntity extends ProcessingBlockEntity {
 	}
 
 	/** Collects all logs of a tree, or nothing when the logs have no leaves, because then they are probably a house. */
-	private static List<BlockPos> findTree(ServerLevel level, BlockPos trunk) {
+	public static List<BlockPos> findTree(ServerLevel level, BlockPos trunk) {
 		BlockState log = level.getBlockState(trunk);
 
 		if (!log.is(BlockTags.LOGS)) {
@@ -109,7 +109,7 @@ public class SawBlockEntity extends ProcessingBlockEntity {
 		if (tree.isEmpty()) {
 			super.showWork(level);
 		} else {
-			level.playSound(null, worldPosition, ModSounds.SAW, SoundSource.BLOCKS, 0.6F, 0.9F);
+			WorldEffects.sound(level, worldPosition, ModSounds.SAW, 0.6, 0.9);
 		}
 	}
 }

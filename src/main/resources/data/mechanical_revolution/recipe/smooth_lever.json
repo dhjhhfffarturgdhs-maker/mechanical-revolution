@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "L": "minecraft:lever",
+    "D": "#c:dusts/redstone",
+    "G": "mechanical_revolution:steel_gear",
+    "P": "#c:plates/steel"
+  },
+  "pattern": [
+    " L ",
+    "DGD",
+    "PPP"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mechanical_revolution:smooth_lever"
+  }
+}

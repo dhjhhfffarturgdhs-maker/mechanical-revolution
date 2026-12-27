@@ -31,6 +31,7 @@ import net.fabricmc.fabric.api.transfer.v1.transaction.Transaction;
 import dev.mechanicalrevolution.block.PowerCableBlock;
 import dev.mechanicalrevolution.block.fluid.PipeBlock;
 import dev.mechanicalrevolution.block.fluid.PumpBlock;
+import dev.mechanicalrevolution.blockentity.Adjustable;
 import dev.mechanicalrevolution.blockentity.Inspectable;
 import dev.mechanicalrevolution.blockentity.KineticBlockEntity;
 import dev.mechanicalrevolution.blockentity.ServerTicking;
@@ -43,7 +44,7 @@ import dev.mechanicalrevolution.registry.ModBlockEntities;
  * Sucks liquid out of tanks, pipes or open water behind it and presses it through the pipes in front. The speed decides
  * both the amount and the pressure: water for a high tower needs a fast pump.
  */
-public class PumpBlockEntity extends KineticBlockEntity implements ServerTicking, Inspectable {
+public class PumpBlockEntity extends KineticBlockEntity implements ServerTicking, Inspectable, Adjustable {
 	private static final double BAR_PER_RPM = 3.0 / 128;
 	private static final double MILLIBUCKETS_PER_REVOLUTION = 40;
 	private static final double SUCTION = 0.8;
@@ -58,6 +59,8 @@ public class PumpBlockEntity extends KineticBlockEntity implements ServerTicking
 	private PipeSearch.Result<BlockPos> outlet = new PipeSearch.Result<>(List.of(), List.of());
 	private FluidVariant liquid = FluidVariant.blank();
 	private double flow;
+	/** Share of the possible amount the player wants, in percent. */
+	private int limit = 100;
 	private double unusedDroplets;
 	private int cooldown;
 
@@ -68,6 +71,37 @@ public class PumpBlockEntity extends KineticBlockEntity implements ServerTicking
 	@Override
 	public MechanicalLoad mechanicalLoad() {
 		return load;
+	}
+
+	@Override
+	public int minValue() {
+		return 10;
+	}
+
+	@Override
+	public int maxValue() {
+		return 100;
+	}
+
+	@Override
+	public int valueStep() {
+		return 10;
+	}
+
+	@Override
+	public int value() {
+		return limit;
+	}
+
+	@Override
+	public void setValue(int value) {
+		limit = value;
+		sync();
+	}
+
+	@Override
+	public String valueName() {
+		return "flow_limit";
 	}
 
 	private boolean isPumping() {
@@ -91,7 +125,7 @@ public class PumpBlockEntity extends KineticBlockEntity implements ServerTicking
 		}
 
 		double droplets = Math.abs(rpm()) / 1200 * MILLIBUCKETS_PER_REVOLUTION * FluidConstants.BUCKET / 1000
-				* ServerConfig.get().get(ServerConfig.Option.FLUID_FLOW) + unusedDroplets;
+				* ServerConfig.get().get(ServerConfig.Option.FLUID_FLOW) * limit / 100 + unusedDroplets;
 		long whole = (long) droplets;
 		unusedDroplets = Math.min(1, droplets - whole);
 
@@ -309,6 +343,10 @@ public class PumpBlockEntity extends KineticBlockEntity implements ServerTicking
 		}
 
 		lines.accept("pressure", String.format(Locale.ROOT, "%.1f", pressure()));
+
+		if (limit < 100) {
+			lines.accept("flow_limit", Integer.toString(limit));
+		}
 	}
 
 	@Override
@@ -316,6 +354,7 @@ public class PumpBlockEntity extends KineticBlockEntity implements ServerTicking
 		super.saveAdditional(output);
 		output.store("Liquid", FluidVariant.CODEC, liquid);
 		output.putDouble("Flow", flow);
+		output.putInt("Limit", limit);
 	}
 
 	@Override
@@ -323,5 +362,6 @@ public class PumpBlockEntity extends KineticBlockEntity implements ServerTicking
 		super.loadAdditional(input);
 		liquid = input.read("Liquid", FluidVariant.CODEC).orElse(FluidVariant.blank());
 		flow = input.getDoubleOr("Flow", 0);
+		limit = input.getIntOr("Limit", 100);
 	}
 }

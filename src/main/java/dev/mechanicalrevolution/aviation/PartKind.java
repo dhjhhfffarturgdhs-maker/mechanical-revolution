@@ -22,6 +22,7 @@ public enum PartKind {
 	TAIL_ROTOR(15, 0.1, 0.1),
 	LANDING_GEAR(15, 0.08, 0.1),
 	LANDING_SKID(6, 0.05, 0.1),
+	DRIVE_WHEEL(35, 0.1, 0.3),
 	PONTOON(20, 0.12, 0.4),
 	FUEL_TANK(15, 0.15, 0.5),
 	ENVELOPE(1.2, 0.12, 0.3),
@@ -70,8 +71,13 @@ public enum PartKind {
 		return this == TAIL_FIN || this == RUDDER;
 	}
 
-	/** Whether the leading edge or the front of the part has to point forward. */
-	boolean needsDirection() {
-		return isHorizontalSurface() || isVerticalSurface() || this == LANDING_GEAR || this == PONTOON;
+	/** Whether a part that points in this direction, seen from the vehicle, does its work. */
+	boolean isAligned(Blueprint.Cell front) {
+		if (this == DRIVE_WHEEL) {
+			// Driven wheels look the same from both sides.
+			return front.z() != 0;
+		}
+
+		return !(isHorizontalSurface() || isVerticalSurface() || this == LANDING_GEAR || this == PONTOON) || front.z() > 0;
 	}
 }

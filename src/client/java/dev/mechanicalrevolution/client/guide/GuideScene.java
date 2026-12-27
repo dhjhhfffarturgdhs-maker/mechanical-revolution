@@ -48,6 +48,7 @@ final class GuideScene {
 
 	private final List<Placed> blocks = new ArrayList<>();
 	private final Map<BlockPos, BlockState> states = new HashMap<>();
+	private final Map<BlockPos, BlockEntity> entities = new HashMap<>();
 	private final float turn;
 	private BlockPos min = BlockPos.ZERO;
 	private BlockPos max = BlockPos.ZERO;
@@ -130,6 +131,10 @@ final class GuideScene {
 		max = first ? pos : new BlockPos(Math.max(max.getX(), pos.getX()), Math.max(max.getY(), pos.getY()), Math.max(max.getZ(), pos.getZ()));
 		blocks.add(placed);
 		states.put(pos, placed.state);
+
+		if (placed.blockEntity != null) {
+			entities.put(pos, placed.blockEntity);
+		}
 	}
 
 	/** Whether a block is surrounded by full ones on all sides, like most of an airship's envelope. */
@@ -145,6 +150,10 @@ final class GuideScene {
 
 	BlockState stateAt(BlockPos pos) {
 		return states.getOrDefault(pos, Blocks.AIR.defaultBlockState());
+	}
+
+	@Nullable BlockEntity blockEntityAt(BlockPos pos) {
+		return entities.get(pos);
 	}
 
 	/** Moves everything that is not moved by a shaft: propellers, items on belts and arms. */

@@ -12,6 +12,8 @@ public final class ModNetworking {
 		PayloadTypeRegistry.playS2C().register(KineticPayloads.Speeds.TYPE, KineticPayloads.Speeds.CODEC);
 		PayloadTypeRegistry.playS2C().register(KineticPayloads.Structure.TYPE, KineticPayloads.Structure.CODEC);
 		PayloadTypeRegistry.playS2C().register(KineticPayloads.Gone.TYPE, KineticPayloads.Gone.CODEC);
+		PayloadTypeRegistry.playS2C().register(EffectPayloads.Noise.TYPE, EffectPayloads.Noise.CODEC);
+		PayloadTypeRegistry.playS2C().register(EffectPayloads.Burst.TYPE, EffectPayloads.Burst.CODEC);
 		PayloadTypeRegistry.playC2S().register(AdjustPayload.TYPE, AdjustPayload.CODEC);
 		PayloadTypeRegistry.playS2C().register(AircraftPayloads.State.TYPE, AircraftPayloads.State.CODEC);
 		PayloadTypeRegistry.playS2C().register(AircraftPayloads.Report.TYPE, AircraftPayloads.Report.CODEC);

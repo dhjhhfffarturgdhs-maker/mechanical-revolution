@@ -25,6 +25,7 @@ import net.minecraft.world.level.block.state.BlockState;
 
 import dev.mechanicalrevolution.block.MovingPartBlock;
 import dev.mechanicalrevolution.block.MovingPartBlock.Part;
+import dev.mechanicalrevolution.client.hud.Readings;
 import dev.mechanicalrevolution.registry.ModBlocks;
 
 /** The moving parts of one block with their places for a single frame. Lengths are in blocks, angles in radians. */
@@ -41,19 +42,28 @@ public final class PartCollector {
 	}
 
 	private final Function<BlockPos, BlockState> surroundings;
+	private final Function<BlockPos, BlockEntity> neighbours;
 	private final List<Placed> parts = new ArrayList<>();
 	private final List<PlacedItem> items = new ArrayList<>();
 	private final List<PlacedText> texts = new ArrayList<>();
 
 	public PartCollector() {
-		this(pos -> Blocks.AIR.defaultBlockState());
+		this(pos -> Blocks.AIR.defaultBlockState(), pos -> null);
 	}
 
 	/**
 	 * @param surroundings finds the neighbours of blocks that belong to no world
+	 * @param neighbours   the same for their block entities
 	 */
-	public PartCollector(Function<BlockPos, BlockState> surroundings) {
+	public PartCollector(Function<BlockPos, BlockState> surroundings, Function<BlockPos, BlockEntity> neighbours) {
 		this.surroundings = surroundings;
+		this.neighbours = neighbours;
+	}
+
+	/** What instruments would say about a block that belongs to no world. */
+	List<Readings.Line> example(BlockPos pos) {
+		Readings readings = Readings.of(neighbours.apply(pos));
+		return readings == null ? List.of() : readings.lines();
 	}
 
 	/** The block next to another one, for parts that connect neighbours. */

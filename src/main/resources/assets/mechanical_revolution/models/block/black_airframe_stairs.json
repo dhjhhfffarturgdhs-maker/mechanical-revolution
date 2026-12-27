@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/stairs",
+  "textures": {
+    "bottom": "mechanical_revolution:block/black_airframe",
+    "top": "mechanical_revolution:block/black_airframe",
+    "side": "mechanical_revolution:block/black_airframe"
+  }
+}

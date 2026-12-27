@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "N": "#c:nuggets/zinc",
+    "R": "#c:rods/steel"
+  },
+  "pattern": [
+    "NRN",
+    "NRN"
+  ],
+  "result": {
+    "count": 6,
+    "id": "mechanical_revolution:mesh_fence"
+  }
+}

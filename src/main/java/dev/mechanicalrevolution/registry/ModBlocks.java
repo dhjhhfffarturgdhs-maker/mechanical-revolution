@@ -50,12 +50,19 @@ import dev.mechanicalrevolution.block.kinetic.MachineBlock;
 import dev.mechanicalrevolution.block.kinetic.RotationSensorBlock;
 import dev.mechanicalrevolution.block.kinetic.SwitchedAxleBlock;
 import dev.mechanicalrevolution.block.kinetic.WaterWheelBlock;
+import dev.mechanicalrevolution.block.logistics.ChuteBlock;
+import dev.mechanicalrevolution.block.logistics.ContainerBlock;
 import dev.mechanicalrevolution.block.logistics.ConveyorBlock;
 import dev.mechanicalrevolution.block.logistics.CrateBlock;
 import dev.mechanicalrevolution.block.logistics.JunctionBlock;
 import dev.mechanicalrevolution.block.logistics.TransferBlock;
 import dev.mechanicalrevolution.block.motion.LiftCallerBlock;
 import dev.mechanicalrevolution.block.motion.MoverBlock;
+import dev.mechanicalrevolution.block.redstone.DisplayBoardBlock;
+import dev.mechanicalrevolution.block.redstone.RadioLinkBlock;
+import dev.mechanicalrevolution.block.redstone.SmoothLeverBlock;
+import dev.mechanicalrevolution.block.redstone.TimerRelayBlock;
+import dev.mechanicalrevolution.block.redstone.ToggleLatchBlock;
 import dev.mechanicalrevolution.item.ArmItem;
 import dev.mechanicalrevolution.kinetic.GearSize;
 import dev.mechanicalrevolution.mechanics.MechanicalSpec;
@@ -168,6 +175,16 @@ public final class ModBlocks {
 	public static final Block FAN = machine("fan", () -> ModBlockEntities.FAN,
 			MachineBlock.Design.of(4, 0.5, MachineBlock.Axle.BACK).withAnimation());
 
+	// Redstone
+	public static final Block RADIO_LINK = register("radio_link", properties -> new RadioLinkBlock(properties,
+			() -> ModBlockEntities.RADIO_LINK), device());
+	public static final Block TIMER_RELAY = register("timer_relay", TimerRelayBlock::new, device());
+	public static final Block TOGGLE_LATCH = register("toggle_latch", ToggleLatchBlock::new, device());
+	public static final Block SMOOTH_LEVER = register("smooth_lever", properties -> new SmoothLeverBlock(properties,
+			() -> ModBlockEntities.SHOWN), device());
+	public static final Block DISPLAY_BOARD = register("display_board", properties -> new DisplayBoardBlock(properties,
+			() -> ModBlockEntities.SHOWN), device());
+
 	// Conveyors and automation
 	public static final Block CONVEYOR = register("conveyor",
 			properties -> new ConveyorBlock(properties, () -> ModBlockEntities.CONVEYOR), machine());
@@ -179,6 +196,11 @@ public final class ModBlocks {
 	public static final Block COLLECTOR = transfer("collector", TransferBlock.Kind.COLLECTOR);
 	public static final Block CRATE = register("crate", properties -> new CrateBlock(properties, () -> ModBlockEntities.CRATE),
 			wooden().strength(2.5F, 6.0F));
+	public static final Block STEEL_CONTAINER = register("steel_container", properties -> new ContainerBlock(properties,
+			() -> ModBlockEntities.STEEL_CONTAINER), machine());
+	public static final Block CHUTE = register("chute", properties -> new ChuteBlock(properties, () -> ModBlockEntities.CHUTE), machine());
+	public static final Block CATAPULT = machine("catapult", () -> ModBlockEntities.CATAPULT,
+			MachineBlock.Design.of(3, 1.0, MachineBlock.Axle.CROSS).upright().withAnimation());
 	public static final Block MECHANICAL_ARM = register("mechanical_arm", properties -> new MachineBlock(properties,
 			() -> ModBlockEntities.MECHANICAL_ARM, MachineBlock.Design.of(3, 1.0, MachineBlock.Axle.CROSS).upright().withAnimation()),
 			machine(), ArmItem::new);
@@ -227,6 +249,7 @@ public final class ModBlocks {
 	public static final Block LARGE_MAIN_ROTOR = hub("large_main_rotor", PartKind.LARGE_MAIN_ROTOR);
 	public static final Block TAIL_ROTOR = hub("tail_rotor", PartKind.TAIL_ROTOR);
 	public static final Block LANDING_GEAR = hinged("landing_gear", PartKind.LANDING_GEAR, Block.box(5, 0, 3, 11, 16, 13));
+	public static final Block DRIVE_WHEEL = hinged("drive_wheel", PartKind.DRIVE_WHEEL, Block.box(2, 0, 0, 14, 16, 16));
 	public static final Block LANDING_SKID = directed("landing_skid", PartKind.LANDING_SKID, Block.box(6, 0, 0, 10, 16, 16));
 	public static final Block PONTOON = directed("pontoon", PartKind.PONTOON, Block.box(2, 0, 0, 14, 16, 16));
 	public static final Block AIRCRAFT_TANK = register("aircraft_tank", AircraftTankBlock::new, hull().noOcclusion());
@@ -245,6 +268,10 @@ public final class ModBlocks {
 	private static BlockBehaviour.Properties machine() {
 		return BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY).strength(3.0F, 6.0F).sound(SoundType.METAL)
 				.noOcclusion();
+	}
+
+	private static BlockBehaviour.Properties device() {
+		return BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(1.0F, 3.0F).sound(SoundType.METAL).noOcclusion();
 	}
 
 	private static BlockBehaviour.Properties wooden() {
@@ -348,12 +375,17 @@ public final class ModBlocks {
 
 	private static Block register(String name, Function<BlockBehaviour.Properties, Block> factory,
 			BlockBehaviour.Properties properties, BiFunction<Block, Item.Properties, Item> itemFactory) {
+		Block block = registerWithItem(name, factory, properties, itemFactory);
+		ALL.add(block);
+		return block;
+	}
+
+	static Block registerWithItem(String name, Function<BlockBehaviour.Properties, Block> factory,
+			BlockBehaviour.Properties properties, BiFunction<Block, Item.Properties, Item> itemFactory) {
 		Block block = registerWithoutItem(name, factory, properties);
 		ResourceKey<Item> itemKey = ResourceKey.create(Registries.ITEM, MechanicalRevolution.id(name));
 		Item.Properties itemProperties = new Item.Properties().setId(itemKey).useBlockDescriptionPrefix();
 		Registry.register(BuiltInRegistries.ITEM, itemKey, itemFactory.apply(block, itemProperties));
-
-		ALL.add(block);
 		return block;
 	}
 
@@ -363,7 +395,7 @@ public final class ModBlocks {
 		return Registry.register(BuiltInRegistries.BLOCK, key, factory.apply(properties.setId(key)));
 	}
 
-	/** All blocks of the mod that players can have as an item. */
+	/** All machines and materials that players can have as an item. Decoration is listed in {@link DecorBlocks}. */
 	public static List<Block> all() {
 		return Collections.unmodifiableList(ALL);
 	}

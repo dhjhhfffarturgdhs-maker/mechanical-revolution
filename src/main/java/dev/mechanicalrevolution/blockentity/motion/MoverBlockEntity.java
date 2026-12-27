@@ -12,7 +12,6 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
@@ -29,6 +28,7 @@ import dev.mechanicalrevolution.entity.ContraptionEntity;
 import dev.mechanicalrevolution.mechanics.MechanicalLoad;
 import dev.mechanicalrevolution.motion.MovingFrame;
 import dev.mechanicalrevolution.motion.StructureAssembler;
+import dev.mechanicalrevolution.network.WorldEffects;
 import dev.mechanicalrevolution.registry.ModSounds;
 
 /**
@@ -192,7 +192,7 @@ public abstract class MoverBlockEntity extends KineticBlockEntity
 		movedBlocks = outcome.structure().size();
 		started();
 		contraption.place(frame(position));
-		level.playSound(null, worldPosition, ModSounds.CLUNK, SoundSource.BLOCKS, 0.7F, 0.7F);
+		WorldEffects.sound(level, worldPosition, ModSounds.CLUNK, 0.7, 0.7);
 		sync();
 	}
 
@@ -204,7 +204,7 @@ public abstract class MoverBlockEntity extends KineticBlockEntity
 	protected void settle(ServerLevel level, BlockPos place, int quarters) {
 		if (contraption != null) {
 			contraption.settle(place, quarters);
-			level.playSound(null, worldPosition, ModSounds.CLUNK, SoundSource.BLOCKS, 0.7F, 0.9F);
+			WorldEffects.sound(level, worldPosition, ModSounds.CLUNK, 0.7, 0.9);
 		}
 
 		forget();

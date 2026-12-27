@@ -31,9 +31,10 @@ public record AircraftDesign(MassProperties structure, List<AeroSurface.Shape> s
 	 * An engine and the indices of the propellers and rotors it turns.
 	 *
 	 * @param inertia moment of inertia of the moving engine parts in kg·m²
+	 * @param wheels  whether it drives the wheels
 	 */
 	public record EngineMount(CombustionEngine.Design design, double inertia, List<Integer> propellers,
-			List<Integer> rotors) {
+			List<Integer> rotors, boolean wheels) {
 	}
 
 	/**
@@ -43,8 +44,14 @@ public record AircraftDesign(MassProperties structure, List<AeroSurface.Shape> s
 	 * @param travel   how far the suspension can move in blocks
 	 * @param rolling  rolling resistance; about 0.03 for wheels, 0.6 for skids
 	 * @param steered  whether it follows the pedals
+	 * @param radius   how far the tyre reaches ahead, so that it climbs steps; 0 for small wheels that just bump into them
+	 * @param driven   whether engines for wheels can turn it
 	 */
-	public record Wheel(Vector3 position, double travel, double rolling, boolean steered) {
+	public record Wheel(Vector3 position, double travel, double rolling, boolean steered, double radius, boolean driven) {
+		/** A simple wheel or skid. */
+		public Wheel(Vector3 position, double travel, double rolling, boolean steered) {
+			this(position, travel, rolling, steered, 0.0, false);
+		}
 	}
 
 	/**
@@ -104,6 +111,11 @@ public record AircraftDesign(MassProperties structure, List<AeroSurface.Shape> s
 		return !gasCells.isEmpty() && !isRotorcraft();
 	}
 
+	/** Whether it drives on wheels and has nothing to fly or swim with. */
+	public boolean isGroundVehicle() {
+		return engines.stream().anyMatch(EngineMount::wheels) && propellers.isEmpty() && rotors.isEmpty() && gasCells.isEmpty();
+	}
+
 	/** Mass in kg that the gas can carry at sea level. */
 	public double buoyancy() {
 		return gasCells.stream().mapToDouble(cell -> cell.volume() * cell.liftPerCubic()).sum();
@@ -138,6 +150,12 @@ public record AircraftDesign(MassProperties structure, List<AeroSurface.Shape> s
 		private final List<Vector3> corners = new ArrayList<>();
 		private Tank tank = Tank.NONE;
 		private Vector3 dragArea = Vector3.ZERO;
+
+		/** Adds a part that is not a part of the hull, because it gives way when it touches the ground. */
+		public Builder softBody(double partMass, Vector3 position, Vector3 size) {
+			mass.add(partMass, position, size);
+			return this;
+		}
 
 		/** Adds a solid part. */
 		public Builder body(double partMass, Vector3 position, Vector3 size) {
@@ -177,7 +195,7 @@ public record AircraftDesign(MassProperties structure, List<AeroSurface.Shape> s
 				propellers.add(propeller);
 			}
 
-			engines.add(new EngineMount(design, inertia, indices, List.of()));
+			engines.add(new EngineMount(design, inertia, indices, List.of(), false));
 			return this;
 		}
 
@@ -195,7 +213,13 @@ public record AircraftDesign(MassProperties structure, List<AeroSurface.Shape> s
 				rotors.add(rotor);
 			}
 
-			engines.add(new EngineMount(design, inertia, List.of(), indices));
+			engines.add(new EngineMount(design, inertia, List.of(), indices, false));
+			return this;
+		}
+
+		/** Adds an engine that turns all driven wheels. */
+		public Builder wheelEngine(CombustionEngine.Design design, double inertia) {
+			engines.add(new EngineMount(design, inertia, List.of(), List.of(), true));
 			return this;
 		}
 

@@ -15,7 +15,8 @@ final class BuiltAircraft {
 			Map.entry('E', PartKind.PISTON_ENGINE), Map.entry('X', PartKind.TURBINE_ENGINE), Map.entry('p', PartKind.PROPELLER),
 			Map.entry('P', PartKind.LARGE_PROPELLER), Map.entry('M', PartKind.MAIN_ROTOR), Map.entry('L', PartKind.LARGE_MAIN_ROTOR),
 			Map.entry('t', PartKind.TAIL_ROTOR), Map.entry('o', PartKind.LANDING_GEAR), Map.entry('=', PartKind.LANDING_SKID),
-			Map.entry('u', PartKind.PONTOON), Map.entry('f', PartKind.FUEL_TANK), Map.entry('B', PartKind.ENVELOPE), Map.entry('K', PartKind.CARGO));
+			Map.entry('u', PartKind.PONTOON), Map.entry('f', PartKind.FUEL_TANK), Map.entry('B', PartKind.ENVELOPE), Map.entry('K', PartKind.CARGO),
+			Map.entry('O', PartKind.DRIVE_WHEEL));
 
 	private final List<Component> parts = new ArrayList<>();
 
@@ -116,6 +117,22 @@ final class BuiltAircraft {
 				.layer(1, 4, "X", " ", " ", " ", " ", " ", " ", " ", "X")
 				.layer(2, 4, "M", " ", " ", " ", " ", " ", " ", " ", "M")
 				.layer(-1, 4, "o o", "   ", "   ", "   ", "   ", "   ", "   ", "   ", "o o");
+	}
+
+	/** A small open car with one engine on four wheels. */
+	static BuiltAircraft car() {
+		return new BuiltAircraft().layer(0, 2, "#E#", "#f#", "#C#", "###", "#S#").layer(-1, 2, "O O", "   ", "   ", "   ", "O O");
+	}
+
+	/** A heavy truck with six wheels and a turbine. */
+	static BuiltAircraft truck() {
+		return new BuiltAircraft().layer(0, 2, "#C#", "#X#", "#f#", "KKK", "KKK", "KKK", "KKK")
+				.layer(-1, 2, "O#O", " # ", " # ", " # ", "O#O", " # ", "O#O");
+	}
+
+	/** A flat boat on six pontoons with a propeller at the stern. */
+	static BuiltAircraft boat() {
+		return new BuiltAircraft().layer(0, 3, " # ", "#C#", "#S#", "#f#", "###", " # ").layer(1, -1, "E", "p").layer(-1, 3, "u u", "u u", "   ", "   ", "u u", "u u");
 	}
 
 	/** A hollow envelope of 7 by 5 by 13 blocks with a small gondola and two engines at its sides. */

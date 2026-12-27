@@ -5,7 +5,6 @@ import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
@@ -22,6 +21,7 @@ import net.fabricmc.fabric.api.entity.FakePlayer;
 import dev.mechanicalrevolution.block.kinetic.FacingKineticBlock;
 import dev.mechanicalrevolution.blockentity.RedstoneListener;
 import dev.mechanicalrevolution.machine.MachineKind;
+import dev.mechanicalrevolution.network.WorldEffects;
 import dev.mechanicalrevolution.registry.ModBlockEntities;
 import dev.mechanicalrevolution.registry.ModSounds;
 
@@ -91,7 +91,7 @@ public class DeployerBlockEntity extends MachineBlockEntity implements RedstoneL
 		setItem(0, hand.getMainHandItem());
 		hand.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
 		collect(level, hand);
-		level.playSound(null, worldPosition, ModSounds.CLUNK, SoundSource.BLOCKS, 0.3F, 1.5F);
+		WorldEffects.sound(level, worldPosition, ModSounds.CLUNK, 0.3, 1.5);
 	}
 
 	private static void hit(ServerLevel level, FakePlayer hand, BlockPos target) {

@@ -170,6 +170,15 @@
     },
     "part=wheel": {
       "model": "mechanical_revolution:block/moving/wheel"
+    },
+    "part=smooth_handle": {
+      "model": "mechanical_revolution:block/moving/smooth_handle"
+    },
+    "part=catapult_arm": {
+      "model": "mechanical_revolution:block/moving/catapult_arm"
+    },
+    "part=drive_wheel": {
+      "model": "mechanical_revolution:block/moving/drive_wheel"
     }
   }
 }

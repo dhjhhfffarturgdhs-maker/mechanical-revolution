@@ -11,6 +11,7 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.loader.api.FabricLoader;
 
 import dev.mechanicalrevolution.MechanicalRevolution;
+import dev.mechanicalrevolution.client.effect.EffectPlayer;
 import dev.mechanicalrevolution.client.flight.FlightCamera;
 import dev.mechanicalrevolution.client.flight.PilotInput;
 import dev.mechanicalrevolution.client.gui.AdjustScreen;
@@ -53,6 +54,7 @@ public final class MechanicalRevolutionClient implements ClientModInitializer {
 		SettingsAccess.initialize();
 		ClientKinetics.initialize();
 		BlockRenderers.initialize();
+		EffectPlayer.initialize();
 		EngineerHud.initialize();
 		PilotInput.initialize();
 		FlightHud.initialize();

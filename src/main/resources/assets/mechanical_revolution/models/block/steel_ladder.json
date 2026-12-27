@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/ladder",
+  "textures": {
+    "texture": "mechanical_revolution:block/steel_ladder",
+    "particle": "mechanical_revolution:block/steel_ladder"
+  }
+}

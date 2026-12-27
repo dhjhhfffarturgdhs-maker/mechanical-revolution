@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/inner_stairs",
+  "textures": {
+    "bottom": "mechanical_revolution:block/lime_airframe",
+    "top": "mechanical_revolution:block/lime_airframe",
+    "side": "mechanical_revolution:block/lime_airframe"
+  }
+}

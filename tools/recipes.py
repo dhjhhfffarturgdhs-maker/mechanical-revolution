@@ -58,6 +58,29 @@ def power(g):
              unlocked_by=own("copper_coil"))
 
 
+def extras(g):
+    """Redstone devices, containers, equipment and driven wheels."""
+    own = g.own
+    plate, rod, redstone = "#c:plates/steel", own("steel_rod"), "#c:dusts/redstone"
+    shaft, brass = own("steel_shaft"), "#c:plates/brass"
+
+    g.shaped("radio_link", 1, ["  R", " C ", "PUP"], {"R": rod, "C": own("copper_coil"), "P": brass, "U": own("control_unit")}, "redstone",
+             unlocked_by=own("control_unit"))
+    g.shaped("timer_relay", 1, ["DGD", "PPP"], {"D": redstone, "G": own("brass_gear"), "P": plate}, "redstone", unlocked_by=own("brass_gear"))
+    g.shaped("toggle_latch", 1, ["DCD", "PPP"], {"D": redstone, "C": own("copper_wire"), "P": plate}, "redstone", unlocked_by=own("copper_wire"))
+    g.shaped("smooth_lever", 1, [" L ", "DGD", "PPP"], {"L": "minecraft:lever", "D": redstone, "G": own("steel_gear"), "P": plate}, "redstone",
+             unlocked_by=own("steel_gear"))
+    g.shaped("display_board", 1, ["GGG", "DUD", "PPP"], {"G": "#c:glass_panes", "D": redstone, "U": own("control_unit"), "P": brass}, "redstone",
+             unlocked_by=own("control_unit"))
+    g.shaped("chute", 2, ["P P", "P P", " P "], {"P": "#c:plates/iron"}, unlocked_by="#c:plates/iron")
+    g.shaped("steel_container", 1, ["PPP", "PCP", "PPP"], {"P": plate, "C": own("crate")}, unlocked_by=own("crate"))
+    g.shaped("catapult", 1, ["PPP", "GSG", "RCR"], {"P": plate, "G": own("steel_gear"), "S": shaft, "R": rod, "C": own("copper_casing")},
+             unlocked_by=own("copper_casing"))
+    g.shaped("drive_wheel", 2, ["RRR", "RSR", "RRR"], {"R": own("rubber"), "S": shaft}, unlocked_by=own("rubber"))
+    g.shaped("goggles", 1, ["LBL", "GBG"], {"L": "#c:leathers", "B": brass, "G": "#c:glass_panes"}, "equipment", unlocked_by=brass)
+    g.shaped("reach_extender", 1, [" BG", " RB", "R  "], {"B": brass, "G": own("brass_gear"), "R": rod}, "equipment", unlocked_by=own("brass_gear"))
+
+
 def guide(g):
     g.shapeless("guide_book", 1, ["minecraft:book", "#c:ingots/copper"], "equipment", unlocked_by="#c:ingots/copper")
 

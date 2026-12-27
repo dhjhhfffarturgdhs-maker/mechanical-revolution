@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "D": "#c:dusts/redstone",
+    "C": "mechanical_revolution:copper_wire",
+    "P": "#c:plates/steel"
+  },
+  "pattern": [
+    "DCD",
+    "PPP"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mechanical_revolution:toggle_latch"
+  }
+}

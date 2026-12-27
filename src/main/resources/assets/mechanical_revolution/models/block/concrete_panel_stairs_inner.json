@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/inner_stairs",
+  "textures": {
+    "bottom": "mechanical_revolution:block/concrete_panel",
+    "top": "mechanical_revolution:block/concrete_panel",
+    "side": "mechanical_revolution:block/concrete_panel"
+  }
+}

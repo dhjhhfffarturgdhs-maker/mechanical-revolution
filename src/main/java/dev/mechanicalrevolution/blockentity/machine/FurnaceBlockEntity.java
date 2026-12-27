@@ -20,6 +20,7 @@ import net.minecraft.world.level.storage.ValueOutput;
 
 import dev.mechanicalrevolution.blockentity.FuelBurner;
 import dev.mechanicalrevolution.machine.MachineKind;
+import dev.mechanicalrevolution.network.WorldEffects;
 import dev.mechanicalrevolution.recipe.MachineRecipe;
 import dev.mechanicalrevolution.registry.ModBlockEntities;
 
@@ -96,8 +97,7 @@ public class FurnaceBlockEntity extends ProcessingBlockEntity {
 		super.showWork(level);
 
 		if (burner.isBurning()) {
-			level.sendParticles(ParticleTypes.LARGE_SMOKE, worldPosition.getX() + 0.5, worldPosition.getY() + 1.1,
-					worldPosition.getZ() + 0.5, 2, 0.1, 0.05, 0.1, 0.01);
+			WorldEffects.burst(level, worldPosition, 1.1, ParticleTypes.LARGE_SMOKE, 2, 0.1, 0.05, 0.01);
 		}
 	}
 

@@ -73,7 +73,7 @@ final class SceneRenderer extends PictureInPictureRenderer<SceneState> {
 			}
 
 			if (placed.blockEntity() != null) {
-				PartCollector parts = new PartCollector(scene::stateAt);
+				PartCollector parts = new PartCollector(scene::stateAt, scene::blockEntityAt);
 				MovingPartRenderer.collect(placed.blockEntity(), 1, parts);
 				parts.submit(poseStack, storage, LightTexture.FULL_BRIGHT);
 			}

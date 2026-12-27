@@ -54,15 +54,50 @@ def resolve(textures, name):
     return name
 
 
+def boxes(*corners_of_boxes, sides=lambda face: "#all"):
+    return [{"from": list(a), "to": list(b), "faces": {face: {"texture": sides(face)} for face in SHADES}} for a, b in corners_of_boxes]
+
+
+def three_sides(face):
+    return {"up": "#top", "down": "#bottom"}.get(face, "#side")
+
+
+# Simple stand-ins for the shapes that Minecraft itself provides, keyed by the end of their path.
+FULL, HALF = ((0, 0, 0), (16, 16, 16)), ((0, 0, 0), (16, 8, 16))
+VANILLA_SHAPES = {
+    "cube_all": lambda: boxes(FULL),
+    "cube_column": lambda: boxes(FULL, sides=lambda face: "#end" if face in ("up", "down") else "#side"),
+    "cube_bottom_top": lambda: boxes(FULL, sides=three_sides),
+    "orientable": lambda: boxes(FULL, sides=lambda face: {"up": "#top", "down": "#top", "north": "#front"}.get(face, "#side")),
+    "slab": lambda: boxes(HALF, sides=three_sides),
+    "slab_top": lambda: boxes(((0, 8, 0), (16, 16, 16)), sides=three_sides),
+    "stairs": lambda: boxes(HALF, ((8, 8, 0), (16, 16, 16)), sides=three_sides),
+    "inner_stairs": lambda: boxes(HALF, ((8, 8, 0), (16, 16, 16)), ((0, 8, 8), (8, 16, 16)), sides=three_sides),
+    "outer_stairs": lambda: boxes(HALF, ((8, 8, 8), (16, 16, 16)), sides=three_sides),
+    "template_glass_pane_post": lambda: boxes(((7, 0, 7), (9, 16, 9)), sides=lambda face: "#edge"),
+    "template_glass_pane_side": lambda: boxes(((7, 0, 0), (9, 16, 7)), sides=lambda face: "#pane" if face in ("west", "east") else "#edge"),
+    "template_glass_pane_side_alt": lambda: boxes(((7, 0, 9), (9, 16, 16)), sides=lambda face: "#pane" if face in ("west", "east") else "#edge"),
+    "template_glass_pane_noside": lambda: [],
+    "template_glass_pane_noside_alt": lambda: [],
+    "ladder": lambda: [{"from": [0, 0, 15.2], "to": [16, 16, 15.2], "faces": {"north": {"texture": "#texture"}, "south": {"texture": "#texture"}}}],
+    "template_orientable_trapdoor_bottom": lambda: boxes(((0, 0, 0), (16, 3, 16)), sides=lambda face: "#texture"),
+    "template_orientable_trapdoor_top": lambda: boxes(((0, 13, 0), (16, 16, 16)), sides=lambda face: "#texture"),
+    "template_orientable_trapdoor_open": lambda: boxes(((0, 0, 13), (16, 16, 16)), sides=lambda face: "#texture"),
+    **{f"door_{half}_{hinge}{way}": (lambda half=half: boxes(((0, 0, 0), (3, 16, 16)), sides=lambda face: f"#{half}"))
+       for half in ("bottom", "top") for hinge in ("left", "right") for way in ("", "_open")},
+    "generated": lambda: [{"from": [0, 0, 8], "to": [16, 16, 8], "faces": {"north": {"texture": "#layer0"}, "south": {"texture": "#layer0"}}}],
+}
+
+
+def shape(model):
+    """The boxes of a model, also when it only names one of the standard shapes."""
+    return model["elements"] if "elements" in model else VANILLA_SHAPES[model["parent"].split("/")[-1]]()
+
+
 def render(model, size=160, turn=0.0, zoom=0.62):
-    """Renders a model with elements, or a simple cube for models that use a vanilla cube parent."""
+    """Renders a model from the same direction as the inventory."""
     textures = model["textures"]
-    elements = model.get("elements")
-    if elements is None:
-        parent = model["parent"].split("/")[-1]
-        sides = {"cube_all": lambda f: "#all", "cube_column": lambda f: "#end" if f in ("up", "down") else "#side"}[parent]
-        elements = [{"from": [0, 0, 0], "to": [16, 16, 16],
-                     "faces": {face: {"texture": sides(face)} for face in SHADES}}]
+    elements = shape(model)
 
     view = axis_rotation("x", 30) @ axis_rotation("y", 225 + turn)
     scale = size * zoom / 16

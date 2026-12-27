@@ -42,6 +42,8 @@ public final class Blueprint {
 	private static final double MAX_ROTOR_TILT = 18;
 	/** Largest number of blocks between an engine and what it turns. */
 	private static final int SHAFT_LENGTH = 8;
+	/** Driven wheels feel steps this far ahead. That is more than their real size, which makes climbing gentle. */
+	private static final double CLIMBING_RADIUS = 1.2;
 
 	/** Place of a block. */
 	public record Cell(int x, int y, int z) {
@@ -114,7 +116,13 @@ public final class Blueprint {
 
 	/** Control surfaces and wheels that do not look forward. */
 	public long misaligned() {
-		return parts.values().stream().filter(part -> part.kind.needsDirection() && part.front.z <= 0).count();
+		return parts.values().stream().filter(part -> !part.kind.isAligned(part.front)).count();
+	}
+
+	/** Whether a driven wheel follows the steering. */
+	public boolean isSteered(Component wheel) {
+		List<Integer> rows = parts.values().stream().filter(part -> part.kind == PartKind.DRIVE_WHEEL).map(part -> part.cell.z).sorted().toList();
+		return wheel.kind == PartKind.DRIVE_WHEEL && wheel.cell.z == rows.getLast() && !rows.getFirst().equals(rows.getLast());
 	}
 
 	/** The aircraft as the simulation sees it. */
@@ -131,7 +139,11 @@ public final class Blueprint {
 		Vector3 size = new Vector3(1, 1, 1);
 
 		for (Component part : parts.values()) {
-			builder.body(part.mass, part.cell.centre(), size);
+			if (part.kind == PartKind.DRIVE_WHEEL) {
+				builder.softBody(part.mass, part.cell.centre(), size);
+			} else {
+				builder.body(part.mass, part.cell.centre(), size);
+			}
 		}
 
 		builder.drag(dragArea());
@@ -344,6 +356,7 @@ public final class Blueprint {
 		// Helicopter rotors come first, propellers take what is left.
 		connect(free, true);
 		connect(free, false);
+		driveWheels(free);
 		idleEngines.addAll(free);
 
 		for (Component tail : tailRotors) {
@@ -362,7 +375,9 @@ public final class Blueprint {
 			CombustionEngine.Design engine = engineDesign(drive.engines);
 			double inertia = 0.8 * drive.engines.size();
 
-			if (drive.turned.getFirst().kind.isMainRotor()) {
+			if (drive.turned.getFirst().kind == PartKind.DRIVE_WHEEL) {
+				builder.wheelEngine(engine, inertia);
+			} else if (drive.turned.getFirst().kind.isMainRotor()) {
 				List<Rotor.Shape> shapes = new ArrayList<>();
 
 				for (Component rotor : drive.turned) {
@@ -404,6 +419,16 @@ public final class Blueprint {
 			} else {
 				idleBlades.add(hub);
 			}
+		}
+	}
+
+	/** Lets all engines of a vehicle without propellers and rotors turn all its wheels together. */
+	private void driveWheels(Set<Component> free) {
+		List<Component> wheels = parts.values().stream().filter(part -> part.kind == PartKind.DRIVE_WHEEL).toList();
+
+		if (drives.isEmpty() && !wheels.isEmpty() && !free.isEmpty()) {
+			drives.add(new Drive(parts.values().stream().filter(free::contains).toList(), wheels));
+			free.clear();
 		}
 	}
 
@@ -472,6 +497,8 @@ public final class Blueprint {
 					builder.wheel(new AircraftDesign.Wheel(bottom.minus(new Vector3(0, 0.09, 0)), 0.3, 0.03, steered));
 				}
 				case LANDING_SKID -> builder.wheel(new AircraftDesign.Wheel(bottom.minus(new Vector3(0, 0.045, 0)), 0.15, 0.6, false));
+				case DRIVE_WHEEL -> builder.wheel(new AircraftDesign.Wheel(bottom.minus(new Vector3(0, 0.12, 0)), 0.4, 0.03,
+						isSteered(part), CLIMBING_RADIUS, true));
 				case PONTOON -> builder.floatAt(bottom);
 				default -> {
 				}

@@ -15,7 +15,12 @@ from PIL import Image
 import aviation_art
 import aviation_models
 import content_aviation
+import content_decor
 import content_guide
+import decor_art
+import decor_models
+import extras_art
+import extras_models
 import gui_art
 import item_art
 import kinetic_models
@@ -29,7 +34,7 @@ import recipes
 from content import BLOCKS, FLUIDS, ITEMS, NAMESPACE, translations
 from content import PARTS as CONTENT_PARTS
 
-PARTS = (kinetic_models, machine_models, logistics_models, motion_models, aviation_models)
+PARTS = (kinetic_models, machine_models, logistics_models, motion_models, aviation_models, extras_models, decor_models)
 RESOURCES = pathlib.Path(__file__).resolve().parent.parent / "src/main/resources"
 ASSETS = RESOURCES / "assets" / NAMESPACE
 DATA = RESOURCES / "data"
@@ -37,7 +42,7 @@ DATA = RESOURCES / "data"
 ORES = {"zinc_ore": ("stone", "zinc_ore", "raw_zinc"), "deepslate_zinc_ore": ("deepslate", "zinc_ore", "raw_zinc"),
         "bauxite_ore": ("stone", "bauxite_ore", "raw_bauxite")}
 CASINGS = ("timber", "copper", "steel", "brass")
-HANDHELD = ("forge_hammer", "wrench", "steel_rod", "tachometer", "welder")
+HANDHELD = ("forge_hammer", "wrench", "steel_rod", "tachometer", "welder", "reach_extender")
 WOODEN = ("timber_casing", "wooden_shaft", "wooden_small_cogwheel", "wooden_cogwheel", "wooden_large_cogwheel", "hand_crank",
           "water_wheel", "windmill", "crate")
 # metal name used by common tags -> our name
@@ -56,7 +61,8 @@ def write(path, content):
 # -------------------------------------------------------------------------------------------------- textures
 
 def write_textures():
-    for folder, sprites in (("block", pixelart.BLOCKS | machine_art.BLOCKS | aviation_art.BLOCKS), ("item", pixelart.ITEMS | item_art.ITEMS)):
+    for folder, sprites in (("block", pixelart.BLOCKS | machine_art.BLOCKS | aviation_art.BLOCKS | extras_art.BLOCKS | decor_art.TEXTURES),
+                            ("item", pixelart.ITEMS | item_art.ITEMS | extras_art.ITEMS), ("entity/equipment/humanoid", extras_art.EQUIPMENT)):
         target = ASSETS / "textures" / folder
         target.mkdir(parents=True, exist_ok=True)
         for name, painter in sprites.items():
@@ -141,6 +147,8 @@ def block_state(name):
 
 
 def write_models():
+    for name in extras_art.EQUIPMENT:
+        write(ASSETS / "equipment" / f"{name}.json", {"layers": {"humanoid": [{"texture": own(name)}]}})
     for name, content in block_models().items():
         write(ASSETS / "models/block" / f"{name}.json", content)
     shown = {"steel_grate": "steel_grate_bottom", "industrial_lamp": "industrial_lamp_off"}
@@ -178,7 +186,12 @@ def loot_table(name):
                 {"enchantment": "minecraft:fortune", "formula": "minecraft:ore_drops", "function": "minecraft:apply_bonus"},
                 {"function": "minecraft:explosion_decay"}], "name": own(ORES[name][2])}]}
         pool = {"bonus_rolls": 0.0, "entries": [entry], "rolls": 1.0}
-    elif name == "airframe_slab":
+    elif name.endswith("_door"):
+        # Both halves break together, only the lower one drops something.
+        lower = {"condition": "minecraft:block_state_property", "block": own(name), "properties": {"half": "lower"}}
+        pool = {"bonus_rolls": 0.0, "rolls": 1.0, "conditions": [{"condition": "minecraft:survives_explosion"}], "entries": [
+            {"type": "minecraft:item", "name": own(name), "conditions": [lower]}]}
+    elif name.endswith("_slab"):
         double = {"condition": "minecraft:block_state_property", "block": own(name), "properties": {"type": "double"}}
         pool = {"bonus_rolls": 0.0, "rolls": 1.0, "entries": [{"type": "minecraft:item", "name": own(name), "functions": [
             {"function": "minecraft:set_count", "add": False, "count": 2.0, "conditions": [double]},
@@ -210,6 +223,10 @@ def shapeless(result, count, ingredients, category="misc", unlocked_by=None, nam
     assert 1 <= len(ingredients) <= 9
     add(name or result, {"type": "minecraft:crafting_shapeless", "category": category, "ingredients": ingredients,
                          "result": {"count": count, "id": own(result)}}, unlocked_by or ingredients[0])
+
+
+def stonecut(result, count, ingredient):
+    add(f"{result}_from_stonecutting", {"type": "minecraft:stonecutting", "ingredient": ingredient, "result": {"count": count, "id": own(result)}}, ingredient)
 
 
 def portion(value):
@@ -312,7 +329,7 @@ def define_recipes():
 
 def write_recipes():
     define_recipes()
-    for chapter in (recipes.power, recipes.machines, recipes.logistics, recipes.motion, recipes.aviation, recipes.guide):
+    for chapter in (recipes.power, recipes.machines, recipes.logistics, recipes.motion, recipes.aviation, recipes.extras, decor_models.recipes, recipes.guide):
         chapter(sys.modules[__name__])
     for name, (recipe, unlocked_by) in RECIPES.items():
         write(DATA / NAMESPACE / "recipe" / f"{name}.json", recipe)
@@ -355,11 +372,8 @@ def write_tags():
 
     # What moving structures are made of
     tag("block", own("frames"), [own("steel_truss"), *(own(f"{tier}_casing") for tier in CASINGS),
-                                 *(own(name) for name in content_aviation.BLOCKS)])
-    tag("block", own("aircraft_hull"), [own(name) for name in ("airframe_stairs", "airframe_slab", "aircraft_window", "duralumin_panel")])
-    for kind in ("block", "item"):
-        tag(kind, "minecraft:stairs", [own("airframe_stairs")])
-        tag(kind, "minecraft:slabs", [own("airframe_slab")])
+                                 *(own(name) for name in (*content_aviation.BLOCKS, "drive_wheel", *content_decor.FRAMES))])
+    decor_models.tags(sys.modules[__name__])
     tag("block", own("immovable"), [f"minecraft:{name}" for name in (
         "obsidian", "crying_obsidian", "respawn_anchor", "reinforced_deepslate", "spawner", "trial_spawner", "vault", "end_portal_frame",
         "end_portal", "nether_portal", "end_gateway", "beacon", "enchanting_table", "ender_chest")])
@@ -435,7 +449,7 @@ def write_guide():
 
 
 def main():
-    for path in (ASSETS / "models", ASSETS / "blockstates", ASSETS / "items", ASSETS / "lang", ASSETS / "textures", DATA):
+    for path in (ASSETS / "models", ASSETS / "blockstates", ASSETS / "items", ASSETS / "equipment", ASSETS / "lang", ASSETS / "textures", DATA):
         shutil.rmtree(path, ignore_errors=True)
     write_textures()
     write_models()

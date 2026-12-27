@@ -34,6 +34,7 @@ import dev.mechanicalrevolution.mechanics.NetworkSnapshot;
 import dev.mechanicalrevolution.mechanics.NetworkStatus;
 import dev.mechanicalrevolution.mechanics.RotationUnits;
 import dev.mechanicalrevolution.network.KineticPayloads;
+import dev.mechanicalrevolution.network.WorldEffects;
 import dev.mechanicalrevolution.registry.ModSounds;
 
 /**
@@ -230,8 +231,8 @@ public final class KineticWorld {
 	private void handle(NetworkEvent event) {
 		switch (event) {
 			case NetworkEvent.Tripped tripped -> atSources(tripped.networkId(), pos -> {
-				level.playSound(null, pos, ModSounds.OVERLOAD, SoundSource.BLOCKS, 0.7F, 1.0F);
-				level.sendParticles(ParticleTypes.LARGE_SMOKE, pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5, 6, 0.2, 0.1, 0.2, 0.02);
+				WorldEffects.sound(level, pos, ModSounds.OVERLOAD, 0.7, 1);
+				WorldEffects.burst(level, pos, 1, ParticleTypes.LARGE_SMOKE, 6, 0.2, 0.1, 0.02);
 			});
 			case NetworkEvent.Rearmed rearmed -> atSources(rearmed.networkId(),
 					pos -> level.playSound(null, pos, SoundEvents.LEVER_CLICK, SoundSource.BLOCKS, 0.5F, 0.8F));
@@ -244,7 +245,7 @@ public final class KineticWorld {
 
 				if (ServerConfig.get().partsBreak()) {
 					sparks(pos);
-					level.playSound(null, pos, ModSounds.PART_BREAK, SoundSource.BLOCKS, 1.0F, 1.0F);
+					WorldEffects.sound(level, pos, ModSounds.PART_BREAK, 1, 1);
 					level.destroyBlock(pos, true);
 				} else {
 					graph.node(failed.node()).setWear(0.9);
@@ -265,6 +266,6 @@ public final class KineticWorld {
 	}
 
 	private void sparks(BlockPos pos) {
-		level.sendParticles(ParticleTypes.CRIT, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 12, 0.3, 0.3, 0.3, 0.1);
+		WorldEffects.burst(level, pos, 0.5, ParticleTypes.CRIT, 12, 0.3, 0.3, 0.1);
 	}
 }

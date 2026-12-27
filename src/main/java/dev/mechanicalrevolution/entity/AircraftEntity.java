@@ -58,6 +58,7 @@ import dev.mechanicalrevolution.motion.MovingStructure;
 import dev.mechanicalrevolution.motion.StructureAssembler;
 import dev.mechanicalrevolution.motion.StructureRotation;
 import dev.mechanicalrevolution.network.AircraftPayloads;
+import dev.mechanicalrevolution.network.ClientBridge;
 import dev.mechanicalrevolution.physics.Aircraft;
 import dev.mechanicalrevolution.physics.AircraftDesign;
 import dev.mechanicalrevolution.physics.FlightControls;
@@ -71,8 +72,8 @@ import dev.mechanicalrevolution.registry.ModEntities;
 import dev.mechanicalrevolution.registry.ModSounds;
 
 /**
- * An aircraft built by a player. The server flies it with the full simulation, the players see a smoothed copy that arrives a
- * moment later.
+ * A vehicle built by a player: an aircraft, a boat or something on wheels. The server moves it with the full simulation, the
+ * players see a smoothed copy that arrives a moment later.
  */
 public class AircraftEntity extends FrameEntity {
 	private static final String MESSAGE = "message." + MechanicalRevolution.MOD_ID + ".aircraft.";
@@ -83,6 +84,7 @@ public class AircraftEntity extends FrameEntity {
 	/** Faster blades would seem to stand still or to run backwards on the screen. */
 	private static final double FASTEST_BLADES = 28.0;
 	private static final double WHEEL_RADIUS = 3.5 / 16;
+	private static final double DRIVE_WHEEL_RADIUS = 0.5;
 
 	private final PilotLevers levers = new PilotLevers();
 	private @Nullable AircraftPlan plan;
@@ -364,6 +366,10 @@ public class AircraftEntity extends FrameEntity {
 	void left(SeatEntity seat, Entity passenger) {
 		if (isPilotSeat(seat)) {
 			keys = PilotKeys.NONE;
+
+			if (aircraft != null && isGroundVehicle()) {
+				aircraft.stopEngines();
+			}
 		}
 
 		if (!level().isClientSide() && passenger instanceof LivingEntity living) {
@@ -438,18 +444,15 @@ public class AircraftEntity extends FrameEntity {
 			return;
 		}
 
-		AircraftDesign design = aircraft.design();
-
-		if (pressed.isDown(PilotKeys.Key.POWER) && !isRunning() && aircraft.fuel() > 0) {
-			aircraft.startEngines();
-		}
-
-		double lever = levers.update(pressed.isDown(PilotKeys.Key.POWER), pressed.isDown(PilotKeys.Key.LESS_POWER),
-				design.isRotorcraft() && assist, aircraft.telemetry());
-		FlightControls controls = pressed.controls(lever, design.isAirship() || aircraft.isOnGround(), assist);
+		FlightControls controls = aircraft.design().isGroundVehicle() ? drive(pressed, manned) : fly(pressed);
 		aircraft.setSettings(ServerConfig.get().flightSettings());
 		aircraft.step(TICK, controls, Vector3.ZERO, new LevelTerrain(level));
 		advance(simulatedFrame());
+
+		if (isRunning()) {
+			tools.work(level);
+		}
+
 		broadcast();
 
 		for (Aircraft.Impact impact : aircraft.impacts()) {
@@ -458,6 +461,38 @@ public class AircraftEntity extends FrameEntity {
 			if (isRemoved()) {
 				return;
 			}
+		}
+	}
+
+	private FlightControls fly(PilotKeys pressed) {
+		if (pressed.isDown(PilotKeys.Key.POWER)) {
+			wakeEngines();
+		}
+
+		AircraftDesign design = aircraft.design();
+		double lever = levers.update(pressed.isDown(PilotKeys.Key.POWER), pressed.isDown(PilotKeys.Key.LESS_POWER),
+				design.isRotorcraft() && assist, aircraft.telemetry());
+		return pressed.controls(lever, design.isAirship() || aircraft.isOnGround(), assist);
+	}
+
+	/** Vehicles on wheels are driven like a car. Without a driver the brake is on. */
+	private FlightControls drive(PilotKeys pressed, boolean manned) {
+		if (!manned) {
+			return FlightControls.driving(0, 0, 1);
+		}
+
+		FlightControls controls = pressed.driving(aircraft.body().rotation().toBody(aircraft.body().velocity()).z());
+
+		if (controls.drive() != 0) {
+			wakeEngines();
+		}
+
+		return controls;
+	}
+
+	private void wakeEngines() {
+		if (!isRunning() && aircraft.fuel() > 0) {
+			aircraft.startEngines();
 		}
 	}
 
@@ -628,6 +663,14 @@ public class AircraftEntity extends FrameEntity {
 		}
 	}
 
+	private void rollWheel(Blueprint.Component wheel, double way, double steering) {
+		turnPart(wheel, (float) (way / DRIVE_WHEEL_RADIUS), true);
+
+		if (plan.blueprint().isSteered(wheel) && plan.place(wheel) instanceof BlockPos place && blockEntity(place) instanceof AircraftPartBlockEntity part) {
+			part.steer((float) steering);
+		}
+	}
+
 	private void animate() {
 		List<Blueprint.Drive> drives = plan.blueprint().drives();
 
@@ -635,13 +678,18 @@ public class AircraftEntity extends FrameEntity {
 			double omega = Math.min(FASTEST_BLADES, RotationUnits.rpmToRadPerSecond(state.rpm().get(i)));
 
 			for (Blueprint.Component hub : drives.get(i).turned()) {
+				if (hub.kind() == PartKind.DRIVE_WHEEL) {
+					break;
+				}
+
 				double own = hub.kind().isMainRotor() ? 0.6 * omega : omega;
 				turnPart(hub, (float) ((hub.cell().x() < 0 ? -own : own) * TICK), true);
 			}
 		}
 
 		Vector3 flaps = state.deflections();
-		double rolled = state.readings().onGround() ? state.velocity().length() * TICK / WHEEL_RADIUS : 0;
+		double speed = attitude().toBody(state.velocity()).z();
+		double way = state.readings().onGround() ? speed * TICK : 0;
 
 		for (Blueprint.Component part : plan.blueprint().parts().values()) {
 			switch (part.kind()) {
@@ -649,7 +697,8 @@ public class AircraftEntity extends FrameEntity {
 				case AILERON -> turnPart(part, (float) (0.35 * flaps.z() * Math.signum(part.cell().x())), false);
 				case ELEVATOR -> turnPart(part, (float) (0.4 * flaps.x() * (part.cell().z() < 0 ? -1 : 1)), false);
 				case RUDDER -> turnPart(part, (float) (0.4 * flaps.y() * (part.cell().z() < 0 ? -1 : 1)), false);
-				case LANDING_GEAR -> turnPart(part, (float) rolled, true);
+				case LANDING_GEAR -> turnPart(part, (float) (way / WHEEL_RADIUS), true);
+				case DRIVE_WHEEL -> rollWheel(part, way, -0.6 * flaps.y() / (1 + Math.abs(speed) / 9));
 				default -> {
 				}
 			}
@@ -657,7 +706,8 @@ public class AircraftEntity extends FrameEntity {
 
 		if (state.readings().engineRpm() > 100 && tickCount % 5 == 0) {
 			float share = (float) Math.min(1.2, state.readings().engineRpm() / 2400);
-			level().playLocalSound(getX(), getY(), getZ(), ModSounds.ENGINE, SoundSource.NEUTRAL, 0.5F + 0.8F * share, 0.7F + 0.7F * share, false);
+			level().playLocalSound(getX(), getY(), getZ(), ModSounds.ENGINE, SoundSource.NEUTRAL, (0.5F + 0.8F * share) * ClientBridge.effects().volume(),
+					0.7F + 0.7F * share, false);
 		}
 	}
 
@@ -686,6 +736,15 @@ public class AircraftEntity extends FrameEntity {
 
 	public boolean isAirship() {
 		return plan != null && plan.blueprint().design().isAirship();
+	}
+
+	/** Whether it drives on its own wheels. */
+	public boolean isGroundVehicle() {
+		return plan != null && plan.blueprint().design().isGroundVehicle();
+	}
+
+	public boolean isBoat() {
+		return plan != null && !plan.blueprint().design().floats().isEmpty() && plan.blueprint().count(PartKind.WING) == 0;
 	}
 
 	// Storage

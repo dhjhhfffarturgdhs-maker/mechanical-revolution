@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "R": "#c:rods/steel"
+  },
+  "pattern": [
+    "R R",
+    "RRR",
+    "R R"
+  ],
+  "result": {
+    "count": 6,
+    "id": "mechanical_revolution:steel_ladder"
+  }
+}

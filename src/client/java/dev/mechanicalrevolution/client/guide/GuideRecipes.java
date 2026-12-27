@@ -18,8 +18,10 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.BlastingRecipe;
+import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.display.FurnaceRecipeDisplay;
 import net.minecraft.world.item.crafting.display.RecipeDisplay;
 import net.minecraft.world.item.crafting.display.ShapedCraftingRecipeDisplay;
@@ -41,17 +43,25 @@ final class GuideRecipes {
 	 * @param label    text key of the station, or null when the name of the machine is enough
 	 * @param columns  width of the grid
 	 * @param inputs   what fits into every cell; several choices take turns
-	 * @param results  what comes out
+	 * @param results  what comes out; several choices belong to the choices of the inputs
 	 * @param chances  how likely each result is
 	 * @param fluidIn  liquid that is used up
 	 * @param fluidOut liquid that comes out
 	 */
-	record Card(ItemStack station, @Nullable String label, int columns, List<List<ItemStack>> inputs, List<ItemStack> results, List<Float> chances,
+	record Card(ItemStack station, @Nullable String label, int columns, List<List<ItemStack>> inputs, List<List<ItemStack>> results, List<Float> chances,
 			@Nullable FluidPortion fluidIn, @Nullable FluidPortion fluidOut) {
 		int rows() {
 			return Math.max(1, (inputs.size() + columns - 1) / columns);
 		}
+
+		/** Recipes with the same key only differ in their materials. */
+		private Object shape() {
+			return List.of(station.getItem(), columns, inputs.stream().map(List::isEmpty).toList(), results.stream().map(choices -> choices.getFirst().getCount()).toList());
+		}
 	}
+
+	/** From this number on, similar recipes share a card. */
+	private static final int MANY = 9;
 
 	private GuideRecipes() {
 	}
@@ -77,7 +87,7 @@ final class GuideRecipes {
 		for (Recipe<?> recipe : all()) {
 			Card card = card(recipe);
 
-			if (card != null && (card.results.stream().anyMatch(stack -> items.contains(stack.getItem()))
+			if (card != null && (card.results.stream().anyMatch(choices -> items.contains(choices.getFirst().getItem()))
 					|| card.fluidOut != null && items.contains(card.fluidOut.fluid().getBucket()))) {
 				cards.add(card);
 			}
@@ -85,7 +95,35 @@ final class GuideRecipes {
 
 		// Machines come last, because players meet them later.
 		cards.sort((first, second) -> Boolean.compare(first.label == null, second.label == null));
-		return cards;
+		return cards.size() > MANY ? merged(cards) : cards;
+	}
+
+	/** Shows recipes that only differ in their materials as one, whose cells change together. */
+	private static List<Card> merged(List<Card> cards) {
+		Map<Object, List<Card>> families = new LinkedHashMap<>();
+
+		for (Card card : cards) {
+			// Everything a machine makes is worth a card of its own.
+			families.computeIfAbsent(card.label == null ? card : card.shape(), key -> new ArrayList<>()).add(card);
+		}
+
+		return families.values().stream().map(family -> family.size() == 1 ? family.getFirst() : merge(family)).toList();
+	}
+
+	private static Card merge(List<Card> family) {
+		Card first = family.getFirst();
+		List<List<ItemStack>> inputs = new ArrayList<>();
+
+		for (int cell = 0; cell < first.inputs.size(); cell++) {
+			int index = cell;
+			List<List<ItemStack>> choices = family.stream().map(card -> card.inputs.get(index)).toList();
+			boolean same = choices.stream().allMatch(stacks -> stacks.size() == choices.getFirst().size()
+					&& (stacks.isEmpty() || ItemStack.isSameItemSameComponents(stacks.getFirst(), choices.getFirst().getFirst())));
+			inputs.add(same ? choices.getFirst() : choices.stream().map(List::getFirst).toList());
+		}
+
+		return new Card(first.station, first.label, first.columns, inputs, List.of(family.stream().map(card -> card.results.getFirst().getFirst()).toList()),
+				first.chances, null, null);
 	}
 
 	/** Everything one of the items can process, if it is a machine. */
@@ -107,7 +145,7 @@ final class GuideRecipes {
 
 			boolean needed = card.inputs.stream().anyMatch(choices -> choices.stream().anyMatch(stack -> items.contains(stack.getItem())))
 					|| card.fluidIn != null && items.contains(card.fluidIn.fluid().getBucket());
-			ItemStack result = card.results.isEmpty() ? new ItemStack(card.fluidOut.fluid().getBucket()) : card.results.getFirst();
+			ItemStack result = card.results.isEmpty() ? new ItemStack(card.fluidOut.fluid().getBucket()) : card.results.getFirst().getFirst();
 
 			if (needed && !items.contains(result.getItem()) && !result.isEmpty()) {
 				found.putIfAbsent(result.getItem(), result.copyWithCount(1));
@@ -132,8 +170,12 @@ final class GuideRecipes {
 			} else if (display instanceof FurnaceRecipeDisplay furnace) {
 				boolean blasting = recipe instanceof BlastingRecipe;
 				return new Card(new ItemStack(blasting ? Items.BLAST_FURNACE : Items.FURNACE), blasting ? "blast_furnace" : "furnace", 1,
-						List.of(furnace.ingredient().resolveForStacks(context)), List.of(furnace.result().resolveForFirstStack(context)), List.of(1.0F),
+						List.of(furnace.ingredient().resolveForStacks(context)), List.of(List.of(furnace.result().resolveForFirstStack(context))), List.of(1.0F),
 						null, null);
+			} else if (recipe.getType() == RecipeType.STONECUTTING) {
+				List<List<ItemStack>> stones = recipe.placementInfo().ingredients().stream().map(GuideRecipes::choices).toList();
+				return new Card(new ItemStack(Items.STONECUTTER), "stonecutter", 1, stones, List.of(List.of(display.result().resolveForFirstStack(context))),
+						List.of(1.0F), null, null);
 			}
 		}
 
@@ -142,7 +184,11 @@ final class GuideRecipes {
 
 	private static Card craftingCard(int columns, List<SlotDisplay> ingredients, SlotDisplay result, ContextMap context) {
 		return new Card(new ItemStack(Items.CRAFTING_TABLE), "bench", columns, ingredients.stream().map(slot -> slot.resolveForStacks(context)).toList(),
-				List.of(result.resolveForFirstStack(context)), List.of(1.0F), null, null);
+				List.of(List.of(result.resolveForFirstStack(context))), List.of(1.0F), null, null);
+	}
+
+	private static List<ItemStack> choices(Ingredient ingredient) {
+		return ingredient.items().map((Holder<Item> item) -> new ItemStack(item, 1)).toList();
 	}
 
 	private static Card machineCard(MachineRecipe recipe) {
@@ -153,7 +199,7 @@ final class GuideRecipes {
 		}
 
 		return new Card(new ItemStack(BuiltInRegistries.ITEM.getValue(station(recipe.kind()))), null, 3, Collections.unmodifiableList(inputs),
-				recipe.results().stream().map(MachineRecipe.Result::item).toList(), recipe.results().stream().map(MachineRecipe.Result::chance).toList(),
+				recipe.results().stream().map(result -> List.of(result.item())).toList(), recipe.results().stream().map(MachineRecipe.Result::chance).toList(),
 				recipe.fluid().orElse(null), recipe.fluidResult().orElse(null));
 	}
 

@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "mechanical_revolution:block/container_front",
+    "side": "mechanical_revolution:block/container_side",
+    "top": "mechanical_revolution:block/container_top"
+  }
+}

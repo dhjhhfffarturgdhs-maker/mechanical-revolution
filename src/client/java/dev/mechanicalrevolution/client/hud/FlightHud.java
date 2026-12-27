@@ -29,7 +29,7 @@ public final class FlightHud {
 	private static final int HORIZON = 58;
 	private static final int WIDTH = 104;
 	private static final int LINE = 11;
-	/** Hints about the keys disappear once the aircraft has been in the air for a while. */
+	/** Hints about the keys disappear once the vehicle has been on its way for a while. */
 	private static final int HINT_TICKS = 200;
 
 	private static int airborneTicks;
@@ -47,7 +47,7 @@ public final class FlightHud {
 
 		if (aircraft == null) {
 			airborneTicks = 0;
-		} else if (aircraft.readings() != null && !aircraft.readings().onGround()) {
+		} else if (aircraft.readings() != null && (!aircraft.readings().onGround() || aircraft.readings().airspeed() > 3)) {
 			airborneTicks++;
 		}
 	}
@@ -156,7 +156,7 @@ public final class FlightHud {
 			warnings.add("warning_heat");
 		}
 
-		if (!readings.onGround() && !aircraft.areEnginesOn() && !aircraft.isAirship()) {
+		if (!readings.onGround() && !aircraft.areEnginesOn() && !aircraft.isAirship() && !aircraft.isGroundVehicle()) {
 			warnings.add("warning_engines");
 		}
 
@@ -179,13 +179,30 @@ public final class FlightHud {
 
 	private static void hints(GuiGraphics graphics, Minecraft minecraft, AircraftEntity aircraft) {
 		Options options = minecraft.options;
+
+		if (aircraft.isGroundVehicle()) {
+			show(graphics, minecraft, List.of(hint("drive", options.keyUp, options.keyDown), hint("steer", options.keyLeft, options.keyRight),
+					hint("brake", PilotInput.BRAKE, PilotInput.PANEL)));
+			return;
+		}
+
 		String kind = aircraft.isRotorcraft() ? "helicopter" : aircraft.isAirship() ? "airship" : "airplane";
-		List<Component> lines = List.of(
+
+		if (aircraft.isBoat()) {
+			show(graphics, minecraft, List.of(hint("power_airplane", options.keyJump, options.keySprint), hint("steer", options.keyLeft, options.keyRight),
+					hint("others", PilotInput.ENGINES, PilotInput.PANEL)));
+			return;
+		}
+
+		show(graphics, minecraft, List.of(
 				hint("power_" + kind, options.keyJump, options.keySprint),
 				hint("pitch_" + kind, options.keyUp, options.keyDown),
 				hint("roll_" + kind, options.keyLeft, options.keyRight),
 				hint("rudder", PilotInput.RUDDER_LEFT, PilotInput.RUDDER_RIGHT),
-				hint("others", PilotInput.ENGINES, PilotInput.PANEL));
+				hint("others", PilotInput.ENGINES, PilotInput.PANEL)));
+	}
+
+	private static void show(GuiGraphics graphics, Minecraft minecraft, List<Component> lines) {
 		int width = lines.stream().mapToInt(minecraft.font::width).max().orElse(0) + 12;
 		Panels.plate(graphics, 6, 6, width, lines.size() * LINE + 9);
 

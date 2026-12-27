@@ -17,6 +17,7 @@ import net.minecraft.world.phys.Vec3;
 import dev.mechanicalrevolution.block.kinetic.FacingKineticBlock;
 import dev.mechanicalrevolution.blockentity.ClientTicking;
 import dev.mechanicalrevolution.machine.MachineKind;
+import dev.mechanicalrevolution.network.ClientBridge;
 import dev.mechanicalrevolution.registry.ModBlockEntities;
 
 /** Moves air. Turned forwards it blows, turned backwards it sucks, and faster means further. */
@@ -75,7 +76,7 @@ public class FanBlockEntity extends MachineBlockEntity implements ClientTicking 
 		RandomSource random = level.getRandom();
 		Vec3 wind = wind();
 
-		if (random.nextFloat() < 0.6F) {
+		if (random.nextFloat() < 0.6F * ClientBridge.effects().particles()) {
 			level.addParticle(ParticleTypes.CLOUD, stream.minX + random.nextDouble() * stream.getXsize(),
 					stream.minY + random.nextDouble() * stream.getYsize(), stream.minZ + random.nextDouble() * stream.getZsize(),
 					wind.x * 0.5, wind.y * 0.5, wind.z * 0.5);
