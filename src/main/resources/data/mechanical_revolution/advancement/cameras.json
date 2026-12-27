@@ -1,0 +1,50 @@
+{
+  "parent": "mechanical_revolution:solar_power",
+  "display": {
+    "icon": {
+      "id": "mechanical_revolution:camera",
+      "count": 1
+    },
+    "title": {
+      "translate": "advancement.mechanical_revolution.cameras.title"
+    },
+    "description": {
+      "translate": "advancement.mechanical_revolution.cameras.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "camera": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "mechanical_revolution:camera"
+            ]
+          }
+        ]
+      }
+    },
+    "monitor": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "mechanical_revolution:monitor"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "camera"
+    ],
+    [
+      "monitor"
+    ]
+  ]
+}

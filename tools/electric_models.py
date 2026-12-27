@@ -4,7 +4,7 @@ from extras_models import display_board
 from shapes import COMMON, around, bar, build, crosswise, cylinder, disc, face_uv, small_display
 
 COMMON |= {name: name for name in ("solar_cells", "solar_edge", "ceramic", "electric_bulb_on", "electric_bulb_off", "lens", "heater_on", "heater_off", "bolt_plate",
-                                   "dark_screen", "signal_on", "signal_off")}
+                                   "dark_screen", "signal_on", "signal_off", "camera_shell", "test_picture")}
 LIGHTS = 4
 
 
@@ -68,8 +68,47 @@ def wire():
     return [bar((7.5, 7.5, 0), (8.5, 8.5, 16), "dark", skip=("north", "south"))]
 
 
+def camera_head():
+    """Turns around the middle of its block and looks south."""
+    result = [bar((5.3, 5.9, 3.6), (10.7, 10.3, 12.4), "camera_shell", uv=face_uv), bar((4.8, 10.3, 3.2), (11.2, 10.9, 14.2), "plate"),
+              bar((7, 7, 2.6), (9, 9, 3.6), "wire")]
+    result += cylinder(2.1, 12.4, 13.5, "dark", axis="z", centre=(8, 8), sides=8)
+    return result + [bar((6.7, 6.7, 13.4), (9.3, 9.3, 13.7), "lens", uv=face_uv), bar((9.3, 9.3, 12.3), (10.2, 10.1, 12.7), "signal_on", uv=face_uv, emission=8)]
+
+
+def turned_round(elements):
+    """Half a turn around the vertical axis, so that something that looks south looks north."""
+    faces = {"north": "south", "south": "north", "west": "east", "east": "west", "up": "up", "down": "down"}
+    result = []
+    for element in elements:
+        (x0, y0, z0), (x1, y1, z1) = element["from"], element["to"]
+        turned = element | {"from": [16 - x1, y0, 16 - z1], "to": [16 - x0, y1, 16 - z0], "faces": {faces[side]: face for side, face in element["faces"].items()}}
+        if "rotation" in element:
+            old = element["rotation"]
+            x, y, z = old["origin"]
+            turned["rotation"] = old | {"origin": [16 - x, y, 16 - z], "angle": old["angle"] if old["axis"] == "y" else -old["angle"]}
+        result.append(turned)
+    return result
+
+
 def moving_parts():
-    return {"solar_wing": solar_wing(), "wire": wire()}
+    return {"solar_wing": solar_wing(), "wire": wire(), "camera_head": camera_head()}
+
+
+def camera_foot(state):
+    """The bracket with a ball on which the head turns. Its lamp shows whether the camera works or raises the alarm."""
+    lamp = {"off": "signal_off", "on": "signal_on", "alarm": "lamp_on"}[state]
+    result = [bar((4.4, 0, 4.4), (11.6, 1.4, 11.6), "frame"), bar((6.5, 0, 6.5), (9.5, 1.8, 9.5), "wire")]
+    result += cylinder(1.3, 1.4, 7.4, "steel", axis="y", sides=6) + [bar((6.5, 6.6, 6.5), (9.5, 9.6, 9.5), "dark")]
+    return result + [bar((5, 1.4, 5), (6.6, 1.9, 6.6), lamp, uv=face_uv, emission=0 if state == "off" else 11)]
+
+
+def monitor(on):
+    """A flat screen in the back half of its block. The renderer lays the picture of a camera over it."""
+    result = [bar((0, 0, 8.6), (16, 16, 14.4), "black_plate"), bar((1, 1, 8.3), (15, 15, 8.7), "test_picture" if on else "dark_screen", uv=face_uv, emission=9 if on else 0)]
+    for a, b in (((0, 0, 8), (16, 1.1, 8.8)), ((0, 14.9, 8), (16, 16, 8.8)), ((0, 1.1, 8), (1.1, 14.9, 8.8)), ((14.9, 1.1, 8), (16, 14.9, 8.8))):
+        result.append(bar(a, b, "plate"))
+    return result + [bar((2, 2, 14.4), (14, 14, 15.4), "vent", uv=face_uv), bar((6.5, 6.5, 15.2), (9.5, 9.5, 16), "wire")]
 
 
 def insulator():
@@ -122,7 +161,7 @@ def packer(unpacks, running):
     return factory_models.packer(unpacks) + [bar((6.4, 14.5, -0.25), (9.6, 15.1, 0.1), "signal_on" if running else "signal_off", uv=face_uv, emission=11 if running else 0)]
 
 
-ITEM_MODELS = {"accumulator": "accumulator_4", "solar_tracker": "solar_tracker_item", "electric_lamp": "electric_lamp_off", "electric_furnace": "electric_furnace_off",
+ITEM_MODELS = {"accumulator": "accumulator_4", "solar_tracker": "solar_tracker_item", "electric_lamp": "electric_lamp_off", "electric_furnace": "electric_furnace_off", "camera": "camera_item", "monitor": "monitor_on",
                "display_board": "display_board_on"}
 
 
@@ -142,6 +181,9 @@ def block_models():
         for name, unpacks in (("packer", False), ("packer_unpacking", True)):
             result[f"{name}_{state}"] = build(packer(unpacks, lit), "frame")
     result |= {"display_board_on": build(display_board(), "brass"), "display_board_off": build(dark(display_board(), ("screen",)), "brass"),
+               "monitor_on": build(monitor(True), "black_plate"), "monitor_off": build(monitor(False), "black_plate"),
+               "moving/camera_head": build(camera_head(), "camera_shell"), **{f"camera_{state}": build(camera_foot(state), "frame") for state in ("off", "on", "alarm")},
+               "camera_item": build(camera_foot("on") + turned_round(camera_head()), "camera_shell", {"gui": {"rotation": [30, 225, 0], "translation": [-0.6, 1, 0], "scale": [0.92, 0.92, 0.92]}}),
                "stock_terminal_dead": build(dark(factory_models.stock_terminal(False), ("stock_screen",)), "frame")}
     return result
 
@@ -156,6 +198,10 @@ def block_state(name, states):
     if name == "electric_lamp":
         return states.upright_state({f"automatic={automatic},lit={lit}": f"electric_lamp_{'on' if lit == 'true' else 'off'}{'_automatic' if automatic == 'true' else ''}"
                                      for automatic in ("false", "true") for lit in ("false", "true")})
+    if name == "camera":
+        return states.upright_state({"running=false": "camera_off", "powered=false,running=true": "camera_on", "powered=true,running=true": "camera_alarm"})
+    if name == "monitor":
+        return states.horizontal_state({"running=false": "monitor_off", "running=true": "monitor_on"})
     if name == "display_board":
         return states.horizontal_state({"running=false": "display_board_off", "running=true": "display_board_on"})
     if name == "packer":

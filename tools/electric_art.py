@@ -128,8 +128,43 @@ def dark_screen():
     return sprite.image
 
 
+def camera_shell():
+    """Light metal with a brass line along the side."""
+    sprite = Sprite("camera_shell")
+    sprite.grain(0, 0, 15, 15, "aluminium", (4, 5, 5, 4), run=5)
+    sprite.bevel(0, 0, 15, 15, "aluminium", 6, 2)
+    for x in range(1, 15):
+        sprite.set(x, 11, "brass", 4)
+        sprite.set(x, 12, "brass", 2)
+    for x in range(2, 7, 2):
+        sprite.fill(x, 4, x, 7, "carbon", 2)
+    return sprite.image
+
+
+BARS = ("iron", "yellow", "water", "green", "purple", "red", "blue")
+
+
+def test_picture():
+    """What a monitor shows without a camera: bars of all colours around a gear."""
+    sprite = Sprite("test_picture")
+    for x in range(16):
+        ramp = BARS[min(6, x * 7 // 16)]
+        for y in range(16):
+            sprite.set(x, y, ramp if y < 12 else "carbon", (4 if y % 2 else 3) if y < 12 else 1 + x // 4)
+    for y in range(4, 12):
+        for x in range(4, 12):
+            distance = ((x - 7.5) ** 2 + (y - 7.5) ** 2) ** 0.5
+            if distance < 1.2:
+                sprite.set(x, y, "carbon", 1)
+            elif distance < 3.3:
+                sprite.set(x, y, "brass", 5 if x + y < 14 else 3)
+    for x, y in ((7, 3), (8, 3), (7, 12), (8, 12), (3, 7), (3, 8), (12, 7), (12, 8), (4, 4), (11, 4), (4, 11), (11, 11)):
+        sprite.set(x, y, "brass", 4)
+    return sprite.image
+
+
 BLOCKS = {
-    "solar_cells": solar_cells, "solar_edge": solar_edge, "ceramic": ceramic, "electric_bulb_on": lambda: bulb("electric_bulb_on", True),
+    "camera_shell": camera_shell, "test_picture": test_picture, "solar_cells": solar_cells, "solar_edge": solar_edge, "ceramic": ceramic, "electric_bulb_on": lambda: bulb("electric_bulb_on", True),
     "electric_bulb_off": lambda: bulb("electric_bulb_off", False), "lens": lens, "heater_on": lambda: heater("heater_on", True),
     "heater_off": lambda: heater("heater_off", False), "bolt_plate": bolt_plate, "dark_screen": dark_screen,
     "signal_on": lambda: signal("signal_on", True), "signal_off": lambda: signal("signal_off", False),

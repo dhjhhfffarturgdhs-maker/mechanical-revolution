@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "P": "#c:plates/iron",
+    "G": "#c:glass_panes",
+    "U": "mechanical_revolution:control_unit",
+    "C": "mechanical_revolution:copper_coil",
+    "R": "mechanical_revolution:steel_rod"
+  },
+  "pattern": [
+    "PPP",
+    "GUC",
+    " R "
+  ],
+  "result": {
+    "count": 1,
+    "id": "mechanical_revolution:camera"
+  }
+}

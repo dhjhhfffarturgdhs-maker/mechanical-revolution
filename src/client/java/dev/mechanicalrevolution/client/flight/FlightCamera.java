@@ -22,7 +22,7 @@ public final class FlightCamera {
 		LocalPlayer player = Minecraft.getInstance().player;
 		double wanted = 0;
 
-		if (aircraft != null && player != null) {
+		if (aircraft != null && player != null && Minecraft.getInstance().getCameraEntity() == player) {
 			Rotation attitude = aircraft.attitude();
 			// Seen from the side, a raised nose looks like a bank and a bank like a raised nose.
 			double aside = Math.toRadians(player.getYRot()) - attitude.yaw();

@@ -124,6 +124,8 @@
     "mechanical_revolution:insulator",
     "mechanical_revolution:electric_lamp",
     "mechanical_revolution:electric_furnace",
+    "mechanical_revolution:camera",
+    "mechanical_revolution:monitor",
     "mechanical_revolution:industrial_bricks",
     "mechanical_revolution:industrial_bricks_stairs",
     "mechanical_revolution:industrial_bricks_slab",

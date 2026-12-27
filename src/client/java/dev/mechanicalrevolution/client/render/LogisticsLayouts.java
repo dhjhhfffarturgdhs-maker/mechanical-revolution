@@ -111,7 +111,7 @@ final class LogisticsLayouts {
 				.translate(0, 0, 0.5F + 0.02F);
 		parts.addItem(crate.content().variant.toStack(), new Matrix4f(front).translate(0, 0.09F, 0).scale(0.45F, 0.45F, 0.02F));
 		parts.addText(String.valueOf(crate.content().amount), new Matrix4f(front).translate(0, -0.21F, 0).scale(1.0F / 64, -1.0F / 64, 1.0F / 64),
-				0xFFFFF1BF);
+				0xFFFFF1BF, false);
 	}
 
 	/** The parcel slides out of the tunnel until its middle is where a belt takes over, or the other way round. */

@@ -25,6 +25,7 @@ import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.phys.AABB;
 
 import dev.mechanicalrevolution.MechanicalRevolution;
+import dev.mechanicalrevolution.blockentity.electric.InsulatorBlockEntity;
 import dev.mechanicalrevolution.entity.WeldEntity;
 import dev.mechanicalrevolution.registry.ModTags;
 
@@ -133,8 +134,14 @@ public final class StructureAssembler {
 				.forEach(WeldEntity::discard);
 
 		for (MovingStructure.Part part : structure.parts()) {
+			BlockPos pos = origin.offset(part.pos());
+
+			if (level.getBlockEntity(pos) instanceof InsulatorBlockEntity insulator) {
+				insulator.cutAll();
+			}
+
 			// Without its block entity a chest has nothing left to spill.
-			level.removeBlockEntity(origin.offset(part.pos()));
+			level.removeBlockEntity(pos);
 		}
 
 		for (MovingStructure.Part part : structure.parts()) {

@@ -13,6 +13,7 @@
 			"dev.mechanicalrevolution.test.LogisticsGameTest",
 			"dev.mechanicalrevolution.test.WarehouseGameTest",
 			"dev.mechanicalrevolution.test.ElectricGameTest",
+			"dev.mechanicalrevolution.test.CameraGameTest",
 			"dev.mechanicalrevolution.test.DeviceGameTest",
 			"dev.mechanicalrevolution.test.ConstructionGameTest",
 			"dev.mechanicalrevolution.test.MotionGameTest",

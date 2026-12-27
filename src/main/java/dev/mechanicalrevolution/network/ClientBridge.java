@@ -22,6 +22,8 @@ public final class ClientBridge {
 	private static BooleanSupplier welding = () -> false;
 	private static Consumer<InteractionHand> timetable = hand -> {
 	};
+	private static Consumer<BlockPos> monitor = pos -> {
+	};
 
 	/**
 	 * How much a player wants to hear and see of machines, from 0 to 1.
@@ -71,6 +73,16 @@ public final class ClientBridge {
 	/** Tells common code how to show the timetable in a hand. */
 	public static void setTimetableHandler(Consumer<InteractionHand> open) {
 		timetable = open;
+	}
+
+	/** Tells common code how to open the window of a monitor or a camera. */
+	public static void setMonitorHandler(Consumer<BlockPos> open) {
+		monitor = open;
+	}
+
+	/** Opens the window with the pictures of a monitor, or with the settings of a single camera. */
+	public static void openMonitor(BlockPos pos) {
+		monitor.accept(pos);
 	}
 
 	public static void openTimetable(InteractionHand hand) {

@@ -1,0 +1,82 @@
+{
+  "variants": {
+    "facing=up,running=false": {
+      "model": "mechanical_revolution:block/camera_off"
+    },
+    "facing=down,running=false": {
+      "model": "mechanical_revolution:block/camera_off",
+      "x": 180
+    },
+    "facing=north,running=false": {
+      "model": "mechanical_revolution:block/camera_off",
+      "x": 90
+    },
+    "facing=south,running=false": {
+      "model": "mechanical_revolution:block/camera_off",
+      "x": 90,
+      "y": 180
+    },
+    "facing=west,running=false": {
+      "model": "mechanical_revolution:block/camera_off",
+      "x": 90,
+      "y": 270
+    },
+    "facing=east,running=false": {
+      "model": "mechanical_revolution:block/camera_off",
+      "x": 90,
+      "y": 90
+    },
+    "facing=up,powered=false,running=true": {
+      "model": "mechanical_revolution:block/camera_on"
+    },
+    "facing=down,powered=false,running=true": {
+      "model": "mechanical_revolution:block/camera_on",
+      "x": 180
+    },
+    "facing=north,powered=false,running=true": {
+      "model": "mechanical_revolution:block/camera_on",
+      "x": 90
+    },
+    "facing=south,powered=false,running=true": {
+      "model": "mechanical_revolution:block/camera_on",
+      "x": 90,
+      "y": 180
+    },
+    "facing=west,powered=false,running=true": {
+      "model": "mechanical_revolution:block/camera_on",
+      "x": 90,
+      "y": 270
+    },
+    "facing=east,powered=false,running=true": {
+      "model": "mechanical_revolution:block/camera_on",
+      "x": 90,
+      "y": 90
+    },
+    "facing=up,powered=true,running=true": {
+      "model": "mechanical_revolution:block/camera_alarm"
+    },
+    "facing=down,powered=true,running=true": {
+      "model": "mechanical_revolution:block/camera_alarm",
+      "x": 180
+    },
+    "facing=north,powered=true,running=true": {
+      "model": "mechanical_revolution:block/camera_alarm",
+      "x": 90
+    },
+    "facing=south,powered=true,running=true": {
+      "model": "mechanical_revolution:block/camera_alarm",
+      "x": 90,
+      "y": 180
+    },
+    "facing=west,powered=true,running=true": {
+      "model": "mechanical_revolution:block/camera_alarm",
+      "x": 90,
+      "y": 270
+    },
+    "facing=east,powered=true,running=true": {
+      "model": "mechanical_revolution:block/camera_alarm",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

@@ -256,6 +256,17 @@ scene("wire_line", ("Дріт іде через річку від акумуля
 8 0 0 electric_furnace facing=south,lit=true
 8 1 0 insulator facing=up
 """)
+scene("camera_scene", ("Камера оглядає двір, монітор показує картинку", "Камера осматривает двор, монитор показывает картинку"), """
+0 0 0 accumulator facing=south,charge=3
+1 0 0 power_cable
+2 0 0 power_cable
+2 1 0 power_cable
+2 2 0 camera facing=up,powered=false,running=true
+-1 0 0 power_cable
+-1 1 0 power_cable
+-2 0 0 brass_casing
+-2 1 0 monitor facing=south,running=true
+""")
 scene("furnace_scene", ("Електропіч плавить залізо і віддає злитки вперед", "Электропечь плавит железо и отдаёт слитки вперёд"), """
 0 0 0 accumulator facing=south,charge=3
 1 0 0 power_cable

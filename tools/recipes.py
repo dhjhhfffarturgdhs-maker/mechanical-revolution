@@ -170,6 +170,8 @@ def electric(g):
              unlocked_by=own("solar_panel"))
     g.shaped("insulator", 4, ["WNW", " B ", " P "], {"W": wire, "N": "#c:nuggets/brass", "B": "minecraft:brick", "P": "#c:plates/iron"}, unlocked_by=wire)
     g.shaped("electric_lamp", 2, ["GGG", " W ", "PPP"], {"G": "#c:glass_panes", "W": wire, "P": "#c:plates/iron"}, "redstone", unlocked_by=wire)
+    g.shaped("camera", 1, ["PPP", "GUC", " R "], {"P": "#c:plates/iron", "G": "#c:glass_panes", "U": unit, "C": coil, "R": own("steel_rod")}, "redstone", unlocked_by=unit)
+    g.shaped("monitor", 2, ["PPP", "GUD", "PPP"], {"P": "#c:plates/iron", "G": "#c:glass_panes", "U": unit, "D": "#c:dusts/redstone"}, "redstone", unlocked_by=unit)
     g.shaped("electric_furnace", 1, ["PCP", "CFC", "PUP"], {"P": plate, "C": coil, "F": "minecraft:blast_furnace", "U": unit}, unlocked_by=coil)
 
 

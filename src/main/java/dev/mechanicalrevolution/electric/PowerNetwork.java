@@ -26,7 +26,7 @@ import dev.mechanicalrevolution.registry.ModBlocks;
 import dev.mechanicalrevolution.registry.ModTags;
 
 /**
- * All cables, insulators, solar panels and accumulators that touch each other or are joined by wires. A network is searched
+ * All cables, insulators, solar panels, monitors and accumulators that touch each other or are joined by wires. A network is searched
  * once, shared by everything that is connected to it, and forgotten after a second, so nobody has to tell it about changes.
  */
 public final class PowerNetwork {
@@ -59,7 +59,7 @@ public final class PowerNetwork {
 		return pool;
 	}
 
-	/** Places of all devices that are connected, the nearest ones first. */
+	/** Places of all devices that are connected, in no particular order. */
 	public List<BlockPos> devices() {
 		return devices;
 	}
@@ -102,7 +102,8 @@ public final class PowerNetwork {
 
 	/** Whether electricity can pass through a block from one neighbour to the next one. */
 	private static boolean conducts(BlockState state) {
-		return state.is(ModBlocks.POWER_CABLE) || state.is(ModBlocks.ACCUMULATOR) || state.is(ModBlocks.SOLAR_PANEL) || state.is(ModBlocks.INSULATOR);
+		return state.is(ModBlocks.POWER_CABLE) || state.is(ModBlocks.ACCUMULATOR) || state.is(ModBlocks.SOLAR_PANEL) || state.is(ModBlocks.INSULATOR)
+				|| state.is(ModBlocks.MONITOR);
 	}
 
 	/** Everything electric that touches a block, or hangs on the other end of its wires. */

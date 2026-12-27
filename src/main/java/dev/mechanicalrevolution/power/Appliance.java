@@ -6,7 +6,9 @@ public enum Appliance {
 	FURNACE("electric_furnace", 3000),
 	BOARD("display_board", 40),
 	TERMINAL("stock_terminal", 100),
-	PACKER("packer", 100);
+	PACKER("packer", 100),
+	CAMERA("camera", 30),
+	MONITOR("monitor", 100);
 
 	private final String id;
 	private final double watts;

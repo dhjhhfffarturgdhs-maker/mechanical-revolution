@@ -19,8 +19,10 @@ import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
 
 import dev.mechanicalrevolution.MechanicalRevolution;
 import dev.mechanicalrevolution.blockentity.KineticBlockEntity;
+import dev.mechanicalrevolution.blockentity.electric.CameraBlockEntity;
 import dev.mechanicalrevolution.blockentity.electric.ElectricLampBlockEntity;
 import dev.mechanicalrevolution.blockentity.electric.InsulatorBlockEntity;
+import dev.mechanicalrevolution.blockentity.electric.MonitorBlockEntity;
 import dev.mechanicalrevolution.blockentity.electric.SolarBlockEntity;
 import dev.mechanicalrevolution.blockentity.kinetic.BrakeBlockEntity;
 import dev.mechanicalrevolution.blockentity.kinetic.RotationSensorBlockEntity;
@@ -114,6 +116,8 @@ public final class ModBlockEntities {
 			ModBlocks.INSULATOR);
 	public static final BlockEntityType<ElectricLampBlockEntity> ELECTRIC_LAMP = register("electric_lamp", ElectricLampBlockEntity::new,
 			ModBlocks.ELECTRIC_LAMP);
+	public static final BlockEntityType<CameraBlockEntity> CAMERA = register("camera", CameraBlockEntity::new, ModBlocks.CAMERA);
+	public static final BlockEntityType<MonitorBlockEntity> MONITOR = register("monitor", MonitorBlockEntity::new, ModBlocks.MONITOR);
 	public static final BlockEntityType<CreativeMotorBlockEntity> CREATIVE_MOTOR = register("creative_motor",
 			CreativeMotorBlockEntity::new, ModBlocks.CREATIVE_MOTOR);
 

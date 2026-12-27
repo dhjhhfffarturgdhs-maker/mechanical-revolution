@@ -206,6 +206,9 @@
     },
     "part=wire": {
       "model": "mechanical_revolution:block/moving/wire"
+    },
+    "part=camera_head": {
+      "model": "mechanical_revolution:block/moving/camera_head"
     }
   }
 }

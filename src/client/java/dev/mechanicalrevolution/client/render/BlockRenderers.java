@@ -39,6 +39,8 @@ public final class BlockRenderers {
 		movingParts(ModBlockEntities.GENERATOR);
 		largeParts(ModBlockEntities.SOLAR_PANEL);
 		largeParts(ModBlockEntities.INSULATOR);
+		movingParts(ModBlockEntities.CAMERA);
+		largeParts(ModBlockEntities.MONITOR);
 		movingParts(ModBlockEntities.CREATIVE_MOTOR);
 		movingParts(ModBlockEntities.PRESS);
 		movingParts(ModBlockEntities.SAW);

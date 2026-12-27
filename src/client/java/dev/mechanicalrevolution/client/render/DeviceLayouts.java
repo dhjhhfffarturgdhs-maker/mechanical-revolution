@@ -89,7 +89,7 @@ final class DeviceLayouts {
 		for (int index = 0; index < lines.size(); index++) {
 			float height = ((lines.size() - 1) / 2.0F - index) * Readings.LINE_HEIGHT * scale;
 			parts.addText(lines.get(index).text().getString(), new Matrix4f(screen).translate(0, height, 0).scale(scale, -scale, scale),
-					lines.get(index).color());
+					lines.get(index).color(), true);
 		}
 	}
 }

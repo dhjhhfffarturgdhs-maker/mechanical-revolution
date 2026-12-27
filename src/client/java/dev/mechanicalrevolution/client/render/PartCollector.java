@@ -10,12 +10,15 @@ import org.joml.Matrix4f;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
+import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
@@ -38,7 +41,11 @@ public final class PartCollector {
 	private record PlacedItem(ItemStackRenderState item, Matrix4f pose) {
 	}
 
-	private record PlacedText(FormattedCharSequence text, int width, Matrix4f pose, int color) {
+	private record PlacedText(FormattedCharSequence text, int width, Matrix4f pose, int color, boolean shines) {
+	}
+
+	/** A rectangle in the plane of its matrix, which starts in the lower left corner. */
+	private record PlacedPicture(Identifier texture, Matrix4f pose, float width, float height, float left, float top, float right, float bottom) {
 	}
 
 	private final Function<BlockPos, BlockState> surroundings;
@@ -46,6 +53,7 @@ public final class PartCollector {
 	private final List<Placed> parts = new ArrayList<>();
 	private final List<PlacedItem> items = new ArrayList<>();
 	private final List<PlacedText> texts = new ArrayList<>();
+	private final List<PlacedPicture> pictures = new ArrayList<>();
 
 	public PartCollector() {
 		this(pos -> Blocks.AIR.defaultBlockState(), pos -> null);
@@ -91,9 +99,26 @@ public final class PartCollector {
 		}
 	}
 
-	/** A line of text centred on the origin of the matrix. One unit is one pixel of the font. */
-	public void addText(String text, Matrix4f pose, int color) {
-		texts.add(new PlacedText(Component.literal(text).getVisualOrderText(), Minecraft.getInstance().font.width(text), pose, color));
+	/**
+	 * A line of text centred on the origin of the matrix. One unit is one pixel of the font.
+	 *
+	 * @param shines whether it can be read in the dark
+	 */
+	public void addText(String text, Matrix4f pose, int color, boolean shines) {
+		texts.add(new PlacedText(Component.literal(text).getVisualOrderText(), Minecraft.getInstance().font.width(text), pose, color, shines));
+	}
+
+	/**
+	 * A picture that shines by itself, facing south. As much of it is shown as fits into the rectangle without distortion; the
+	 * lower edge, where the time stands, is never cut off.
+	 *
+	 * @param pose  its origin is the lower left corner of the rectangle
+	 * @param shape width of the whole picture divided by its height
+	 */
+	public void addPicture(Identifier texture, Matrix4f pose, float width, float height, float shape) {
+		float across = Math.min(1, width / height / shape);
+		float down = Math.min(1, height / width * shape);
+		pictures.add(new PlacedPicture(texture, pose, width, height, (1 - across) / 2, 1 - down, (1 + across) / 2, 1));
 	}
 
 	/**
@@ -158,6 +183,7 @@ public final class PartCollector {
 		parts.clear();
 		items.clear();
 		texts.clear();
+		pictures.clear();
 	}
 
 	public void submit(PoseStack poseStack, SubmitNodeCollector collector, int light) {
@@ -165,6 +191,18 @@ public final class PartCollector {
 			poseStack.pushPose();
 			poseStack.mulPose(part.pose());
 			collector.submitBlock(poseStack, part.state(), light, OverlayTexture.NO_OVERLAY, 0);
+			poseStack.popPose();
+		}
+
+		for (PlacedPicture picture : pictures) {
+			poseStack.pushPose();
+			poseStack.mulPose(picture.pose);
+			collector.submitCustomGeometry(poseStack, RenderTypes.text(picture.texture), (pose, vertices) -> {
+				vertices.addVertex(pose, 0, picture.height, 0).setColor(-1).setUv(picture.left, picture.top).setLight(LightTexture.FULL_BRIGHT);
+				vertices.addVertex(pose, 0, 0, 0).setColor(-1).setUv(picture.left, picture.bottom).setLight(LightTexture.FULL_BRIGHT);
+				vertices.addVertex(pose, picture.width, 0, 0).setColor(-1).setUv(picture.right, picture.bottom).setLight(LightTexture.FULL_BRIGHT);
+				vertices.addVertex(pose, picture.width, picture.height, 0).setColor(-1).setUv(picture.right, picture.top).setLight(LightTexture.FULL_BRIGHT);
+			});
 			poseStack.popPose();
 		}
 
@@ -178,8 +216,8 @@ public final class PartCollector {
 		for (PlacedText placed : texts) {
 			poseStack.pushPose();
 			poseStack.mulPose(placed.pose());
-			collector.submitText(poseStack, -placed.width() / 2.0F, -4, placed.text(), false, Font.DisplayMode.POLYGON_OFFSET, light,
-					placed.color(), 0, 0);
+			collector.submitText(poseStack, -placed.width() / 2.0F, -4, placed.text(), false, Font.DisplayMode.POLYGON_OFFSET,
+					placed.shines() ? LightTexture.FULL_BRIGHT : light, placed.color(), 0, 0);
 			poseStack.popPose();
 		}
 	}

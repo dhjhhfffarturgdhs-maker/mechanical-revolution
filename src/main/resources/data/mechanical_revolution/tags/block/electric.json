@@ -11,6 +11,8 @@
     "mechanical_revolution:electric_furnace",
     "mechanical_revolution:display_board",
     "mechanical_revolution:stock_terminal",
-    "mechanical_revolution:packer"
+    "mechanical_revolution:packer",
+    "mechanical_revolution:camera",
+    "mechanical_revolution:monitor"
   ]
 }

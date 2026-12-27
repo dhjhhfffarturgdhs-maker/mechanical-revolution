@@ -29,6 +29,7 @@ import dev.mechanicalrevolution.block.aviation.HubBlock;
 import dev.mechanicalrevolution.blockentity.Demonstrable;
 import dev.mechanicalrevolution.blockentity.KineticBlockEntity;
 import dev.mechanicalrevolution.blockentity.aviation.AircraftPartBlockEntity;
+import dev.mechanicalrevolution.blockentity.electric.CameraBlockEntity;
 import dev.mechanicalrevolution.blockentity.electric.InsulatorBlockEntity;
 import dev.mechanicalrevolution.blockentity.electric.SolarBlockEntity;
 import dev.mechanicalrevolution.blockentity.logistics.ArmBlockEntity;
@@ -47,6 +48,7 @@ final class GuideScene {
 	private static final double BELT_SPEED = 0.63;
 	private static final double SWING_SECONDS = 1.3;
 	private static final double ARM_REACH = 5;
+	private static final double CAMERA_SWING = 50;
 	/** Time in which the sun of the encyclopedia crosses about a third of the sky. */
 	private static final double SUN_SECONDS = 4;
 
@@ -214,6 +216,8 @@ final class GuideScene {
 				packer.show(onBelt - Math.floor(onBelt));
 			} else if (placed.blockEntity instanceof SolarBlockEntity solar && placed.state.is(ModBlocks.SOLAR_TRACKER)) {
 				solar.show(Sunlight.GREATEST_TILT * Math.sin(seconds / SUN_SECONDS));
+			} else if (placed.blockEntity instanceof CameraBlockEntity camera) {
+				camera.show(CAMERA_SWING * Math.sin(seconds / 2));
 			} else if (placed.blockEntity instanceof ArmBlockEntity arm) {
 				swing(arm, seconds / SWING_SECONDS);
 			}

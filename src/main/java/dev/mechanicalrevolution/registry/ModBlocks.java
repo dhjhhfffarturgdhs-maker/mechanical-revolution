@@ -41,9 +41,12 @@ import dev.mechanicalrevolution.block.aviation.HingedPartBlock;
 import dev.mechanicalrevolution.block.aviation.HubBlock;
 import dev.mechanicalrevolution.block.aviation.SeatBlock;
 import dev.mechanicalrevolution.block.electric.AccumulatorBlock;
+import dev.mechanicalrevolution.block.electric.CameraBlock;
 import dev.mechanicalrevolution.block.electric.ElectricFurnaceBlock;
 import dev.mechanicalrevolution.block.electric.ElectricLampBlock;
+import dev.mechanicalrevolution.block.electric.Electronics;
 import dev.mechanicalrevolution.block.electric.InsulatorBlock;
+import dev.mechanicalrevolution.block.electric.MonitorBlock;
 import dev.mechanicalrevolution.block.electric.SolarBlock;
 import dev.mechanicalrevolution.block.fluid.PipeBlock;
 import dev.mechanicalrevolution.block.fluid.PumpBlock;
@@ -170,6 +173,9 @@ public final class ModBlocks {
 			() -> ModBlockEntities.INSULATOR), device());
 	public static final Block ELECTRIC_LAMP = register("electric_lamp", properties -> new ElectricLampBlock(properties,
 			() -> ModBlockEntities.ELECTRIC_LAMP), device().lightLevel(ElectricLampBlock::lightLevel));
+	public static final Block CAMERA = register("camera", properties -> new CameraBlock(properties, () -> ModBlockEntities.CAMERA), device());
+	public static final Block MONITOR = register("monitor", properties -> new MonitorBlock(properties, () -> ModBlockEntities.MONITOR),
+			machine().lightLevel(state -> state.getValue(Electronics.RUNNING) ? 6 : 0));
 	public static final Block CREATIVE_MOTOR = machine("creative_motor", () -> ModBlockEntities.CREATIVE_MOTOR,
 			MachineBlock.Design.of(1.0, 0.1, MachineBlock.Axle.THROUGH));
 

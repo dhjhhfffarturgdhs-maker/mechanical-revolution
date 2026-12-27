@@ -12,6 +12,7 @@ import net.fabricmc.loader.api.FabricLoader;
 
 import dev.mechanicalrevolution.MechanicalRevolution;
 import dev.mechanicalrevolution.blockentity.kinetic.SequencerBlockEntity;
+import dev.mechanicalrevolution.client.camera.CameraStudio;
 import dev.mechanicalrevolution.client.effect.EffectPlayer;
 import dev.mechanicalrevolution.client.flight.FlightCamera;
 import dev.mechanicalrevolution.client.flight.PilotInput;
@@ -20,6 +21,7 @@ import dev.mechanicalrevolution.client.gui.AircraftScreen;
 import dev.mechanicalrevolution.client.gui.FilterScreen;
 import dev.mechanicalrevolution.client.gui.ItemExplanations;
 import dev.mechanicalrevolution.client.gui.MachineScreen;
+import dev.mechanicalrevolution.client.gui.MonitorScreen;
 import dev.mechanicalrevolution.client.gui.SequencerScreen;
 import dev.mechanicalrevolution.client.gui.SettingsAccess;
 import dev.mechanicalrevolution.client.gui.StockScreen;
@@ -65,6 +67,7 @@ public final class MechanicalRevolutionClient implements ClientModInitializer {
 		PilotInput.initialize();
 		FlightHud.initialize();
 		BlueprintOutline.initialize();
+		CameraStudio.initialize();
 		GuideScreen.initialize();
 		ClientTickEvents.END_CLIENT_TICK.register(minecraft -> {
 			FlightCamera.tick();
@@ -83,6 +86,7 @@ public final class MechanicalRevolutionClient implements ClientModInitializer {
 		ClientBridge.setSpeedSource(ClientKinetics::omega);
 		ClientBridge.setWeldingCheck(MechanicalRevolutionClient::isWelding);
 		ClientBridge.setHandlers(MechanicalRevolutionClient::openAdjustment, GuideScreen::open);
+		ClientBridge.setMonitorHandler(MonitorScreen::open);
 		ClientBridge.setTimetableHandler(hand -> Minecraft.getInstance().setScreen(new TimetableScreen(hand)));
 	}
 
