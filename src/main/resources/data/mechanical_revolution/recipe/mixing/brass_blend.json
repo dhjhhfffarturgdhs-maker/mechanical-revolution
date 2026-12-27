@@ -1,0 +1,21 @@
+{
+  "type": "mechanical_revolution:mixing",
+  "ticks": 80,
+  "ingredients": [
+    {
+      "item": "#c:ingots/copper",
+      "count": 3
+    },
+    {
+      "item": "#c:ingots/zinc"
+    }
+  ],
+  "results": [
+    {
+      "item": {
+        "id": "mechanical_revolution:brass_blend",
+        "count": 5
+      }
+    }
+  ]
+}

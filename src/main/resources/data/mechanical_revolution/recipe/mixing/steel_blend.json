@@ -1,0 +1,22 @@
+{
+  "type": "mechanical_revolution:mixing",
+  "ticks": 80,
+  "ingredients": [
+    {
+      "item": "#c:ingots/iron",
+      "count": 2
+    },
+    {
+      "item": "#minecraft:coals",
+      "count": 2
+    }
+  ],
+  "results": [
+    {
+      "item": {
+        "id": "mechanical_revolution:steel_blend",
+        "count": 2
+      }
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "type": "mechanical_revolution:mixing",
+  "ticks": 100,
+  "ingredients": [
+    {
+      "item": "#c:ingots/aluminum",
+      "count": 3
+    },
+    {
+      "item": "#c:ingots/copper"
+    }
+  ],
+  "results": [
+    {
+      "item": {
+        "id": "mechanical_revolution:duralumin_blend",
+        "count": 5
+      }
+    }
+  ]
+}

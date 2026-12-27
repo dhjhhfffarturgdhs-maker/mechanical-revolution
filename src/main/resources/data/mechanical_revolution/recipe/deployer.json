@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "H": "minecraft:piston",
+    "U": "mechanical_revolution:control_unit",
+    "S": "mechanical_revolution:steel_shaft",
+    "C": "mechanical_revolution:brass_casing"
+  },
+  "pattern": [
+    " H ",
+    "UCU",
+    " S "
+  ],
+  "result": {
+    "count": 1,
+    "id": "mechanical_revolution:deployer"
+  }
+}

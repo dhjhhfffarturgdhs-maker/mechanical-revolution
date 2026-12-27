@@ -9,6 +9,9 @@
     "part=half_shaft": {
       "model": "mechanical_revolution:block/moving/half_shaft"
     },
+    "part=shaft_stub": {
+      "model": "mechanical_revolution:block/moving/shaft_stub"
+    },
     "part=wooden_small_cogwheel": {
       "model": "mechanical_revolution:block/moving/wooden_small_cogwheel"
     },
@@ -53,6 +56,48 @@
     },
     "part=crank_disc": {
       "model": "mechanical_revolution:block/moving/crank_disc"
+    },
+    "part=press_head": {
+      "model": "mechanical_revolution:block/moving/press_head"
+    },
+    "part=saw_blade": {
+      "model": "mechanical_revolution:block/moving/saw_blade"
+    },
+    "part=whisk": {
+      "model": "mechanical_revolution:block/moving/whisk"
+    },
+    "part=roller": {
+      "model": "mechanical_revolution:block/moving/roller"
+    },
+    "part=impeller": {
+      "model": "mechanical_revolution:block/moving/impeller"
+    },
+    "part=drum": {
+      "model": "mechanical_revolution:block/moving/drum"
+    },
+    "part=bowl": {
+      "model": "mechanical_revolution:block/moving/bowl"
+    },
+    "part=forming_roll": {
+      "model": "mechanical_revolution:block/moving/forming_roll"
+    },
+    "part=grindstone": {
+      "model": "mechanical_revolution:block/moving/grindstone"
+    },
+    "part=crafting_hand": {
+      "model": "mechanical_revolution:block/moving/crafting_hand"
+    },
+    "part=reel": {
+      "model": "mechanical_revolution:block/moving/reel"
+    },
+    "part=drill_head": {
+      "model": "mechanical_revolution:block/moving/drill_head"
+    },
+    "part=fan_blades": {
+      "model": "mechanical_revolution:block/moving/fan_blades"
+    },
+    "part=hand": {
+      "model": "mechanical_revolution:block/moving/hand"
     }
   }
 }

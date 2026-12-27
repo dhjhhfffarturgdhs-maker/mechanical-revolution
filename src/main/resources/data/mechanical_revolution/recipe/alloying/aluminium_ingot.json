@@ -1,0 +1,21 @@
+{
+  "type": "mechanical_revolution:alloying",
+  "ticks": 200,
+  "ingredients": [
+    {
+      "item": "mechanical_revolution:alumina",
+      "count": 2
+    },
+    {
+      "item": "#minecraft:coals"
+    }
+  ],
+  "results": [
+    {
+      "item": {
+        "id": "mechanical_revolution:aluminium_ingot",
+        "count": 3
+      }
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "type": "mechanical_revolution:forming",
+  "ticks": 60,
+  "ingredients": [
+    {
+      "item": "#c:ingots/steel"
+    }
+  ],
+  "results": [
+    {
+      "item": {
+        "id": "mechanical_revolution:steel_rod",
+        "count": 3
+      }
+    }
+  ]
+}

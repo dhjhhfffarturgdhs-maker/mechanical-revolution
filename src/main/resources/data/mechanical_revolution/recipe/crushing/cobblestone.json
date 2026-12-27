@@ -1,0 +1,17 @@
+{
+  "type": "mechanical_revolution:crushing",
+  "ticks": 60,
+  "ingredients": [
+    {
+      "item": "#c:stones"
+    }
+  ],
+  "results": [
+    {
+      "item": {
+        "id": "minecraft:cobblestone",
+        "count": 1
+      }
+    }
+  ]
+}

@@ -193,7 +193,49 @@ def gear_selector():
     return sprite.image
 
 
+def grindstone():
+    """Coarse sandstone with embedded grains."""
+    sprite = Sprite("grindstone")
+    for y in range(16):
+        for x in range(16):
+            sprite.set(x, y, "cloth", sprite.random.choice((2, 2, 3, 3, 3, 4, 1)))
+    for x in range(16):
+        sprite.set(x, 0, "cloth", 4)
+        sprite.set(x, 15, "cloth", 1)
+    return sprite.image
+
+
+def firebrick():
+    """Dark heat-resistant bricks."""
+    sprite = Sprite("firebrick")
+    for y in range(16):
+        for x in range(16):
+            row = y // 4
+            joint = y % 4 == 3 or (x + (4 if row % 2 else 0)) % 8 == 7
+            if joint:
+                sprite.set(x, y, "carbon", 1)
+            else:
+                shade = 3 + (1 if y % 4 == 0 else 0) - (1 if sprite.random.random() < 0.25 else 0)
+                sprite.set(x, y, "bauxite", shade - 1)
+    return sprite.image
+
+
+def crafting_top():
+    """Work surface with a three by three grid."""
+    sprite = Sprite("crafting_top")
+    sprite.grain(0, 0, 15, 15, "brass", (3, 3, 4, 3), run=4)
+    sprite.bevel(0, 0, 15, 15, "brass", 5, 1)
+    for i in range(3):
+        for j in range(3):
+            sprite.fill(2 + 4 * i, 2 + 4 * j, 5 + 4 * i - 1, 5 + 4 * j - 1, "carbon", 2)
+            sprite.set(2 + 4 * i, 2 + 4 * j, "carbon", 1)
+    return sprite.image
+
+
 BLOCKS = {
+    "grindstone": grindstone,
+    "firebrick": firebrick,
+    "crafting_top": crafting_top,
     **{f"beam_{ramp}": (lambda r=ramp: beam(r)) for ramp in ("timber", "brass", "copper", "carbon")},
     **{f"plate_{ramp}": (lambda r=ramp: plate(r)) for ramp in ("steel", "copper", "brass", "carbon", "red", "blue", "green",
                                                                "purple")},

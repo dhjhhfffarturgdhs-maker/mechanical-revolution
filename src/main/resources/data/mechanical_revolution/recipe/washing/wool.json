@@ -1,0 +1,21 @@
+{
+  "type": "mechanical_revolution:washing",
+  "ticks": 40,
+  "ingredients": [
+    {
+      "item": "#minecraft:wool"
+    }
+  ],
+  "fluid": {
+    "id": "minecraft:water",
+    "millibuckets": 250
+  },
+  "results": [
+    {
+      "item": {
+        "id": "minecraft:white_wool",
+        "count": 1
+      }
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "type": "mechanical_revolution:grinding",
+  "ticks": 80,
+  "ingredients": [
+    {
+      "item": "#c:plates/steel"
+    }
+  ],
+  "results": [
+    {
+      "item": {
+        "id": "mechanical_revolution:steel_gear",
+        "count": 1
+      }
+    }
+  ]
+}

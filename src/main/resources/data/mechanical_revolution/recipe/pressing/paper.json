@@ -1,0 +1,18 @@
+{
+  "type": "mechanical_revolution:pressing",
+  "ticks": 40,
+  "ingredients": [
+    {
+      "item": "mechanical_revolution:pulp",
+      "count": 3
+    }
+  ],
+  "results": [
+    {
+      "item": {
+        "id": "minecraft:paper",
+        "count": 2
+      }
+    }
+  ]
+}

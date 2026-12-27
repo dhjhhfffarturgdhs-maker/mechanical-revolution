@@ -12,16 +12,18 @@ import sys
 
 from PIL import Image
 
+import gui_art
 import item_art
 import kinetic_models
 import machine_art
+import machine_models
 import models
 import pixelart
 import recipes
 from content import BLOCKS, FLUIDS, ITEMS, NAMESPACE, translations
 from content import PARTS as CONTENT_PARTS
 
-PARTS = (kinetic_models,)
+PARTS = (kinetic_models, machine_models)
 RESOURCES = pathlib.Path(__file__).resolve().parent.parent / "src/main/resources"
 ASSETS = RESOURCES / "assets" / NAMESPACE
 DATA = RESOURCES / "data"
@@ -37,7 +39,7 @@ METALS = {"zinc": "zinc", "brass": "brass", "steel": "steel", "duralumin": "dura
 
 
 def own(name):
-    return f"{NAMESPACE}:{name}"
+    return name if ":" in name else f"{NAMESPACE}:{name}"
 
 
 def write(path, content):
@@ -53,6 +55,9 @@ def write_textures():
         target.mkdir(parents=True, exist_ok=True)
         for name, painter in sprites.items():
             painter().save(target / f"{name}.png")
+    gui = ASSETS / "textures/gui"
+    gui.mkdir(parents=True, exist_ok=True)
+    gui_art.machine_window().save(gui / "machine.png")
     icon = Image.new("RGBA", (16, 16), pixelart.rgb("#2a3038"))
     icon.alpha_composite(pixelart.metal_gear("brass", "steel"))
     icon.resize((128, 128), Image.NEAREST).save(ASSETS / "icon.png")
@@ -186,15 +191,39 @@ def shapeless(result, count, ingredients, category="misc", unlocked_by=None, nam
                          "result": {"count": count, "id": own(result)}}, unlocked_by or ingredients[0])
 
 
+def portion(value):
+    fluid, millibuckets = value
+    return {"id": fluid, "millibuckets": millibuckets}
+
+
+def machine(kind, name, ingredients, results, ticks, fluid=None, fluid_result=None):
+    """A machine recipe. Ingredients are names or (name, count), results names, (name, count) or (name, count, chance)."""
+    recipe = {"type": own(kind), "ticks": ticks}
+    if ingredients:
+        pairs = [(entry, 1) if isinstance(entry, str) else entry for entry in ingredients]
+        recipe["ingredients"] = [{"item": item} | ({"count": count} if count > 1 else {}) for item, count in pairs]
+    if fluid:
+        recipe["fluid"] = portion(fluid)
+    if results:
+        recipe["results"] = []
+        for entry in results:
+            item, count, chance = ((entry,) if isinstance(entry, str) else entry) + ((1, 1.0) if isinstance(entry, str) else (1.0,) * (3 - len(entry)))
+            recipe["results"].append({"item": {"id": item, "count": count}} | ({"chance": chance} if chance < 1 else {}))
+    if fluid_result:
+        recipe["fluid_result"] = portion(fluid_result)
+    assert f"{kind}/{name}" not in RECIPES, name
+    RECIPES[f"{kind}/{name}"] = (recipe, None)
+
+
 def heated(result, ingredient, experience, blast_only=False, time=200):
     label = ingredient.split("/")[-1] if "/" in ingredient else ingredient.split(":")[-1]
     if ingredient.startswith("#c:ores/"):
         label += "_ore"
     kinds = {"blasting": time // 2} if blast_only else {"smelting": time, "blasting": time // 2}
     for kind, duration in kinds.items():
-        add(f"{result}_from_{kind}_{label}",
+        add(f"{result.split(':')[-1]}_from_{kind}_{label}",
             {"type": f"minecraft:{kind}", "category": "misc", "cookingtime": duration, "experience": experience,
-             "group": result, "ingredient": ingredient, "result": {"id": own(result)}}, ingredient)
+             "group": result.split(":")[-1], "ingredient": ingredient, "result": {"id": own(result)}}, ingredient)
 
 
 def define_recipes():
@@ -262,9 +291,12 @@ def define_recipes():
 
 def write_recipes():
     define_recipes()
-    recipes.power(sys.modules[__name__])
+    for chapter in (recipes.power, recipes.machines):
+        chapter(sys.modules[__name__])
     for name, (recipe, unlocked_by) in RECIPES.items():
         write(DATA / NAMESPACE / "recipe" / f"{name}.json", recipe)
+        if unlocked_by is None:
+            continue  # Machine recipes do not appear in the recipe book.
         write(DATA / NAMESPACE / "advancement/recipes" / f"{name}.json", {
             "parent": "minecraft:recipes/root",
             "criteria": {

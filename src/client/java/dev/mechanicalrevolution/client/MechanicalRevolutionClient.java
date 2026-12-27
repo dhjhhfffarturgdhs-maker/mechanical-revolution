@@ -1,6 +1,7 @@
 package dev.mechanicalrevolution.client;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.core.BlockPos;
 
 import net.fabricmc.api.ClientModInitializer;
@@ -9,6 +10,7 @@ import net.fabricmc.loader.api.FabricLoader;
 import dev.mechanicalrevolution.MechanicalRevolution;
 import dev.mechanicalrevolution.client.gui.AdjustScreen;
 import dev.mechanicalrevolution.client.gui.ItemExplanations;
+import dev.mechanicalrevolution.client.gui.MachineScreen;
 import dev.mechanicalrevolution.client.gui.SettingsAccess;
 import dev.mechanicalrevolution.client.hud.EngineerHud;
 import dev.mechanicalrevolution.client.kinetic.ClientKinetics;
@@ -18,6 +20,7 @@ import dev.mechanicalrevolution.client.render.FluidRendering;
 import dev.mechanicalrevolution.config.ClientConfig;
 import dev.mechanicalrevolution.config.ConfigFile;
 import dev.mechanicalrevolution.network.ClientBridge;
+import dev.mechanicalrevolution.registry.ModMenus;
 
 /** Entry point for everything a dedicated server does not need: graphics, texts and personal settings. */
 public final class MechanicalRevolutionClient implements ClientModInitializer {
@@ -39,6 +42,7 @@ public final class MechanicalRevolutionClient implements ClientModInitializer {
 		ClientKinetics.initialize();
 		BlockRenderers.initialize();
 		EngineerHud.initialize();
+		MenuScreens.register(ModMenus.MACHINE, MachineScreen::new);
 		ClientBridge.setHandlers(MechanicalRevolutionClient::openAdjustment, page -> {
 		});
 	}

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "mechanical_revolution:drill_bit",
+    "P": "#c:plates/steel",
+    "S": "mechanical_revolution:steel_shaft",
+    "C": "mechanical_revolution:steel_casing"
+  },
+  "pattern": [
+    " B ",
+    "PCP",
+    " S "
+  ],
+  "result": {
+    "count": 1,
+    "id": "mechanical_revolution:drill"
+  }
+}

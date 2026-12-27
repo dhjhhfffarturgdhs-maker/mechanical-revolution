@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "P": "#c:plates/steel",
+    "G": "mechanical_revolution:steel_large_cogwheel",
+    "S": "mechanical_revolution:steel_shaft",
+    "C": "mechanical_revolution:steel_casing"
+  },
+  "pattern": [
+    "P P",
+    "GCG",
+    "SPS"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mechanical_revolution:crusher"
+  }
+}

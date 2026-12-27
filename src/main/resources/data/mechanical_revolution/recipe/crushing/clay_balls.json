@@ -1,0 +1,17 @@
+{
+  "type": "mechanical_revolution:crushing",
+  "ticks": 40,
+  "ingredients": [
+    {
+      "item": "minecraft:clay"
+    }
+  ],
+  "results": [
+    {
+      "item": {
+        "id": "minecraft:clay_ball",
+        "count": 4
+      }
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "R": "mechanical_revolution:steel_rod",
+    "S": "mechanical_revolution:steel_shaft",
+    "P": "#c:plates/steel",
+    "G": "mechanical_revolution:steel_gear",
+    "C": "mechanical_revolution:steel_casing"
+  },
+  "pattern": [
+    "RRR",
+    "SCS",
+    "PGP"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mechanical_revolution:metal_former"
+  }
+}

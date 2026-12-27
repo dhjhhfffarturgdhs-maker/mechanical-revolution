@@ -1,0 +1,6 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "mechanical_revolution:block/mechanical_crafter_item"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "type": "mechanical_revolution:forming",
+  "ticks": 40,
+  "ingredients": [
+    {
+      "item": "mechanical_revolution:steel_rod"
+    }
+  ],
+  "results": [
+    {
+      "item": {
+        "id": "mechanical_revolution:rivets",
+        "count": 12
+      }
+    }
+  ]
+}

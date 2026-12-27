@@ -121,7 +121,9 @@ COMMON = {"wood": "beam_timber", "planks": "planks", "band": "beam_carbon", "ste
           "brass_plate": "plate_brass", "black_plate": "plate_carbon", "red": "plate_red", "blue": "plate_blue",
           "green": "plate_green", "purple": "plate_purple", "fins": "fins_steel", "vent": "vent_steel", "dial": "dial_mid",
           "dial_low": "dial_low", "firebox": "firebox", "lamp_on": "lamp_red_on", "lamp_off": "lamp_red_off", "cell": "cell",
-          "selector": "gear_selector", "hazard": "hazard_block"}
+          "selector": "gear_selector", "hazard": "hazard_block", "stone": "grindstone", "brick": "firebrick",
+          "crafting_top": "crafting_top", "brass_panel": "brass_casing_panel", "copper_panel": "copper_casing_panel",
+          "truss": "steel_beam", "duralumin": "duralumin_panel"}
 
 
 def build(elements, particle, display=None):

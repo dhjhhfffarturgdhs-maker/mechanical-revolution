@@ -124,6 +124,26 @@ public final class ModBlocks {
 	public static final Block CREATIVE_MOTOR = machine("creative_motor", () -> ModBlockEntities.CREATIVE_MOTOR,
 			MachineBlock.Design.of(1.0, 0.1, MachineBlock.Axle.THROUGH));
 
+	// Machines
+	public static final Block PRESS = crossMachine("press", () -> ModBlockEntities.PRESS);
+	public static final Block SAW = crossMachine("saw", () -> ModBlockEntities.SAW);
+	public static final Block MIXER = crossMachine("mixer", () -> ModBlockEntities.MIXER);
+	public static final Block CRUSHER = crossMachine("crusher", () -> ModBlockEntities.CRUSHER);
+	public static final Block INDUSTRIAL_FURNACE = crossMachine("industrial_furnace", () -> ModBlockEntities.INDUSTRIAL_FURNACE);
+	public static final Block WASHING_MACHINE = crossMachine("washing_machine", () -> ModBlockEntities.WASHING_MACHINE);
+	public static final Block CENTRIFUGE = crossMachine("centrifuge", () -> ModBlockEntities.CENTRIFUGE);
+	public static final Block METAL_FORMER = crossMachine("metal_former", () -> ModBlockEntities.METAL_FORMER);
+	public static final Block INDUSTRIAL_GRINDER = crossMachine("industrial_grinder", () -> ModBlockEntities.INDUSTRIAL_GRINDER);
+	public static final Block MECHANICAL_CRAFTER = crossMachine("mechanical_crafter", () -> ModBlockEntities.MECHANICAL_CRAFTER);
+	public static final Block DRILL = machine("drill", () -> ModBlockEntities.DRILL,
+			MachineBlock.Design.of(3, 1.0, MachineBlock.Axle.BACK));
+	public static final Block HARVESTER = machine("harvester", () -> ModBlockEntities.HARVESTER,
+			MachineBlock.Design.of(4, 1.0, MachineBlock.Axle.CROSS).upright());
+	public static final Block DEPLOYER = machine("deployer", () -> ModBlockEntities.DEPLOYER,
+			MachineBlock.Design.of(2, 0.8, MachineBlock.Axle.BACK));
+	public static final Block FAN = machine("fan", () -> ModBlockEntities.FAN,
+			MachineBlock.Design.of(4, 0.5, MachineBlock.Axle.BACK).withAnimation());
+
 	/** Holds the models of all moving parts. Has no item and never exists in a world. */
 	public static final Block MOVING_PART = registerWithoutItem("moving_part", MovingPartBlock::new,
 			BlockBehaviour.Properties.of().noOcclusion().noLootTable());
@@ -156,6 +176,11 @@ public final class ModBlocks {
 	private static Block switched(String name, SwitchedAxleBlock.Kind kind) {
 		return register(name, properties -> new SwitchedAxleBlock(properties, () -> ModBlockEntities.SWITCHED_AXLE, kind),
 				machine());
+	}
+
+	/** A machine with its shaft running from left to right, so that a row of them shares one line. */
+	private static Block crossMachine(String name, Supplier<BlockEntityType<?>> type) {
+		return machine(name, type, MachineBlock.Design.of(5, 1.5, MachineBlock.Axle.CROSS).upright());
 	}
 
 	private static Block machine(String name, Supplier<BlockEntityType<?>> type, MachineBlock.Design design) {

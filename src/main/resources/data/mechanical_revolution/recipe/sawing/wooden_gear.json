@@ -1,0 +1,17 @@
+{
+  "type": "mechanical_revolution:sawing",
+  "ticks": 40,
+  "ingredients": [
+    {
+      "item": "#minecraft:wooden_slabs"
+    }
+  ],
+  "results": [
+    {
+      "item": {
+        "id": "mechanical_revolution:wooden_gear",
+        "count": 1
+      }
+    }
+  ]
+}

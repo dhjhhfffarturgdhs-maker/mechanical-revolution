@@ -1,0 +1,28 @@
+{
+  "type": "mechanical_revolution:centrifuging",
+  "ticks": 80,
+  "ingredients": [
+    {
+      "item": "minecraft:mud"
+    }
+  ],
+  "results": [
+    {
+      "item": {
+        "id": "minecraft:clay_ball",
+        "count": 2
+      }
+    },
+    {
+      "item": {
+        "id": "minecraft:dirt",
+        "count": 1
+      },
+      "chance": 0.5
+    }
+  ],
+  "fluid_result": {
+    "id": "minecraft:water",
+    "millibuckets": 100
+  }
+}

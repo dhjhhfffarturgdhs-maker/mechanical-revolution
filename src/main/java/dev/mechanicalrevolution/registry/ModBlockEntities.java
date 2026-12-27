@@ -1,5 +1,7 @@
 package dev.mechanicalrevolution.registry;
 
+import java.util.concurrent.atomic.AtomicReference;
+
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.block.Block;
@@ -14,6 +16,14 @@ import dev.mechanicalrevolution.blockentity.KineticBlockEntity;
 import dev.mechanicalrevolution.blockentity.kinetic.BrakeBlockEntity;
 import dev.mechanicalrevolution.blockentity.kinetic.RotationSensorBlockEntity;
 import dev.mechanicalrevolution.blockentity.kinetic.SpeedControllerBlockEntity;
+import dev.mechanicalrevolution.blockentity.machine.CrafterBlockEntity;
+import dev.mechanicalrevolution.blockentity.machine.DeployerBlockEntity;
+import dev.mechanicalrevolution.blockentity.machine.DrillBlockEntity;
+import dev.mechanicalrevolution.blockentity.machine.FanBlockEntity;
+import dev.mechanicalrevolution.blockentity.machine.FurnaceBlockEntity;
+import dev.mechanicalrevolution.blockentity.machine.HarvesterBlockEntity;
+import dev.mechanicalrevolution.blockentity.machine.ProcessingBlockEntity;
+import dev.mechanicalrevolution.blockentity.machine.SawBlockEntity;
 import dev.mechanicalrevolution.blockentity.power.AccumulatorBlockEntity;
 import dev.mechanicalrevolution.blockentity.power.CombustionEngineBlockEntity;
 import dev.mechanicalrevolution.blockentity.power.CreativeMotorBlockEntity;
@@ -24,6 +34,7 @@ import dev.mechanicalrevolution.blockentity.power.SteamBoilerBlockEntity;
 import dev.mechanicalrevolution.blockentity.power.SteamEngineBlockEntity;
 import dev.mechanicalrevolution.blockentity.power.WaterWheelBlockEntity;
 import dev.mechanicalrevolution.blockentity.power.WindmillBlockEntity;
+import dev.mechanicalrevolution.machine.MachineKind;
 
 /** Types of all block entities. */
 public final class ModBlockEntities {
@@ -61,7 +72,37 @@ public final class ModBlockEntities {
 	public static final BlockEntityType<CreativeMotorBlockEntity> CREATIVE_MOTOR = register("creative_motor",
 			CreativeMotorBlockEntity::new, ModBlocks.CREATIVE_MOTOR);
 
+	public static final BlockEntityType<ProcessingBlockEntity> PRESS = processing(MachineKind.PRESS, ModBlocks.PRESS);
+	public static final BlockEntityType<SawBlockEntity> SAW = register("saw", SawBlockEntity::new, ModBlocks.SAW);
+	public static final BlockEntityType<ProcessingBlockEntity> MIXER = processing(MachineKind.MIXER, ModBlocks.MIXER);
+	public static final BlockEntityType<ProcessingBlockEntity> CRUSHER = processing(MachineKind.CRUSHER, ModBlocks.CRUSHER);
+	public static final BlockEntityType<FurnaceBlockEntity> INDUSTRIAL_FURNACE = register("industrial_furnace",
+			FurnaceBlockEntity::new, ModBlocks.INDUSTRIAL_FURNACE);
+	public static final BlockEntityType<ProcessingBlockEntity> WASHING_MACHINE = processing(MachineKind.WASHER,
+			ModBlocks.WASHING_MACHINE);
+	public static final BlockEntityType<ProcessingBlockEntity> CENTRIFUGE = processing(MachineKind.CENTRIFUGE,
+			ModBlocks.CENTRIFUGE);
+	public static final BlockEntityType<ProcessingBlockEntity> METAL_FORMER = processing(MachineKind.FORMER,
+			ModBlocks.METAL_FORMER);
+	public static final BlockEntityType<ProcessingBlockEntity> INDUSTRIAL_GRINDER = processing(MachineKind.GRINDER,
+			ModBlocks.INDUSTRIAL_GRINDER);
+	public static final BlockEntityType<CrafterBlockEntity> MECHANICAL_CRAFTER = register("mechanical_crafter",
+			CrafterBlockEntity::new, ModBlocks.MECHANICAL_CRAFTER);
+	public static final BlockEntityType<DrillBlockEntity> DRILL = register("drill", DrillBlockEntity::new, ModBlocks.DRILL);
+	public static final BlockEntityType<HarvesterBlockEntity> HARVESTER = register("harvester", HarvesterBlockEntity::new,
+			ModBlocks.HARVESTER);
+	public static final BlockEntityType<DeployerBlockEntity> DEPLOYER = register("deployer", DeployerBlockEntity::new,
+			ModBlocks.DEPLOYER);
+	public static final BlockEntityType<FanBlockEntity> FAN = register("fan", FanBlockEntity::new, ModBlocks.FAN);
+
 	private ModBlockEntities() {
+	}
+
+	/** A machine that needs nothing but its recipes. */
+	private static BlockEntityType<ProcessingBlockEntity> processing(MachineKind kind, Block block) {
+		AtomicReference<BlockEntityType<ProcessingBlockEntity>> type = new AtomicReference<>();
+		type.set(register(kind.id(), (pos, state) -> new ProcessingBlockEntity(type.get(), pos, state, kind), block));
+		return type.get();
 	}
 
 	private static <T extends BlockEntity> BlockEntityType<T> register(String name,
@@ -74,5 +115,8 @@ public final class ModBlockEntities {
 	public static void initialize() {
 		FluidStorage.SIDED.registerForBlockEntity((engine, side) -> engine.tank(), COMBUSTION_ENGINE);
 		FluidStorage.SIDED.registerForBlockEntity((boiler, side) -> boiler.waterInlet(), STEAM_BOILER);
+		FluidStorage.SIDED.registerForBlockEntity((machine, side) -> machine.fluidStorage(), MIXER);
+		FluidStorage.SIDED.registerForBlockEntity((machine, side) -> machine.fluidStorage(), WASHING_MACHINE);
+		FluidStorage.SIDED.registerForBlockEntity((machine, side) -> machine.fluidStorage(), CENTRIFUGE);
 	}
 }

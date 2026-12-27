@@ -75,7 +75,8 @@ def sail():
 
 def moving_parts():
     """Name of every part and its boxes. Has to match the enum MovingPartBlock.Part."""
-    parts = {"wooden_shaft": shaft("wood"), "steel_shaft": shaft("steel"), "half_shaft": shaft("steel", 8, 16)}
+    parts = {"wooden_shaft": shaft("wood"), "steel_shaft": shaft("steel"), "half_shaft": shaft("steel", 8, 16),
+             "shaft_stub": shaft("steel", 12, 16)}
     for size, name in NAMES.items():
         parts[f"wooden_{name}"] = gear("wood", size)
         parts[f"steel_{name}"] = gear("steel", size)

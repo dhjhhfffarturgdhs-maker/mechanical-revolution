@@ -1,0 +1,29 @@
+{
+  "type": "mechanical_revolution:washing",
+  "ticks": 80,
+  "ingredients": [
+    {
+      "item": "#minecraft:sand"
+    }
+  ],
+  "fluid": {
+    "id": "minecraft:water",
+    "millibuckets": 250
+  },
+  "results": [
+    {
+      "item": {
+        "id": "minecraft:clay_ball",
+        "count": 1
+      },
+      "chance": 0.3
+    },
+    {
+      "item": {
+        "id": "minecraft:gold_nugget",
+        "count": 1
+      },
+      "chance": 0.1
+    }
+  ]
+}

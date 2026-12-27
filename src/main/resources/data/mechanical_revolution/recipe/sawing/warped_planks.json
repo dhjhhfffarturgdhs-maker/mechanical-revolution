@@ -1,0 +1,17 @@
+{
+  "type": "mechanical_revolution:sawing",
+  "ticks": 50,
+  "ingredients": [
+    {
+      "item": "#minecraft:warped_stems"
+    }
+  ],
+  "results": [
+    {
+      "item": {
+        "id": "minecraft:warped_planks",
+        "count": 6
+      }
+    }
+  ]
+}

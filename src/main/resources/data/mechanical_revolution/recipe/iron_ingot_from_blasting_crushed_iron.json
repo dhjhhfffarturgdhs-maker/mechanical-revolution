@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:blasting",
+  "category": "misc",
+  "cookingtime": 100,
+  "experience": 0.5,
+  "group": "iron_ingot",
+  "ingredient": "mechanical_revolution:crushed_iron",
+  "result": {
+    "id": "minecraft:iron_ingot"
+  }
+}

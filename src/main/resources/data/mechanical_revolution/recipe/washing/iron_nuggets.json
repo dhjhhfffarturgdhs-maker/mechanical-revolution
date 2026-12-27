@@ -1,0 +1,28 @@
+{
+  "type": "mechanical_revolution:washing",
+  "ticks": 100,
+  "ingredients": [
+    {
+      "item": "mechanical_revolution:crushed_iron"
+    }
+  ],
+  "fluid": {
+    "id": "minecraft:water",
+    "millibuckets": 250
+  },
+  "results": [
+    {
+      "item": {
+        "id": "minecraft:iron_nugget",
+        "count": 11
+      }
+    },
+    {
+      "item": {
+        "id": "minecraft:redstone",
+        "count": 1
+      },
+      "chance": 0.25
+    }
+  ]
+}

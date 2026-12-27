@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "P": "#c:plates/copper",
+    "R": "mechanical_revolution:steel_rod",
+    "S": "mechanical_revolution:steel_shaft",
+    "C": "mechanical_revolution:copper_casing"
+  },
+  "pattern": [
+    "PPP",
+    "RCR",
+    " S "
+  ],
+  "result": {
+    "count": 1,
+    "id": "mechanical_revolution:fan"
+  }
+}

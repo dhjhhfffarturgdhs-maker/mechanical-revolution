@@ -1,0 +1,17 @@
+{
+  "type": "mechanical_revolution:sawing",
+  "ticks": 50,
+  "ingredients": [
+    {
+      "item": "#minecraft:oak_logs"
+    }
+  ],
+  "results": [
+    {
+      "item": {
+        "id": "minecraft:oak_planks",
+        "count": 6
+      }
+    }
+  ]
+}

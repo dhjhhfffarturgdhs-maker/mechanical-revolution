@@ -1,0 +1,23 @@
+{
+  "type": "mechanical_revolution:centrifuging",
+  "ticks": 100,
+  "ingredients": [
+    {
+      "item": "minecraft:magma_cream"
+    }
+  ],
+  "results": [
+    {
+      "item": {
+        "id": "minecraft:slime_ball",
+        "count": 1
+      }
+    },
+    {
+      "item": {
+        "id": "minecraft:blaze_powder",
+        "count": 1
+      }
+    }
+  ]
+}

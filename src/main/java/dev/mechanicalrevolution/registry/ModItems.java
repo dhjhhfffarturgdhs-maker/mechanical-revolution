@@ -51,6 +51,21 @@ public final class ModItems {
 	public static final Item STEEL_GEAR = register("steel_gear");
 	public static final Item COPPER_COIL = register("copper_coil");
 
+	public static final Item CRUSHED_IRON = register("crushed_iron");
+	public static final Item CRUSHED_COPPER = register("crushed_copper");
+	public static final Item CRUSHED_GOLD = register("crushed_gold");
+	public static final Item CRUSHED_ZINC = register("crushed_zinc");
+	public static final Item CRUSHED_BAUXITE = register("crushed_bauxite");
+	public static final Item ALUMINA = register("alumina");
+	public static final Item COPPER_WIRE = register("copper_wire");
+	public static final Item STEEL_PIPE = register("steel_pipe");
+	public static final Item RUBBER = register("rubber");
+	public static final Item PULP = register("pulp");
+	public static final Item SAW_BLADE = register("saw_blade");
+	public static final Item DRILL_BIT = register("drill_bit");
+	public static final Item CONTROL_UNIT = register("control_unit");
+	public static final Item PRECISION_MECHANISM = register("precision_mechanism");
+
 	public static final Item SAIL = register("sail");
 	public static final Item TACHOMETER = register("tachometer", Item::new, new Item.Properties().stacksTo(1));
 

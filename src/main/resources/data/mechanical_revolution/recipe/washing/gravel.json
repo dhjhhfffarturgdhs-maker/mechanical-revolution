@@ -1,0 +1,36 @@
+{
+  "type": "mechanical_revolution:washing",
+  "ticks": 80,
+  "ingredients": [
+    {
+      "item": "#c:gravels"
+    }
+  ],
+  "fluid": {
+    "id": "minecraft:water",
+    "millibuckets": 250
+  },
+  "results": [
+    {
+      "item": {
+        "id": "minecraft:flint",
+        "count": 1
+      },
+      "chance": 0.4
+    },
+    {
+      "item": {
+        "id": "minecraft:iron_nugget",
+        "count": 1
+      },
+      "chance": 0.25
+    },
+    {
+      "item": {
+        "id": "mechanical_revolution:zinc_nugget",
+        "count": 1
+      },
+      "chance": 0.15
+    }
+  ]
+}

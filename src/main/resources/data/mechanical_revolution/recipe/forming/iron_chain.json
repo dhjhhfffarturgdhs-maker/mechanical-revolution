@@ -1,0 +1,18 @@
+{
+  "type": "mechanical_revolution:forming",
+  "ticks": 60,
+  "ingredients": [
+    {
+      "item": "minecraft:iron_nugget",
+      "count": 4
+    }
+  ],
+  "results": [
+    {
+      "item": {
+        "id": "minecraft:iron_chain",
+        "count": 1
+      }
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "minecraft:bricks",
+    "K": "minecraft:bucket",
+    "S": "mechanical_revolution:steel_shaft",
+    "F": "minecraft:blast_furnace",
+    "C": "mechanical_revolution:steel_casing"
+  },
+  "pattern": [
+    "BKB",
+    "SCS",
+    "BFB"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mechanical_revolution:industrial_furnace"
+  }
+}

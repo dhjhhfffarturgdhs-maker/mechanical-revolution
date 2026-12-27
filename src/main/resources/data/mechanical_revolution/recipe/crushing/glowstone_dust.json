@@ -1,0 +1,17 @@
+{
+  "type": "mechanical_revolution:crushing",
+  "ticks": 40,
+  "ingredients": [
+    {
+      "item": "minecraft:glowstone"
+    }
+  ],
+  "results": [
+    {
+      "item": {
+        "id": "minecraft:glowstone_dust",
+        "count": 4
+      }
+    }
+  ]
+}

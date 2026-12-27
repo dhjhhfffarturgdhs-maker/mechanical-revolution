@@ -1,0 +1,27 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "mechanical_revolution:block/deployer"
+    },
+    "facing=east": {
+      "model": "mechanical_revolution:block/deployer",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "mechanical_revolution:block/deployer",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "mechanical_revolution:block/deployer",
+      "y": 270
+    },
+    "facing=up": {
+      "model": "mechanical_revolution:block/deployer",
+      "x": 270
+    },
+    "facing=down": {
+      "model": "mechanical_revolution:block/deployer",
+      "x": 90
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "type": "mechanical_revolution:pressing",
+  "ticks": 60,
+  "ingredients": [
+    {
+      "item": "#c:ingots/iron"
+    }
+  ],
+  "results": [
+    {
+      "item": {
+        "id": "mechanical_revolution:iron_plate",
+        "count": 1
+      }
+    }
+  ]
+}

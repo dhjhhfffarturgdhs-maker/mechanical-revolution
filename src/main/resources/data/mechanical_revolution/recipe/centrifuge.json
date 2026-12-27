@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "P": "#c:plates/steel",
+    "G": "mechanical_revolution:brass_gear",
+    "S": "mechanical_revolution:steel_shaft",
+    "R": "mechanical_revolution:steel_rod",
+    "C": "mechanical_revolution:steel_casing"
+  },
+  "pattern": [
+    "PGP",
+    "SCS",
+    "PRP"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mechanical_revolution:centrifuge"
+  }
+}

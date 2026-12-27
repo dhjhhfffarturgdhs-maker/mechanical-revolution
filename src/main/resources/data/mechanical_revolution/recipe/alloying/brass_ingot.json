@@ -1,0 +1,21 @@
+{
+  "type": "mechanical_revolution:alloying",
+  "ticks": 200,
+  "ingredients": [
+    {
+      "item": "#c:ingots/copper",
+      "count": 3
+    },
+    {
+      "item": "#c:ingots/zinc"
+    }
+  ],
+  "results": [
+    {
+      "item": {
+        "id": "mechanical_revolution:brass_ingot",
+        "count": 5
+      }
+    }
+  ]
+}

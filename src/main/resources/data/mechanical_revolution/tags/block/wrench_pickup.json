@@ -38,6 +38,20 @@
     "mechanical_revolution:generator",
     "mechanical_revolution:accumulator",
     "mechanical_revolution:power_cable",
-    "mechanical_revolution:creative_motor"
+    "mechanical_revolution:creative_motor",
+    "mechanical_revolution:press",
+    "mechanical_revolution:saw",
+    "mechanical_revolution:mixer",
+    "mechanical_revolution:crusher",
+    "mechanical_revolution:industrial_furnace",
+    "mechanical_revolution:washing_machine",
+    "mechanical_revolution:centrifuge",
+    "mechanical_revolution:metal_former",
+    "mechanical_revolution:industrial_grinder",
+    "mechanical_revolution:mechanical_crafter",
+    "mechanical_revolution:drill",
+    "mechanical_revolution:harvester",
+    "mechanical_revolution:deployer",
+    "mechanical_revolution:fan"
   ]
 }

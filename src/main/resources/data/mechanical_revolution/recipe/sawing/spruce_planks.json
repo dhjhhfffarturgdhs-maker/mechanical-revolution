@@ -1,0 +1,17 @@
+{
+  "type": "mechanical_revolution:sawing",
+  "ticks": 50,
+  "ingredients": [
+    {
+      "item": "#minecraft:spruce_logs"
+    }
+  ],
+  "results": [
+    {
+      "item": {
+        "id": "minecraft:spruce_planks",
+        "count": 6
+      }
+    }
+  ]
+}

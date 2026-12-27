@@ -1,0 +1,17 @@
+{
+  "type": "mechanical_revolution:grinding",
+  "ticks": 50,
+  "ingredients": [
+    {
+      "item": "minecraft:stone"
+    }
+  ],
+  "results": [
+    {
+      "item": {
+        "id": "minecraft:smooth_stone",
+        "count": 1
+      }
+    }
+  ]
+}

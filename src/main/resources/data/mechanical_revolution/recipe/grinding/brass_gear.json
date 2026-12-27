@@ -1,0 +1,17 @@
+{
+  "type": "mechanical_revolution:grinding",
+  "ticks": 70,
+  "ingredients": [
+    {
+      "item": "#c:plates/brass"
+    }
+  ],
+  "results": [
+    {
+      "item": {
+        "id": "mechanical_revolution:brass_gear",
+        "count": 1
+      }
+    }
+  ]
+}

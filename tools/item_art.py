@@ -68,7 +68,205 @@ def bucket(ramp):
     return sprite.image
 
 
+def draw(name, rows, *ramps):
+    return Sprite(name).draw(rows.split(), *ramps).image
+
+
+CRUSHED = """
+................
+................
+................
+................
+......0..00.....
+.....05000540...
+....0564055430..
+...0554300443p0.
+..054320540320..
+.05430p0564300..
+.0432054054320..
+0543005430p43p0.
+0432054320543200
+.0p0043p00432p40
+..0..0000.00000.
+................""".replace("p", "2")
+
+POWDER = """
+................
+................
+................
+................
+.......00.......
+......0660......
+.....066560.....
+....06656550....
+...0665655550...
+..066565655440..
+.06656555554430.
+0665655554544430
+0555554545444330
+0445444444333320
+.00000000000000.
+................"""
+
+WIRE = """
+................
+....0000000.....
+...055555550....
+..05500000550...
+.055044444055...
+.0504400044050..
+.050400000405050
+.050400.00405050
+.050400000405.50
+.0504400044050.0
+.05504444405500.
+..0550000055050.
+...05555555.050.
+....0000000.050.
+............050.
+.............0.."""
+
+PIPE = """
+................
+...........000..
+..........05640.
+.........0564430
+........05643220
+.......056432p20
+......0564320220
+.....056432000..
+....056432p0....
+...056432p0.....
+..056432p0......
+.05643220.......
+.0432p20........
+.043220.........
+..0000..........
+................""".replace("p", "1")
+
+RUBBER = """
+................
+................
+................
+.....000000.....
+...0045555400...
+..045555554430..
+.04555445544330.
+.05554004443320.
+.05550..0443220.
+.045550054433p0.
+.04455555443320.
+..0444444333p0..
+...00333322000..
+.....000000.....
+................
+................""".replace("p", "2")
+
+PULP = """
+................
+................
+......00........
+....005500......
+...05554d500....
+..055d55555400..
+..05555d555d440.
+.0555d5555455430
+.05555555d554430
+.0d555555554d430
+.05554d55544430.
+..04555554443p0.
+..004d4444330...
+....00000000....
+................
+................""".replace("p", "2")
+
+BLADE = """
+......0..00.....
+...00050050..0..
+..0550555550050.
+..055555555550..
+.0.5555445555550
+055554333345555.
+.05553300334550.
+005543000034550.
+.05543000034550.
+.05553300334555.
+055554333345550.
+.0555554455555..
+0.055555555550..
+..05505555505500
+...00.0550.0.0..
+.......00......."""
+
+BIT = """
+.............00.
+............050.
+..........00540.
+.........0544p0.
+........0654430.
+.......055443p0.
+......0a5443300.
+.....05ba43300..
+....065cb4300...
+....0554ba00....
+...0dd54430.....
+..0deed4300.....
+.0deed00........
+0deed0..........
+0ded0...........
+.000............""".replace("p", "2")
+
+def control_unit():
+    """Circuit board with a chip, a crystal and copper tracks."""
+    sprite = Sprite("control_unit")
+    sprite.fill(1, 2, 14, 13, "green", 0)
+    sprite.fill(2, 3, 13, 12, "green", 2)
+    sprite.grain(2, 3, 13, 12, "green", (2, 2, 3), run=5)
+    for x in range(2, 14):
+        sprite.set(x, 3, "green", 4)
+    for y in (5, 8, 11):
+        for x in range(3, 13):
+            sprite.set(x, y, "copper", 4)
+    for x, y in ((3, 6), (3, 7), (12, 6), (12, 7), (12, 9), (12, 10), (7, 9), (7, 10)):
+        sprite.set(x, y, "copper", 4)
+    sprite.fill(4, 4, 8, 7, "carbon", 0)
+    sprite.fill(5, 5, 7, 6, "carbon", 2)
+    sprite.fill(10, 4, 11, 6, "red", 4)
+    sprite.fill(9, 9, 11, 11, "glass", 5)
+    sprite.fill(4, 9, 5, 11, "brass", 4)
+    for x in range(2, 14, 2):
+        sprite.set(x, 13, "brass", 5)
+        sprite.set(x, 14, "brass", 2)
+    return sprite.image
+
+
+def precision_mechanism():
+    """Two small gears on a brass plate around a crystal."""
+    sprite = Sprite("precision_mechanism")
+    disc(sprite, 7.5, 7.5, 6.6, "brass", 5, 2)
+    disc(sprite, 7.5, 7.5, 4.6, "brass", 3, 2, 1)
+    for cx, cy, ramp in ((5, 6, "steel"), (10, 9, "copper")):
+        for dx, dy in ((-2, 0), (2, 0), (0, -2), (0, 2), (-1, -1), (1, 1), (-1, 1), (1, -1), (0, 0), (-1, 0), (1, 0), (0, -1), (0, 1)):
+            sprite.set(cx + dx, cy + dy, ramp, 5 if dx + dy < 0 else 3)
+        sprite.set(cx, cy, "carbon", 0)
+    sprite.set(9, 5, "red", 5)
+    sprite.set(10, 5, "red", 3)
+    sprite.set(9, 6, "red", 3)
+    return sprite.image
+
+
 ITEMS = {
+    **{f"crushed_{metal}": (lambda m=metal: draw(f"crushed_{m}", CRUSHED, m)) for metal in ("iron", "copper", "zinc", "bauxite")},
+    "crushed_gold": lambda: draw("crushed_gold", CRUSHED, "yellow"),
+    "alumina": lambda: draw("alumina", POWDER, "aluminium"),
+    "copper_wire": lambda: draw("copper_wire", WIRE, "copper"),
+    "steel_pipe": lambda: draw("steel_pipe", PIPE, "steel"),
+    "rubber": lambda: draw("rubber", RUBBER, "rubber"),
+    "pulp": lambda: draw("pulp", PULP, "green", "timber"),
+    "saw_blade": lambda: draw("saw_blade", BLADE, "steel"),
+    "drill_bit": lambda: draw("drill_bit", BIT, "steel", "brass"),
+    "control_unit": control_unit,
+    "precision_mechanism": precision_mechanism,
     "tachometer": tachometer,
     "sail": sail,
     "biofuel_bucket": lambda: bucket("green"),

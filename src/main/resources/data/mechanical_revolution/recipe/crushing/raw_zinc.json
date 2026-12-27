@@ -1,0 +1,24 @@
+{
+  "type": "mechanical_revolution:crushing",
+  "ticks": 130,
+  "ingredients": [
+    {
+      "item": "#c:raw_materials/zinc"
+    }
+  ],
+  "results": [
+    {
+      "item": {
+        "id": "mechanical_revolution:crushed_zinc",
+        "count": 1
+      }
+    },
+    {
+      "item": {
+        "id": "mechanical_revolution:crushed_zinc",
+        "count": 1
+      },
+      "chance": 0.4
+    }
+  ]
+}

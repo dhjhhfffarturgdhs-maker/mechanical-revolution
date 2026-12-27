@@ -1,0 +1,17 @@
+{
+  "type": "mechanical_revolution:grinding",
+  "ticks": 60,
+  "ingredients": [
+    {
+      "item": "#c:gravels"
+    }
+  ],
+  "results": [
+    {
+      "item": {
+        "id": "minecraft:flint",
+        "count": 1
+      }
+    }
+  ]
+}

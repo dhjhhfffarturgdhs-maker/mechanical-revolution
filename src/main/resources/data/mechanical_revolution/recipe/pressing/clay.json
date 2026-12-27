@@ -1,0 +1,17 @@
+{
+  "type": "mechanical_revolution:pressing",
+  "ticks": 60,
+  "ingredients": [
+    {
+      "item": "minecraft:mud"
+    }
+  ],
+  "results": [
+    {
+      "item": {
+        "id": "minecraft:clay",
+        "count": 1
+      }
+    }
+  ]
+}

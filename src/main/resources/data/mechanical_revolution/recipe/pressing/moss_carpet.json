@@ -1,0 +1,17 @@
+{
+  "type": "mechanical_revolution:pressing",
+  "ticks": 30,
+  "ingredients": [
+    {
+      "item": "minecraft:moss_block"
+    }
+  ],
+  "results": [
+    {
+      "item": {
+        "id": "minecraft:moss_carpet",
+        "count": 3
+      }
+    }
+  ]
+}

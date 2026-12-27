@@ -1,0 +1,24 @@
+{
+  "type": "mechanical_revolution:sawing",
+  "ticks": 30,
+  "ingredients": [
+    {
+      "item": "minecraft:melon"
+    }
+  ],
+  "results": [
+    {
+      "item": {
+        "id": "minecraft:melon_slice",
+        "count": 9
+      }
+    },
+    {
+      "item": {
+        "id": "minecraft:melon_seeds",
+        "count": 1
+      },
+      "chance": 0.5
+    }
+  ]
+}

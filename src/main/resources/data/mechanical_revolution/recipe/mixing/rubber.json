@@ -1,0 +1,25 @@
+{
+  "type": "mechanical_revolution:mixing",
+  "ticks": 120,
+  "ingredients": [
+    {
+      "item": "minecraft:slime_ball",
+      "count": 2
+    },
+    {
+      "item": "#minecraft:coals"
+    }
+  ],
+  "fluid": {
+    "id": "mechanical_revolution:lubricant",
+    "millibuckets": 100
+  },
+  "results": [
+    {
+      "item": {
+        "id": "mechanical_revolution:rubber",
+        "count": 3
+      }
+    }
+  ]
+}

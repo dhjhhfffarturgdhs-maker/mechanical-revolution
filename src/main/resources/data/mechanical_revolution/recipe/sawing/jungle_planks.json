@@ -1,0 +1,17 @@
+{
+  "type": "mechanical_revolution:sawing",
+  "ticks": 50,
+  "ingredients": [
+    {
+      "item": "#minecraft:jungle_logs"
+    }
+  ],
+  "results": [
+    {
+      "item": {
+        "id": "minecraft:jungle_planks",
+        "count": 6
+      }
+    }
+  ]
+}

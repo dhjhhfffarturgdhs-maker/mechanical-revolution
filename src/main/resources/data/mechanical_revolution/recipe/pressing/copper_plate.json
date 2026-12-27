@@ -1,0 +1,17 @@
+{
+  "type": "mechanical_revolution:pressing",
+  "ticks": 60,
+  "ingredients": [
+    {
+      "item": "#c:ingots/copper"
+    }
+  ],
+  "results": [
+    {
+      "item": {
+        "id": "mechanical_revolution:copper_plate",
+        "count": 1
+      }
+    }
+  ]
+}

@@ -56,3 +56,145 @@ def power(g):
                                                        "P": "#c:plates/copper"}, unlocked_by=own("copper_coil"))
     g.shaped("power_cable", 6, ["WWW", "CCC", "WWW"], {"W": "#minecraft:wool", "C": "#c:ingots/copper"},
              unlocked_by=own("copper_coil"))
+
+
+def machines(g):
+    own, machine = g.own, g.machine
+    shaft, steel, plate, redstone = own("steel_shaft"), "#c:ingots/steel", "#c:plates/steel", "#c:dusts/redstone"
+    casing, brass_casing, copper_casing = own("steel_casing"), own("brass_casing"), own("copper_casing")
+    unit = own("control_unit")
+
+    # Parts by hand. Machines make most of them cheaper.
+    g.shapeless("copper_wire", 2, [own("wrench"), "#c:plates/copper"], unlocked_by="#c:plates/copper")
+    g.shaped("copper_coil", 2, ["WWW", "WRW", "WWW"], {"W": own("copper_wire"), "R": own("steel_rod")}, name="copper_coil_from_wire",
+             unlocked_by=own("copper_wire"))
+    g.shaped("steel_pipe", 2, ["PP", "PP"], {"P": plate})
+    g.shaped("saw_blade", 1, [" N ", "NPN", " N "], {"N": "#c:nuggets/steel", "P": plate}, unlocked_by=plate)
+    g.shaped("drill_bit", 1, [" P ", "PIP", "PRP"], {"P": plate, "I": steel, "R": own("steel_rod")}, unlocked_by=plate)
+    g.shaped("control_unit", 1, ["WRW", "GPG", "WQW"], {"W": own("copper_wire"), "R": redstone, "G": "#c:glass_panes",
+                                                        "P": "#c:plates/brass", "Q": "#c:gems/quartz"}, "redstone",
+             unlocked_by=own("copper_wire"))
+    g.shapeless("minecraft:paper", 1, [own("pulp")] * 2, name="paper_from_pulp")
+
+    def frame(name, top, middle, bottom, case, key, unlocked_by=None):
+        g.shaped(name, 1, [top, middle, bottom], key | {"C": case}, unlocked_by=unlocked_by or case)
+
+    frame("press", " P ", "SCS", "IBI", copper_casing, {"P": "minecraft:piston", "S": shaft, "I": "#c:ingots/iron", "B": "#c:storage_blocks/iron"})
+    frame("saw", " B ", "SCS", "PGP", copper_casing, {"B": own("saw_blade"), "S": shaft, "P": plate, "G": own("steel_gear")}, own("saw_blade"))
+    frame("mixer", "GSG", "SCS", "PWP", copper_casing, {"G": own("steel_gear"), "S": shaft, "P": "#c:plates/copper", "W": own("steel_rod")})
+    frame("crusher", "P P", "GCG", "SPS", casing, {"P": plate, "G": own("steel_large_cogwheel"), "S": shaft})
+    frame("industrial_furnace", "BKB", "SCS", "BFB", casing, {"B": "minecraft:bricks", "K": "minecraft:bucket", "S": shaft, "F": "minecraft:blast_furnace"})
+    frame("washing_machine", "PGP", "SCS", "PKP", copper_casing, {"P": "#c:plates/copper", "G": "#c:glass_panes", "S": shaft, "K": own("steel_pipe")})
+    frame("centrifuge", "PGP", "SCS", "PRP", casing, {"P": plate, "G": own("brass_gear"), "S": shaft, "R": own("steel_rod")})
+    frame("metal_former", "RRR", "SCS", "PGP", casing, {"R": own("steel_rod"), "S": shaft, "P": plate, "G": own("steel_gear")})
+    frame("industrial_grinder", " T ", "SCS", "PPP", copper_casing, {"T": "minecraft:grindstone", "S": shaft, "P": plate})
+    frame("mechanical_crafter", "GTG", "SCS", "PUP", brass_casing, {"G": own("brass_gear"), "T": "minecraft:crafting_table", "S": shaft,
+                                                                   "P": "#c:plates/brass", "U": unit})
+    frame("drill", " B ", "PCP", " S ", casing, {"B": own("drill_bit"), "P": plate, "S": shaft}, own("drill_bit"))
+    frame("harvester", "BBB", "SCS", "PRP", copper_casing, {"B": own("saw_blade"), "S": shaft, "P": plate, "R": own("steel_rod")}, own("saw_blade"))
+    frame("deployer", " H ", "UCU", " S ", brass_casing, {"H": "minecraft:piston", "U": unit, "S": shaft})
+    frame("fan", "PPP", "RCR", " S ", copper_casing, {"P": "#c:plates/copper", "R": own("steel_rod"), "S": shaft})
+
+    # Pressing
+    for metal in ("iron", "copper", "brass", "steel", "duralumin"):
+        machine("pressing", f"{metal}_plate", [f"#c:ingots/{metal}"], [own(f"{metal}_plate")], 60)
+    machine("pressing", "paper", [(own("pulp"), 3)], [("minecraft:paper", 2)], 40)
+    machine("pressing", "packed_ice", [("minecraft:ice", 4)], ["minecraft:packed_ice"], 80)
+    machine("pressing", "blue_ice", [("minecraft:packed_ice", 4)], ["minecraft:blue_ice"], 120)
+    machine("pressing", "clay", ["minecraft:mud"], ["minecraft:clay"], 60)
+    machine("pressing", "moss_carpet", ["minecraft:moss_block"], [("minecraft:moss_carpet", 3)], 30)
+
+    # Sawing: more planks than by hand
+    for wood in ("oak", "spruce", "birch", "jungle", "acacia", "dark_oak", "mangrove", "cherry", "pale_oak"):
+        machine("sawing", f"{wood}_planks", [f"#minecraft:{wood}_logs"], [(f"minecraft:{wood}_planks", 6)], 50)
+    for wood in ("crimson", "warped"):
+        machine("sawing", f"{wood}_planks", [f"#minecraft:{wood}_stems"], [(f"minecraft:{wood}_planks", 6)], 50)
+    machine("sawing", "bamboo_planks", ["#minecraft:bamboo_blocks"], [("minecraft:bamboo_planks", 3)], 40)
+    machine("sawing", "sticks", ["#minecraft:planks"], [("minecraft:stick", 3)], 25)
+    machine("sawing", "melon_slices", ["minecraft:melon"], [("minecraft:melon_slice", 9), ("minecraft:melon_seeds", 1, 0.5)], 30)
+    machine("sawing", "saw_blade", [(plate, 1)], [own("saw_blade")], 100)
+    machine("sawing", "wooden_gear", ["#minecraft:wooden_slabs"], [own("wooden_gear")], 40)
+
+    # Mixing
+    machine("mixing", "brass_blend", [("#c:ingots/copper", 3), "#c:ingots/zinc"], [(own("brass_blend"), 5)], 80)
+    machine("mixing", "steel_blend", [("#c:ingots/iron", 2), ("#minecraft:coals", 2)], [(own("steel_blend"), 2)], 80)
+    machine("mixing", "duralumin_blend", [("#c:ingots/aluminum", 3), "#c:ingots/copper"], [(own("duralumin_blend"), 5)], 100)
+    for name, item, count in (("potatoes", "minecraft:potato", 6), ("beetroots", "minecraft:beetroot", 6), ("sugar_cane", "minecraft:sugar_cane", 8),
+                              ("kelp", "minecraft:kelp", 8), ("pulp", own("pulp"), 4)):
+        machine("mixing", f"biofuel_from_{name}", [(item, count)], [], 160, fluid=("minecraft:water", 250), fluid_result=(own("biofuel"), 250))
+    machine("mixing", "rubber", [("minecraft:slime_ball", 2), "#minecraft:coals"], [(own("rubber"), 3)], 120, fluid=(own("lubricant"), 100))
+    machine("mixing", "rubber_from_kelp", [("minecraft:dried_kelp", 6), "#minecraft:coals"], [(own("rubber"), 2)], 160,
+            fluid=(own("lubricant"), 200))
+    machine("mixing", "mud", [("minecraft:dirt", 4)], [("minecraft:mud", 4)], 60, fluid=("minecraft:water", 500))
+    machine("mixing", "precision_mechanism", [(own("brass_gear"), 3), own("steel_gear"), "#c:gems/quartz", own("copper_wire")],
+            [own("precision_mechanism")], 200, fluid=(own("lubricant"), 250))
+    machine("mixing", "control_unit", [(own("copper_wire"), 3), redstone, "#c:plates/brass", "#c:gems/quartz"], [(own("control_unit"), 2)], 160)
+
+    # Crushing doubles metal and turns stone into gravel and sand
+    for metal in ("iron", "copper", "gold", "zinc", "bauxite"):
+        crushed = own(f"crushed_{metal}")
+        machine("crushing", f"{metal}_ore", [f"#c:ores/{metal}"], [(crushed, 2), (crushed, 1, 0.3), ("minecraft:cobblestone", 1, 0.15)], 200)
+        machine("crushing", f"raw_{metal}", [f"#c:raw_materials/{metal}"], [crushed, (crushed, 1, 0.4)], 130)
+    for name, tag, result, count in (("coal", "#c:ores/coal", "minecraft:coal", 2), ("redstone", "#c:ores/redstone", "minecraft:redstone", 7),
+                                     ("lapis", "#c:ores/lapis", "minecraft:lapis_lazuli", 10), ("diamond", "#c:ores/diamond", "minecraft:diamond", 2),
+                                     ("emerald", "#c:ores/emerald", "minecraft:emerald", 2), ("quartz", "#c:ores/quartz", "minecraft:quartz", 4)):
+        machine("crushing", f"{name}_ore", [tag], [(result, count), (result, 1, 0.3)], 200)
+    machine("crushing", "gravel", ["#c:cobblestones"], ["minecraft:gravel"], 80)
+    machine("crushing", "sand", ["#c:gravels"], ["minecraft:sand", ("minecraft:flint", 1, 0.2)], 60)
+    machine("crushing", "cobblestone", ["#c:stones"], ["minecraft:cobblestone"], 60)
+    machine("crushing", "bone_meal", ["minecraft:bone"], [("minecraft:bone_meal", 5), ("minecraft:bone_meal", 1, 0.5)], 40)
+    machine("crushing", "blaze_powder", ["#c:rods/blaze"], [("minecraft:blaze_powder", 3), ("minecraft:blaze_powder", 1, 0.5)], 50)
+    machine("crushing", "glowstone_dust", ["minecraft:glowstone"], [("minecraft:glowstone_dust", 4)], 40)
+    machine("crushing", "clay_balls", ["minecraft:clay"], [("minecraft:clay_ball", 4)], 40)
+
+    # Washing
+    water = ("minecraft:water", 250)
+    for metal, extra in (("iron", ("minecraft:redstone", 1, 0.25)), ("copper", ("minecraft:clay_ball", 1, 0.25)),
+                         ("gold", ("minecraft:quartz", 1, 0.25)), ("zinc", ("minecraft:gunpowder", 1, 0.2))):
+        nugget = own("zinc_nugget") if metal == "zinc" else f"minecraft:{metal}_nugget"
+        machine("washing", f"{metal}_nuggets", [own(f"crushed_{metal}")], [(nugget, 11), extra], 100, fluid=water)
+    machine("washing", "alumina", [own("crushed_bauxite")], [own("alumina"), ("minecraft:iron_nugget", 2, 0.4)], 120, fluid=water)
+    machine("washing", "gravel", ["#c:gravels"], [("minecraft:flint", 1, 0.4), ("minecraft:iron_nugget", 1, 0.25), (own("zinc_nugget"), 1, 0.15)], 80, fluid=water)
+    machine("washing", "sand", ["#minecraft:sand"], [("minecraft:clay_ball", 1, 0.3), ("minecraft:gold_nugget", 1, 0.1)], 80, fluid=water)
+    machine("washing", "wool", ["#minecraft:wool"], ["minecraft:white_wool"], 40, fluid=water)
+    machine("washing", "soul_sand", ["minecraft:soul_sand"], [("minecraft:quartz", 2, 0.3), ("minecraft:gold_nugget", 1, 0.1)], 90, fluid=water)
+
+    # Centrifuging
+    machine("centrifuging", "lubricant_from_seeds", [("#c:seeds", 6)], [own("pulp")], 120, fluid_result=(own("lubricant"), 100))
+    machine("centrifuging", "lubricant_from_sunflower", ["minecraft:sunflower"], [own("pulp")], 100, fluid_result=(own("lubricant"), 150))
+    machine("centrifuging", "pulp", [("#minecraft:leaves", 8)], [(own("pulp"), 2)], 80)
+    machine("centrifuging", "magma_cream", ["minecraft:magma_cream"], ["minecraft:slime_ball", "minecraft:blaze_powder"], 100)
+    machine("centrifuging", "honey", ["minecraft:honey_block"], [("minecraft:sugar", 6), ("minecraft:honeycomb", 1, 0.5)], 100)
+    machine("centrifuging", "mud", ["minecraft:mud"], [("minecraft:clay_ball", 2), ("minecraft:dirt", 1, 0.5)], 80, fluid_result=("minecraft:water", 100))
+
+    # Forming
+    machine("forming", "steel_rod", [steel], [(own("steel_rod"), 3)], 60)
+    machine("forming", "rivets", [own("steel_rod")], [(own("rivets"), 12)], 40)
+    machine("forming", "copper_wire", ["#c:ingots/copper"], [(own("copper_wire"), 4)], 50)
+    machine("forming", "steel_pipe", [plate], [own("steel_pipe")], 60)
+    machine("forming", "iron_bars", ["#c:ingots/iron"], [("minecraft:iron_bars", 4)], 60)
+    machine("forming", "steel_shaft", [(steel, 2)], [(own("steel_shaft"), 6)], 100)
+    machine("forming", "iron_chain", [("minecraft:iron_nugget", 4)], ["minecraft:iron_chain"], 60)
+
+    # Grinding
+    machine("grinding", "smooth_stone", ["minecraft:stone"], ["minecraft:smooth_stone"], 50)
+    machine("grinding", "bone_meal", ["minecraft:bone"], [("minecraft:bone_meal", 6)], 60)
+    machine("grinding", "sugar", ["minecraft:sugar_cane"], [("minecraft:sugar", 3)], 30)
+    machine("grinding", "string", ["#minecraft:wool"], [("minecraft:string", 4)], 50)
+    machine("grinding", "blaze_powder", ["#c:rods/blaze"], [("minecraft:blaze_powder", 4)], 80)
+    machine("grinding", "flint", ["#c:gravels"], ["minecraft:flint"], 60)
+    machine("grinding", "drill_bit", [(steel, 2)], [own("drill_bit")], 200)
+    machine("grinding", "steel_gear", [(plate, 1)], [own("steel_gear")], 80)
+    machine("grinding", "brass_gear", ["#c:plates/brass"], [own("brass_gear")], 70)
+
+    # Alloying straight from metal, without a blend
+    machine("alloying", "brass_ingot", [("#c:ingots/copper", 3), "#c:ingots/zinc"], [(own("brass_ingot"), 5)], 200)
+    machine("alloying", "steel_ingot", [("#c:ingots/iron", 4), ("#minecraft:coals", 2)], [(own("steel_ingot"), 4)], 300)
+    machine("alloying", "duralumin_ingot", [("#c:ingots/aluminum", 3), "#c:ingots/copper"], [(own("duralumin_ingot"), 5)], 300)
+    machine("alloying", "aluminium_ingot", [(own("alumina"), 2), "#minecraft:coals"], [(own("aluminium_ingot"), 3)], 200)
+
+    # Crushed ore in an ordinary furnace
+    for metal in ("iron", "copper", "gold"):
+        g.heated(f"minecraft:{metal}_ingot", own(f"crushed_{metal}"), 0.5)
+    g.heated("zinc_ingot", own("crushed_zinc"), 0.5)
+    g.heated("aluminium_ingot", own("alumina"), 0.8, blast_only=True, time=400)

@@ -1,0 +1,22 @@
+{
+  "type": "mechanical_revolution:mixing",
+  "ticks": 60,
+  "ingredients": [
+    {
+      "item": "minecraft:dirt",
+      "count": 4
+    }
+  ],
+  "fluid": {
+    "id": "minecraft:water",
+    "millibuckets": 500
+  },
+  "results": [
+    {
+      "item": {
+        "id": "minecraft:mud",
+        "count": 4
+      }
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "P": "minecraft:piston",
+    "S": "mechanical_revolution:steel_shaft",
+    "I": "#c:ingots/iron",
+    "B": "#c:storage_blocks/iron",
+    "C": "mechanical_revolution:copper_casing"
+  },
+  "pattern": [
+    " P ",
+    "SCS",
+    "IBI"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mechanical_revolution:press"
+  }
+}

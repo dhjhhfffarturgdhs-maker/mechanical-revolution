@@ -1,0 +1,31 @@
+{
+  "type": "mechanical_revolution:mixing",
+  "ticks": 200,
+  "ingredients": [
+    {
+      "item": "mechanical_revolution:brass_gear",
+      "count": 3
+    },
+    {
+      "item": "mechanical_revolution:steel_gear"
+    },
+    {
+      "item": "#c:gems/quartz"
+    },
+    {
+      "item": "mechanical_revolution:copper_wire"
+    }
+  ],
+  "fluid": {
+    "id": "mechanical_revolution:lubricant",
+    "millibuckets": 250
+  },
+  "results": [
+    {
+      "item": {
+        "id": "mechanical_revolution:precision_mechanism",
+        "count": 1
+      }
+    }
+  ]
+}

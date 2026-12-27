@@ -1,0 +1,17 @@
+{
+  "type": "mechanical_revolution:sawing",
+  "ticks": 100,
+  "ingredients": [
+    {
+      "item": "#c:plates/steel"
+    }
+  ],
+  "results": [
+    {
+      "item": {
+        "id": "mechanical_revolution:saw_blade",
+        "count": 1
+      }
+    }
+  ]
+}

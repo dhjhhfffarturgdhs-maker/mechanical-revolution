@@ -1,0 +1,17 @@
+{
+  "type": "mechanical_revolution:sawing",
+  "ticks": 50,
+  "ingredients": [
+    {
+      "item": "#minecraft:mangrove_logs"
+    }
+  ],
+  "results": [
+    {
+      "item": {
+        "id": "minecraft:mangrove_planks",
+        "count": 6
+      }
+    }
+  ]
+}

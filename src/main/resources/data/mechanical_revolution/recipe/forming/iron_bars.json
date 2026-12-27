@@ -1,0 +1,17 @@
+{
+  "type": "mechanical_revolution:forming",
+  "ticks": 60,
+  "ingredients": [
+    {
+      "item": "#c:ingots/iron"
+    }
+  ],
+  "results": [
+    {
+      "item": {
+        "id": "minecraft:iron_bars",
+        "count": 4
+      }
+    }
+  ]
+}

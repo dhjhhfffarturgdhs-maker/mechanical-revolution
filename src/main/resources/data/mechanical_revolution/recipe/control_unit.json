@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "W": "mechanical_revolution:copper_wire",
+    "R": "#c:dusts/redstone",
+    "G": "#c:glass_panes",
+    "P": "#c:plates/brass",
+    "Q": "#c:gems/quartz"
+  },
+  "pattern": [
+    "WRW",
+    "GPG",
+    "WQW"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mechanical_revolution:control_unit"
+  }
+}

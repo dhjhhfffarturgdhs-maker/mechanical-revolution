@@ -1,0 +1,27 @@
+{
+  "type": "mechanical_revolution:mixing",
+  "ticks": 160,
+  "ingredients": [
+    {
+      "item": "mechanical_revolution:copper_wire",
+      "count": 3
+    },
+    {
+      "item": "#c:dusts/redstone"
+    },
+    {
+      "item": "#c:plates/brass"
+    },
+    {
+      "item": "#c:gems/quartz"
+    }
+  ],
+  "results": [
+    {
+      "item": {
+        "id": "mechanical_revolution:control_unit",
+        "count": 2
+      }
+    }
+  ]
+}

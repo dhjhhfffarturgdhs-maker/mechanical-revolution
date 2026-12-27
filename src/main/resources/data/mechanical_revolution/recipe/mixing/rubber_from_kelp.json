@@ -1,0 +1,25 @@
+{
+  "type": "mechanical_revolution:mixing",
+  "ticks": 160,
+  "ingredients": [
+    {
+      "item": "minecraft:dried_kelp",
+      "count": 6
+    },
+    {
+      "item": "#minecraft:coals"
+    }
+  ],
+  "fluid": {
+    "id": "mechanical_revolution:lubricant",
+    "millibuckets": 200
+  },
+  "results": [
+    {
+      "item": {
+        "id": "mechanical_revolution:rubber",
+        "count": 2
+      }
+    }
+  ]
+}

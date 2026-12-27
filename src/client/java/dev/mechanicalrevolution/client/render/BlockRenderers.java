@@ -13,6 +13,7 @@ public final class BlockRenderers {
 
 	public static void initialize() {
 		KineticLayouts.initialize();
+		MachineLayouts.initialize();
 		movingParts(ModBlockEntities.AXLE_PART);
 		movingParts(ModBlockEntities.SWITCHED_AXLE);
 		movingParts(ModBlockEntities.SPEED_CONTROLLER);
@@ -25,6 +26,20 @@ public final class BlockRenderers {
 		movingParts(ModBlockEntities.ELECTRIC_MOTOR);
 		movingParts(ModBlockEntities.GENERATOR);
 		movingParts(ModBlockEntities.CREATIVE_MOTOR);
+		movingParts(ModBlockEntities.PRESS);
+		movingParts(ModBlockEntities.SAW);
+		movingParts(ModBlockEntities.MIXER);
+		movingParts(ModBlockEntities.CRUSHER);
+		movingParts(ModBlockEntities.INDUSTRIAL_FURNACE);
+		movingParts(ModBlockEntities.WASHING_MACHINE);
+		movingParts(ModBlockEntities.CENTRIFUGE);
+		movingParts(ModBlockEntities.METAL_FORMER);
+		movingParts(ModBlockEntities.INDUSTRIAL_GRINDER);
+		movingParts(ModBlockEntities.MECHANICAL_CRAFTER);
+		movingParts(ModBlockEntities.DRILL);
+		movingParts(ModBlockEntities.HARVESTER);
+		movingParts(ModBlockEntities.DEPLOYER);
+		movingParts(ModBlockEntities.FAN);
 	}
 
 	private static <T extends BlockEntity> void movingParts(BlockEntityType<T> type) {

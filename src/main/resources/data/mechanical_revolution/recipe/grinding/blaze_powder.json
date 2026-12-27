@@ -1,0 +1,17 @@
+{
+  "type": "mechanical_revolution:grinding",
+  "ticks": 80,
+  "ingredients": [
+    {
+      "item": "#c:rods/blaze"
+    }
+  ],
+  "results": [
+    {
+      "item": {
+        "id": "minecraft:blaze_powder",
+        "count": 4
+      }
+    }
+  ]
+}

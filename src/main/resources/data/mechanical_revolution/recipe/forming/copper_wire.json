@@ -1,0 +1,17 @@
+{
+  "type": "mechanical_revolution:forming",
+  "ticks": 50,
+  "ingredients": [
+    {
+      "item": "#c:ingots/copper"
+    }
+  ],
+  "results": [
+    {
+      "item": {
+        "id": "mechanical_revolution:copper_wire",
+        "count": 4
+      }
+    }
+  ]
+}

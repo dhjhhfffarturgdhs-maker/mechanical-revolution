@@ -8,7 +8,8 @@
 		"fabric-gametest": [
 			"dev.mechanicalrevolution.test.ContentGameTest",
 			"dev.mechanicalrevolution.test.ToolGameTest",
-			"dev.mechanicalrevolution.test.KineticGameTest"
+			"dev.mechanicalrevolution.test.KineticGameTest",
+			"dev.mechanicalrevolution.test.MachineGameTest"
 		],
 		"fabric-client-gametest": [
 			"dev.mechanicalrevolution.test.SettingsClientTest"

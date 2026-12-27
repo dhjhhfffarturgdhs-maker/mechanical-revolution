@@ -1,0 +1,21 @@
+{
+  "type": "mechanical_revolution:centrifuging",
+  "ticks": 100,
+  "ingredients": [
+    {
+      "item": "minecraft:sunflower"
+    }
+  ],
+  "results": [
+    {
+      "item": {
+        "id": "mechanical_revolution:pulp",
+        "count": 1
+      }
+    }
+  ],
+  "fluid_result": {
+    "id": "mechanical_revolution:lubricant",
+    "millibuckets": 150
+  }
+}

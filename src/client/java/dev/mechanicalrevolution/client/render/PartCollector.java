@@ -7,9 +7,13 @@ import com.mojang.blaze3d.vertex.PoseStack;
 
 import org.joml.Matrix4f;
 
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.Direction;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 
 import dev.mechanicalrevolution.block.MovingPartBlock;
@@ -23,7 +27,11 @@ public final class PartCollector {
 	private record Placed(BlockState state, Matrix4f pose) {
 	}
 
+	private record PlacedItem(ItemStackRenderState item, Matrix4f pose) {
+	}
+
 	private final List<Placed> parts = new ArrayList<>();
+	private final List<PlacedItem> items = new ArrayList<>();
 
 	public void add(Part part, Matrix4f pose) {
 		parts.add(new Placed(ModBlocks.MOVING_PART.defaultBlockState().setValue(MovingPartBlock.PART, part), pose));
@@ -32,6 +40,16 @@ public final class PartCollector {
 	/** An ordinary block drawn at an unusual place. */
 	public void add(BlockState state, Matrix4f pose) {
 		parts.add(new Placed(state, pose));
+	}
+
+	/** An item centred on the origin of the matrix, one block large and facing south. */
+	public void addItem(ItemStack stack, Matrix4f pose) {
+		if (!stack.isEmpty()) {
+			ItemStackRenderState item = new ItemStackRenderState();
+			Minecraft minecraft = Minecraft.getInstance();
+			minecraft.getItemModelResolver().updateForTopItem(item, stack, ItemDisplayContext.FIXED, minecraft.level, null, 0);
+			items.add(new PlacedItem(item, pose));
+		}
 	}
 
 	/**
@@ -94,6 +112,7 @@ public final class PartCollector {
 
 	void clear() {
 		parts.clear();
+		items.clear();
 	}
 
 	public void submit(PoseStack poseStack, SubmitNodeCollector collector, int light) {
@@ -101,6 +120,13 @@ public final class PartCollector {
 			poseStack.pushPose();
 			poseStack.mulPose(part.pose());
 			collector.submitBlock(poseStack, part.state(), light, OverlayTexture.NO_OVERLAY, 0);
+			poseStack.popPose();
+		}
+
+		for (PlacedItem placed : items) {
+			poseStack.pushPose();
+			poseStack.mulPose(placed.pose());
+			placed.item().submit(poseStack, collector, light, OverlayTexture.NO_OVERLAY, 0);
 			poseStack.popPose();
 		}
 	}

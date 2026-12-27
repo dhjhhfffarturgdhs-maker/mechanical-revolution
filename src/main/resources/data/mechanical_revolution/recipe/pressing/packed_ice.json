@@ -1,0 +1,18 @@
+{
+  "type": "mechanical_revolution:pressing",
+  "ticks": 80,
+  "ingredients": [
+    {
+      "item": "minecraft:ice",
+      "count": 4
+    }
+  ],
+  "results": [
+    {
+      "item": {
+        "id": "minecraft:packed_ice",
+        "count": 1
+      }
+    }
+  ]
+}

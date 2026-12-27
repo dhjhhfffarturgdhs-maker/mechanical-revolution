@@ -10,10 +10,12 @@ import net.fabricmc.api.ModInitializer;
 import dev.mechanicalrevolution.fluid.ModFluids;
 import dev.mechanicalrevolution.kinetic.KineticWorld;
 import dev.mechanicalrevolution.network.ModNetworking;
+import dev.mechanicalrevolution.recipe.ModRecipes;
 import dev.mechanicalrevolution.registry.ModBlockEntities;
 import dev.mechanicalrevolution.registry.ModBlocks;
 import dev.mechanicalrevolution.registry.ModCreativeTabs;
 import dev.mechanicalrevolution.registry.ModItems;
+import dev.mechanicalrevolution.registry.ModMenus;
 import dev.mechanicalrevolution.registry.ModSounds;
 import dev.mechanicalrevolution.worldgen.ModOreGeneration;
 
@@ -34,6 +36,8 @@ public final class MechanicalRevolution implements ModInitializer {
 		ModFluids.initialize();
 		ModItems.initialize();
 		ModBlockEntities.initialize();
+		ModMenus.initialize();
+		ModRecipes.initialize();
 		ModCreativeTabs.initialize();
 		ModOreGeneration.initialize();
 		ModNetworking.initialize();

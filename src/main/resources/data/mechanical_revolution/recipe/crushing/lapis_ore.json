@@ -1,0 +1,24 @@
+{
+  "type": "mechanical_revolution:crushing",
+  "ticks": 200,
+  "ingredients": [
+    {
+      "item": "#c:ores/lapis"
+    }
+  ],
+  "results": [
+    {
+      "item": {
+        "id": "minecraft:lapis_lazuli",
+        "count": 10
+      }
+    },
+    {
+      "item": {
+        "id": "minecraft:lapis_lazuli",
+        "count": 1
+      },
+      "chance": 0.3
+    }
+  ]
+}

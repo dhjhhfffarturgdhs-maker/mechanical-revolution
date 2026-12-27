@@ -18,9 +18,15 @@ DATA = RESOURCES / "data"
 JAVA = "\n".join(path.read_text(encoding="utf-8") for folder in ("src/main/java", "src/client/java")
                  for path in sorted((ROOT / folder).rglob("*.java")))
 # Tags from Minecraft and the Fabric API that our recipes use.
-KNOWN_TAGS = {"minecraft:planks", "minecraft:logs", "minecraft:coals", "c:rods/wooden", "c:ingots/iron", "c:ingots/copper",
-              "c:dyes/yellow", "c:dyes/black", "c:glass_panes", "c:dusts/redstone", "c:gems/quartz", "minecraft:wool",
-              "minecraft:wooden_slabs"}
+KNOWN_TAGS = {
+    *(f"minecraft:{name}" for name in (
+        "planks", "logs", "coals", "wool", "wooden_slabs", "bamboo_blocks", "crimson_stems", "warped_stems", "leaves", "sand",
+        *(f"{wood}_logs" for wood in ("oak", "spruce", "birch", "jungle", "acacia", "dark_oak", "mangrove", "cherry", "pale_oak")))),
+    *(f"c:{name}" for name in (
+        "rods/wooden", "rods/blaze", "ingots/iron", "ingots/copper", "dyes/yellow", "dyes/black", "glass_panes", "dusts/redstone",
+        "gems/quartz", "storage_blocks/iron", "raw_materials/iron", "raw_materials/copper", "raw_materials/gold", "cobblestones",
+        "gravels", "stones", "seeds",
+        *(f"ores/{ore}" for ore in ("iron", "copper", "gold", "coal", "redstone", "lapis", "diamond", "emerald", "quartz"))))}
 problems = []
 
 
@@ -81,8 +87,11 @@ def check_models():
                 check(face["texture"][1:] in textures, f"model {name}: face uses unknown {face['texture']}")
                 check(all(0 <= value <= 16 for value in face.get("uv", [])), f"model {name}: uv {face.get('uv')} out of range")
 
+    windows = {path.name for path in (ASSETS / "textures/gui").glob("*.png")}
+    drawn = set(re.findall(r'"textures/gui/(\w+\.png)"', JAVA))
+    check(windows == drawn, f"window textures: Java and files differ in {windows ^ drawn}")
     files = {path.relative_to(ASSETS / "textures").with_suffix("").as_posix(): path
-             for path in (ASSETS / "textures").rglob("*.png")}
+             for path in (ASSETS / "textures").rglob("*.png") if path.parent.name != "gui"}
     check(used_textures <= set(files), f"missing textures: {used_textures - set(files)}")
     check(set(files) <= used_textures, f"unused textures: {set(files) - used_textures}")
     for name, path in files.items():
@@ -158,27 +167,42 @@ def check_recipes():
             known = value[1:] in tags if value.startswith("#") else value in everything or not own(value)
             check(known, f"tag {tag} contains unknown {value}")
 
+    def known(value):
+        return value[1:] in tags or value[1:] in KNOWN_TAGS if value.startswith("#") else value in everything or not own(value)
+
+    def pail(portion):
+        """Liquids are counted as the bucket that holds them."""
+        return f"{portion['id']}_bucket" if own(portion["id"]) else portion["id"]
+
     recipes = []
-    for path in sorted((DATA / NAMESPACE / "recipe").glob("*.json")):
+    folder = DATA / NAMESPACE / "recipe"
+    for path in sorted(folder.rglob("*.json")):
+        name = path.relative_to(folder).with_suffix("").as_posix()
         recipe = load(path)
-        ingredients = list(recipe.get("key", {}).values()) + recipe.get("ingredients", [])
-        if "ingredient" in recipe:
-            ingredients.append(recipe["ingredient"])
-        for ingredient in ingredients:
-            if ingredient.startswith("#"):
-                check(ingredient[1:] in tags or ingredient[1:] in KNOWN_TAGS, f"recipe {path.stem}: unknown tag {ingredient}")
-            elif own(ingredient):
-                check(ingredient in everything, f"recipe {path.stem}: unknown item {ingredient}")
-        check(recipe["result"]["id"] in everything, f"recipe {path.stem}: unknown result")
-        advancement = load(DATA / NAMESPACE / "advancement/recipes" / path.name)
-        check(advancement.get("rewards", {}).get("recipes") == [f"{NAMESPACE}:{path.stem}"], f"recipe {path.stem} is never unlocked")
-        recipes.append((ingredients, recipe["result"]["id"]))
+        if own(recipe["type"]):
+            ingredients = [entry["item"] for entry in recipe.get("ingredients", [])]
+            results = [entry["item"]["id"] for entry in recipe.get("results", [])]
+            ingredients += [pail(recipe["fluid"])] if "fluid" in recipe else []
+            results += [pail(recipe["fluid_result"])] if "fluid_result" in recipe else []
+            check(own(recipe["type"]) == path.parent.name, f"recipe {name} lies in the wrong folder")
+            check(ingredients and results, f"recipe {name} is incomplete")
+        else:
+            ingredients = list(recipe.get("key", {}).values()) + recipe.get("ingredients", [])
+            ingredients += [recipe["ingredient"]] if "ingredient" in recipe else []
+            results = [recipe["result"]["id"]]
+            advancement = load(DATA / NAMESPACE / "advancement/recipes" / f"{name}.json")
+            check(advancement.get("rewards", {}).get("recipes") == [f"{NAMESPACE}:{name}"], f"recipe {name} is never unlocked")
+        for value in (*ingredients, *results):
+            check(known(value), f"recipe {name}: unknown {value}")
+        recipes.append((ingredients, results))
 
     # Two different recipes must never match the same grid.
     grids = {}
-    for path in sorted((DATA / NAMESPACE / "recipe").glob("*.json")):
+    for path in sorted(folder.rglob("*.json")):
         recipe = load(path)
-        if recipe["type"] == "minecraft:crafting_shaped":
+        if own(recipe["type"]):
+            grid = (recipe["type"], json.dumps(recipe.get("ingredients"), sort_keys=True), json.dumps(recipe.get("fluid"), sort_keys=True))
+        elif recipe["type"] == "minecraft:crafting_shaped":
             grid = tuple(tuple(recipe["key"].get(char, "") for char in row) for row in recipe["pattern"])
         elif recipe["type"] == "minecraft:crafting_shapeless":
             grid = tuple(sorted(recipe["ingredients"]))
@@ -192,11 +216,11 @@ def check_recipes():
     changed = True
     while changed:
         changed = False
-        for ingredients, result in recipes:
-            if result not in available and all(
+        for ingredients, results in recipes:
+            if not set(results) <= available and all(
                     (ingredient[1:] in KNOWN_TAGS or members(ingredient[1:]) & available) if ingredient.startswith("#")
                     else ingredient in available or not own(ingredient) for ingredient in ingredients):
-                available.add(result)
+                available |= set(results)
                 changed = True
     impossible = everything - available - {f"{NAMESPACE}:{name}" for name in CREATIVE_ONLY}
     check(not impossible, f"impossible to obtain: {impossible}")

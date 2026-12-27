@@ -1,0 +1,24 @@
+{
+  "type": "mechanical_revolution:crushing",
+  "ticks": 200,
+  "ingredients": [
+    {
+      "item": "#c:ores/emerald"
+    }
+  ],
+  "results": [
+    {
+      "item": {
+        "id": "minecraft:emerald",
+        "count": 2
+      }
+    },
+    {
+      "item": {
+        "id": "minecraft:emerald",
+        "count": 1
+      },
+      "chance": 0.3
+    }
+  ]
+}

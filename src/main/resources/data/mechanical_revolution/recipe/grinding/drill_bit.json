@@ -1,0 +1,18 @@
+{
+  "type": "mechanical_revolution:grinding",
+  "ticks": 200,
+  "ingredients": [
+    {
+      "item": "#c:ingots/steel",
+      "count": 2
+    }
+  ],
+  "results": [
+    {
+      "item": {
+        "id": "mechanical_revolution:drill_bit",
+        "count": 1
+      }
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "type": "mechanical_revolution:sawing",
+  "ticks": 40,
+  "ingredients": [
+    {
+      "item": "#minecraft:bamboo_blocks"
+    }
+  ],
+  "results": [
+    {
+      "item": {
+        "id": "minecraft:bamboo_planks",
+        "count": 3
+      }
+    }
+  ]
+}

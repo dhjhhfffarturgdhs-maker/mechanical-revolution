@@ -1,0 +1,24 @@
+{
+  "type": "mechanical_revolution:crushing",
+  "ticks": 50,
+  "ingredients": [
+    {
+      "item": "#c:rods/blaze"
+    }
+  ],
+  "results": [
+    {
+      "item": {
+        "id": "minecraft:blaze_powder",
+        "count": 3
+      }
+    },
+    {
+      "item": {
+        "id": "minecraft:blaze_powder",
+        "count": 1
+      },
+      "chance": 0.5
+    }
+  ]
+}

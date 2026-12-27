@@ -1,0 +1,31 @@
+{
+  "type": "mechanical_revolution:crushing",
+  "ticks": 200,
+  "ingredients": [
+    {
+      "item": "#c:ores/zinc"
+    }
+  ],
+  "results": [
+    {
+      "item": {
+        "id": "mechanical_revolution:crushed_zinc",
+        "count": 2
+      }
+    },
+    {
+      "item": {
+        "id": "mechanical_revolution:crushed_zinc",
+        "count": 1
+      },
+      "chance": 0.3
+    },
+    {
+      "item": {
+        "id": "minecraft:cobblestone",
+        "count": 1
+      },
+      "chance": 0.15
+    }
+  ]
+}

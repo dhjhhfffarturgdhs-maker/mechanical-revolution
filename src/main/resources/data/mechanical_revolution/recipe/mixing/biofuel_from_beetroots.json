@@ -1,0 +1,18 @@
+{
+  "type": "mechanical_revolution:mixing",
+  "ticks": 160,
+  "ingredients": [
+    {
+      "item": "minecraft:beetroot",
+      "count": 6
+    }
+  ],
+  "fluid": {
+    "id": "minecraft:water",
+    "millibuckets": 250
+  },
+  "fluid_result": {
+    "id": "mechanical_revolution:biofuel",
+    "millibuckets": 250
+  }
+}

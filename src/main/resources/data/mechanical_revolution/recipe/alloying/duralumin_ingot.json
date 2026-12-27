@@ -1,0 +1,21 @@
+{
+  "type": "mechanical_revolution:alloying",
+  "ticks": 300,
+  "ingredients": [
+    {
+      "item": "#c:ingots/aluminum",
+      "count": 3
+    },
+    {
+      "item": "#c:ingots/copper"
+    }
+  ],
+  "results": [
+    {
+      "item": {
+        "id": "mechanical_revolution:duralumin_ingot",
+        "count": 5
+      }
+    }
+  ]
+}

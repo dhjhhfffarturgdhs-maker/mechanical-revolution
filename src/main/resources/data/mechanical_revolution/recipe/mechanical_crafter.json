@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "G": "mechanical_revolution:brass_gear",
+    "T": "minecraft:crafting_table",
+    "S": "mechanical_revolution:steel_shaft",
+    "P": "#c:plates/brass",
+    "U": "mechanical_revolution:control_unit",
+    "C": "mechanical_revolution:brass_casing"
+  },
+  "pattern": [
+    "GTG",
+    "SCS",
+    "PUP"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mechanical_revolution:mechanical_crafter"
+  }
+}
