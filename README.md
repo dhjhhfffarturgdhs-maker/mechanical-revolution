@@ -9,7 +9,7 @@ built from blocks. All code, textures, models and sounds are original.
 | | |
 |---|---|
 | Minecraft | 1.21.11 |
-| Fabric Loader | 0.20.1 or newer |
+| Fabric Loader | 0.19.2 or newer |
 | Fabric API | 0.141.7+1.21.11 |
 | Java | 21 |
 | Languages in the game | Ukrainian, Russian |
@@ -28,7 +28,7 @@ is missing, Java 21, with which the mod is compiled. To play you only need Java 
 ./gradlew build          (Windows: gradlew.bat build)
 ```
 
-The finished mod is `build/libs/mechanical-revolution-0.5.1.jar`. Put it into the `mods` folder together with
+The finished mod is `build/libs/mechanical-revolution-0.5.2.jar`. Put it into the `mods` folder together with
 Fabric API. The file ending in `-sources.jar` is only for developers.
 
 No computer at hand? Every push to GitHub starts the workflow in `.github/workflows/build.yml`. It builds the JAR; sign in and

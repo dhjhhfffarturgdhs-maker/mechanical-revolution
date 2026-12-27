@@ -85,10 +85,20 @@ java {
 tasks.register('gametestJar', Jar) {
 	from sourceSets.gametest.output
 	filteringCharset = 'UTF-8'
+	// With -Pquick it only begins a world and changes the language. That is enough to see whether the mod starts.
+	def quick = providers.gradleProperty('quick').isPresent()
+	inputs.property 'quick', quick
 
 	filesMatching('fabric.mod.json') {
 		// Only the tests in the window take part. In the game that players have, Java cannot read the annotation of the others.
 		filter { line -> line.replace('"fabric-gametest"', '"fabric-gametest-for-developers"') }
+
+		if (quick) {
+			filter { line ->
+				boolean other = line.contains('ClientTest"') && !line.contains('.WildClientTest') && !line.contains('.SettingsClientTest')
+				other ? null : line.replace('SettingsClientTest",', 'SettingsClientTest"')
+			}
+		}
 	}
 
 	archiveClassifier = 'gametest'

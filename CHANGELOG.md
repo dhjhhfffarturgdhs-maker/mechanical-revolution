@@ -1,5 +1,9 @@
 # Changes
 
+## 0.5.2
+
+- Works with Fabric Loader 0.19.2. Version 0.5.1 asked for a newer one without needing it.
+
 ## 0.5.1
 
 The first version that has been built with the real game and tested in it.
