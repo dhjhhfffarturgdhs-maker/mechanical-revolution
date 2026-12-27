@@ -12,6 +12,11 @@ public interface Terrain {
 	 */
 	double surfaceHeight(double x, double y, double z);
 
+	/** Height of the water surface when a point is under water, otherwise negative infinity. */
+	default double waterHeight(double x, double y, double z) {
+		return Double.NEGATIVE_INFINITY;
+	}
+
 	/** An endless plain. */
 	static Terrain flat(double height) {
 		return (x, y, z) -> height;

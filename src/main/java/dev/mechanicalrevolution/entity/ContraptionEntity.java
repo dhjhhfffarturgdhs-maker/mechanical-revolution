@@ -1,36 +1,26 @@
 package dev.mechanicalrevolution.entity;
 
-import java.util.ArrayList;
-import java.util.Collection;
 import java.util.LinkedHashMap;
-import java.util.List;
 import java.util.Map;
-
-import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.HopperBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
 import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
 import net.fabricmc.fabric.api.transfer.v1.transaction.Transaction;
 
-import dev.mechanicalrevolution.MechanicalRevolution;
 import dev.mechanicalrevolution.block.kinetic.FacingKineticBlock;
 import dev.mechanicalrevolution.blockentity.logistics.CrateBlockEntity;
 import dev.mechanicalrevolution.blockentity.machine.CropHarvest;
@@ -52,7 +42,6 @@ public class ContraptionEntity extends FrameEntity {
 	private static final int PATIENCE = 60;
 	private static final double TICKS_PER_HARDNESS = 10;
 
-	private final Map<BlockPos, BlockEntity> blockEntities = new LinkedHashMap<>();
 	private final Map<BlockPos, Double> drilling = new LinkedHashMap<>();
 	private Direction.Axis axis = Direction.Axis.Y;
 	private double angle;
@@ -70,6 +59,7 @@ public class ContraptionEntity extends FrameEntity {
 		entity.axis = axis;
 		entity.place(frameAt(origin, Rotation.IDENTITY));
 		level.addFreshEntity(entity);
+		entity.takeOverSeats(level, origin);
 		return entity;
 	}
 
@@ -86,53 +76,11 @@ public class ContraptionEntity extends FrameEntity {
 		advance(next);
 	}
 
-	/** Copies of the block entities on board: containers on the server, pictures for the players. */
-	public Collection<BlockEntity> blockEntities() {
-		return blockEntities.values();
-	}
-
-	@Override
-	protected void structureChanged() {
-		blockEntities.clear();
-
-		for (MovingStructure.Part part : structure().parts()) {
-			if (part.state().getBlock() instanceof EntityBlock block) {
-				BlockEntity blockEntity = block.newBlockEntity(part.pos(), part.state());
-
-				if (blockEntity != null) {
-					blockEntity.setLevel(level());
-					load(blockEntity, part.data());
-					blockEntities.put(part.pos(), blockEntity);
-				}
-			}
-		}
-	}
-
-	private void load(BlockEntity blockEntity, @Nullable CompoundTag data) {
-		if (data != null) {
-			try (ProblemReporter.ScopedCollector problems = new ProblemReporter.ScopedCollector(MechanicalRevolution.LOGGER)) {
-				blockEntity.loadWithComponents(TagValueInput.create(problems, level().registryAccess(), data));
-			}
-		}
-	}
-
-	/** The structure with everything that has been put into its containers on the way. */
-	private MovingStructure withCurrentData() {
-		List<MovingStructure.Part> parts = new ArrayList<>();
-
-		for (MovingStructure.Part part : structure().parts()) {
-			BlockEntity blockEntity = blockEntities.get(part.pos());
-			CompoundTag data = blockEntity == null ? part.data() : blockEntity.saveWithFullMetadata(level().registryAccess());
-			parts.add(new MovingStructure.Part(part.pos(), part.state(), data));
-		}
-
-		return new MovingStructure(parts, structure().welds());
-	}
-
 	/** Turns the structure back into blocks. */
 	public void settle(BlockPos origin, int quarters) {
 		if (level() instanceof ServerLevel server) {
 			StructureAssembler.put(server, withCurrentData(), origin, axis, quarters);
+			seatEveryone(server, origin, axis, quarters);
 			discard();
 		}
 	}
@@ -210,7 +158,7 @@ public class ContraptionEntity extends FrameEntity {
 	private void stow(ServerLevel level, ItemStack stack, BlockPos found) {
 		ItemStack rest = stack;
 
-		for (BlockEntity blockEntity : blockEntities.values()) {
+		for (BlockEntity blockEntity : blockEntities()) {
 			if (rest.isEmpty()) {
 				return;
 			}

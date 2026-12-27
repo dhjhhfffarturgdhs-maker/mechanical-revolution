@@ -19,6 +19,7 @@ public final class BlockRenderers {
 		MachineLayouts.initialize();
 		LogisticsLayouts.initialize();
 		MotionLayouts.initialize();
+		AviationLayouts.initialize();
 		movingParts(ModBlockEntities.AXLE_PART);
 		movingParts(ModBlockEntities.SWITCHED_AXLE);
 		movingParts(ModBlockEntities.SPEED_CONTROLLER);
@@ -55,7 +56,10 @@ public final class BlockRenderers {
 		movingParts(ModBlockEntities.TANK);
 		movingParts(ModBlockEntities.ROTARY_BEARING);
 		largeParts(ModBlockEntities.LINEAR_MOVER);
+		largeParts(ModBlockEntities.AIRCRAFT_PART);
 		EntityRendererRegistry.register(ModEntities.WELD, InvisibleRenderer::new);
+		EntityRendererRegistry.register(ModEntities.SEAT, InvisibleRenderer::new);
+		EntityRendererRegistry.register(ModEntities.AIRCRAFT, ContraptionRenderer::new);
 		EntityRendererRegistry.register(ModEntities.CONTRAPTION, ContraptionRenderer::new);
 	}
 

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "W": "#minecraft:wool",
+    "R": "mechanical_revolution:rubber"
+  },
+  "pattern": [
+    "WWW",
+    "WRW",
+    "WWW"
+  ],
+  "result": {
+    "count": 8,
+    "id": "mechanical_revolution:envelope"
+  }
+}

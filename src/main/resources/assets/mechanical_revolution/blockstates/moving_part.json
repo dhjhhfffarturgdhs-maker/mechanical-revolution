@@ -143,6 +143,33 @@
     },
     "part=hook": {
       "model": "mechanical_revolution:block/moving/hook"
+    },
+    "part=propeller": {
+      "model": "mechanical_revolution:block/moving/propeller"
+    },
+    "part=large_propeller": {
+      "model": "mechanical_revolution:block/moving/large_propeller"
+    },
+    "part=rotor_hub": {
+      "model": "mechanical_revolution:block/moving/rotor_hub"
+    },
+    "part=rotor_blade": {
+      "model": "mechanical_revolution:block/moving/rotor_blade"
+    },
+    "part=tail_rotor": {
+      "model": "mechanical_revolution:block/moving/tail_rotor"
+    },
+    "part=aileron_flap": {
+      "model": "mechanical_revolution:block/moving/aileron_flap"
+    },
+    "part=elevator_flap": {
+      "model": "mechanical_revolution:block/moving/elevator_flap"
+    },
+    "part=rudder_flap": {
+      "model": "mechanical_revolution:block/moving/rudder_flap"
+    },
+    "part=wheel": {
+      "model": "mechanical_revolution:block/moving/wheel"
     }
   }
 }

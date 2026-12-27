@@ -23,7 +23,7 @@ KNOWN_TAGS = {
         "planks", "logs", "coals", "buttons", "wool", "wooden_slabs", "bamboo_blocks", "crimson_stems", "warped_stems", "leaves", "sand",
         *(f"{wood}_logs" for wood in ("oak", "spruce", "birch", "jungle", "acacia", "dark_oak", "mangrove", "cherry", "pale_oak")))),
     *(f"c:{name}" for name in (
-        "rods/wooden", "rods/blaze", "ingots/iron", "ingots/copper", "dyes/yellow", "dyes/black", "dyes/blue", "dyes/green", "leathers", "glass_panes", "dusts/redstone",
+        "rods/wooden", "rods/blaze", "ingots/iron", "ingots/copper", "dyes/yellow", "dyes/red", "dyes/black", "dyes/blue", "dyes/green", "leathers", "glass_panes", "dusts/redstone",
         "gems/quartz", "storage_blocks/iron", "raw_materials/iron", "raw_materials/copper", "raw_materials/gold", "cobblestones",
         "gravels", "stones", "seeds",
         *(f"ores/{ore}" for ore in ("iron", "copper", "gold", "coal", "redstone", "lapis", "diamond", "emerald", "quartz"))))}
@@ -141,6 +141,17 @@ def check_languages():
         check(text.count("%s") == russian.get(key, "").count("%s"), f"{key}: the languages use different placeholders")
     for suffix in re.findall(r'KEY \+ "(\.[\w.]+)"', JAVA):
         check(any(key.startswith(f"screen.{NAMESPACE}.settings{suffix}") for key in ukrainian), f"no text for settings{suffix}")
+    for path in sorted((ROOT / "src").rglob("*.java")):
+        text = path.read_text(encoding="utf-8")
+        for constant, prefix in re.findall(r'String (\w+) = "([\w.]+)\." \+ MechanicalRevolution\.MOD_ID \+ "\."', text):
+            for name in re.findall(rf'\b{constant} \+ "(\w+)"', text):
+                check(any(key.startswith(f"{prefix}.{NAMESPACE}.{name}") for key in ukrainian), f"{path.stem}: no text for {prefix} {name}")
+    findings = set(re.findall(r'add\([^;]*?"([a-z_]+)"', java("aviation/PreflightCheck"))) | set(re.findall(r': "([a-z_]+)", ', java("aviation/PreflightCheck")))
+    written = {key.split(".check_")[1] for key in ukrainian if key.startswith(f"aircraft.{NAMESPACE}.check_")}
+    check(findings <= written, f"pre-flight check: no text for {findings - written}")
+    check(written <= set(re.findall(r'"([a-z_]+)"', java("aviation/PreflightCheck"))), f"pre-flight check: texts without use {written}")
+    for name in re.findall(r'tell\(player, "(\w+)"', java("entity/AircraftEntity")):
+        check(f"message.{NAMESPACE}.aircraft.{name}" in ukrainian, f"no text for the aircraft message {name}")
     check(set(INTERFACE) <= set(ukrainian), "interface texts are missing, run generate_assets.py")
     for key in (*(f"block.{NAMESPACE}.{name}" for name in BLOCKS), *(f"item.{NAMESPACE}.{name}" for name in ITEMS)):
         check(key in ukrainian and f"{key}.description" in ukrainian, f"{key} has no name or explanation")

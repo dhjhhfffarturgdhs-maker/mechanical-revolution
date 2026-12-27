@@ -295,7 +295,7 @@ BLOCKS = {
     "grindstone": grindstone,
     "firebrick": firebrick,
     "crafting_top": crafting_top,
-    **{f"beam_{ramp}": (lambda r=ramp: beam(r)) for ramp in ("timber", "brass", "copper", "carbon")},
+    **{f"beam_{ramp}": (lambda r=ramp: beam(r)) for ramp in ("timber", "brass", "copper", "carbon", "duralumin", "yellow")},
     **{f"plate_{ramp}": (lambda r=ramp: plate(r)) for ramp in ("steel", "copper", "brass", "carbon", "red", "blue", "green",
                                                                "purple")},
     "planks": planks,

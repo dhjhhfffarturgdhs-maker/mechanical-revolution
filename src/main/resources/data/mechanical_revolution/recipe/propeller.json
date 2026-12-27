@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "P": "#c:plates/duralumin",
+    "S": "mechanical_revolution:steel_shaft"
+  },
+  "pattern": [
+    "P  ",
+    " S ",
+    "  P"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mechanical_revolution:propeller"
+  }
+}

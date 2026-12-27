@@ -12,7 +12,9 @@ import net.minecraft.world.entity.MobCategory;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricTrackedDataRegistry;
 
 import dev.mechanicalrevolution.MechanicalRevolution;
+import dev.mechanicalrevolution.entity.AircraftEntity;
 import dev.mechanicalrevolution.entity.ContraptionEntity;
+import dev.mechanicalrevolution.entity.SeatEntity;
 import dev.mechanicalrevolution.entity.WeldEntity;
 import dev.mechanicalrevolution.motion.MovingStructure;
 
@@ -30,6 +32,13 @@ public final class ModEntities {
 	public static final EntityType<ContraptionEntity> CONTRAPTION = register("contraption",
 			EntityType.Builder.<ContraptionEntity>of(ContraptionEntity::new, MobCategory.MISC).sized(1, 1).clientTrackingRange(10)
 					.updateInterval(NEVER).fireImmune());
+	public static final EntityType<AircraftEntity> AIRCRAFT = register("aircraft",
+			EntityType.Builder.<AircraftEntity>of(AircraftEntity::new, MobCategory.MISC).sized(1, 1).clientTrackingRange(20)
+					.updateInterval(NEVER).fireImmune());
+	/** Always made anew by whatever carries it. */
+	public static final EntityType<SeatEntity> SEAT = register("seat",
+			EntityType.Builder.<SeatEntity>of(SeatEntity::new, MobCategory.MISC).sized(0.9F, 1.0F).clientTrackingRange(20)
+					.updateInterval(NEVER).fireImmune().noSave());
 
 	private ModEntities() {
 	}

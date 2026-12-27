@@ -245,3 +245,37 @@ def motion(g):
              unlocked_by=own("steel_casing"))
     g.shaped("lift_caller", 1, [" B ", "PUP", " P "], {"B": "#minecraft:buttons", "P": "#c:plates/brass", "U": unit}, "redstone", unlocked_by=unit)
     g.shaped("welder", 1, [" WR", "WU ", "P  "], {"W": own("copper_wire"), "R": own("steel_rod"), "U": unit, "P": plate}, "equipment", unlocked_by=unit)
+
+
+def aviation(g):
+    own = g.own
+    sheet, rod, shaft, unit = "#c:plates/duralumin", "#c:rods/steel", own("steel_shaft"), own("control_unit")
+    hull, rivets, rubber = own("airframe"), own("rivets"), own("rubber")
+    plane = dict(category="equipment", unlocked_by=own("duralumin_plate"))
+    g.shaped("airframe", 8, ["PRP", "RTR", "PRP"], {"P": sheet, "R": rivets, "T": own("steel_truss")}, "building", unlocked_by=own("duralumin_plate"))
+    g.shaped("airframe_stairs", 4, ["A  ", "AA ", "AAA"], {"A": hull}, "building")
+    g.shaped("airframe_slab", 6, ["AAA"], {"A": hull}, "building")
+    g.shaped("aircraft_window", 4, [" G ", "GAG", " G "], {"G": "#c:glass_panes", "A": hull}, "building", unlocked_by=hull)
+    g.shaped("passenger_seat", 1, ["L  ", "LLL", "R R"], {"L": "#c:leathers", "R": rod}, "building")
+    g.shaped("cockpit", 1, ["GUG", "TST", "AAA"], {"G": "#c:glass_panes", "U": unit, "T": own("tachometer"), "S": own("passenger_seat"), "A": hull}, **plane)
+    g.shaped("wing", 4, ["PPP", "RSR", "PPP"], {"P": sheet, "R": rivets, "S": rod}, **plane)
+    g.shaped("aileron", 2, ["WRW", " G "], {"W": own("wing"), "R": rod, "G": own("brass_gear")}, **plane)
+    g.shaped("tailplane", 4, ["PPP", "RSR"], {"P": sheet, "R": rivets, "S": rod}, **plane)
+    g.shaped("elevator", 2, ["TRT", " G "], {"T": own("tailplane"), "R": rod, "G": own("brass_gear")}, **plane)
+    g.shaped("tail_fin", 4, ["PR", "PS", "PR"], {"P": sheet, "R": rivets, "S": rod}, **plane)
+    g.shaped("rudder", 2, ["FRF", " G "], {"F": own("tail_fin"), "R": rod, "G": own("brass_gear")}, **plane)
+    g.shaped("piston_engine", 1, ["PSP", "PEP", "RUR"], {"P": sheet, "S": shaft, "E": own("combustion_engine"), "R": rubber, "U": unit}, **plane)
+    g.shaped("turbine_engine", 1, ["PMP", "SES", "PFP"], {"P": sheet, "M": own("precision_mechanism"), "S": shaft, "E": own("piston_engine"),
+                                                         "F": own("fan")}, category="equipment", unlocked_by=own("piston_engine"))
+    g.shaped("propeller", 1, ["P  ", " S ", "  P"], {"P": sheet, "S": shaft}, **plane)
+    g.shaped("large_propeller", 1, [" P ", " S ", "PGP"], {"P": sheet, "S": shaft, "G": own("brass_gear")}, **plane)
+    g.shaped("main_rotor", 1, ["PPP", "GSG", " S "], {"P": sheet, "G": own("steel_gear"), "S": shaft}, **plane)
+    g.shaped("large_main_rotor", 1, ["PPP", "PMP", "GSG"], {"P": sheet, "M": own("precision_mechanism"), "G": own("steel_gear"), "S": shaft}, **plane)
+    g.shaped("tail_rotor", 1, ["P ", "SG", "P "], {"P": sheet, "S": shaft, "G": own("brass_gear")}, **plane)
+    g.shaped("landing_gear", 2, [" S ", "RSR", " R "], {"R": rubber, "S": rod}, **plane)
+    g.shaped("landing_skid", 2, ["S S", "PPP"], {"S": rod, "P": sheet}, **plane)
+    g.shaped("pontoon", 2, ["S S", "PRP", "PPP"], {"S": rod, "P": sheet, "R": rubber}, **plane)
+    g.shaped("aircraft_tank", 1, ["PIP", "PTP", "PRP"], {"P": sheet, "I": own("steel_pipe"), "T": own("fluid_tank"), "R": rubber}, **plane)
+    g.shaped("envelope", 8, ["WWW", "WRW", "WWW"], {"W": "#minecraft:wool", "R": rubber}, "building", unlocked_by=rubber)
+    for colour in ("red", "yellow", "blue"):
+        g.shaped(f"{colour}_envelope", 8, ["EEE", "EDE", "EEE"], {"E": own("envelope"), "D": f"#c:dyes/{colour}"}, "building", unlocked_by=own("envelope"))

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "L": "#c:leathers",
+    "R": "#c:rods/steel"
+  },
+  "pattern": [
+    "L  ",
+    "LLL",
+    "R R"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mechanical_revolution:passenger_seat"
+  }
+}

@@ -17,6 +17,8 @@ public final class ModTags {
 	public static final TagKey<Block> FRAMES = block("frames");
 	/** Blocks that no mover can take along. */
 	public static final TagKey<Block> IMMOVABLE = block("immovable");
+	/** Light blocks from which the hull of an aircraft can be built. */
+	public static final TagKey<Block> HULL = block("aircraft_hull");
 
 	private ModTags() {
 	}

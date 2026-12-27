@@ -13,6 +13,12 @@ public final class ModNetworking {
 		PayloadTypeRegistry.playS2C().register(KineticPayloads.Structure.TYPE, KineticPayloads.Structure.CODEC);
 		PayloadTypeRegistry.playS2C().register(KineticPayloads.Gone.TYPE, KineticPayloads.Gone.CODEC);
 		PayloadTypeRegistry.playC2S().register(AdjustPayload.TYPE, AdjustPayload.CODEC);
+		PayloadTypeRegistry.playS2C().register(AircraftPayloads.State.TYPE, AircraftPayloads.State.CODEC);
+		PayloadTypeRegistry.playS2C().register(AircraftPayloads.Report.TYPE, AircraftPayloads.Report.CODEC);
+		PayloadTypeRegistry.playC2S().register(AircraftPayloads.Keys.TYPE, AircraftPayloads.Keys.CODEC);
+		PayloadTypeRegistry.playC2S().register(AircraftPayloads.Command.TYPE, AircraftPayloads.Command.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(AdjustPayload.TYPE, (payload, context) -> payload.handle(context.player()));
+		ServerPlayNetworking.registerGlobalReceiver(AircraftPayloads.Keys.TYPE, (payload, context) -> payload.handle(context.player()));
+		ServerPlayNetworking.registerGlobalReceiver(AircraftPayloads.Command.TYPE, (payload, context) -> payload.handle(context.player()));
 	}
 }

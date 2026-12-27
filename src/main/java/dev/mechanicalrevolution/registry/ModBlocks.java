@@ -15,18 +15,31 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.RotatedPillarBlock;
+import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.TransparentBlock;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 import dev.mechanicalrevolution.MechanicalRevolution;
+import dev.mechanicalrevolution.aviation.PartKind;
 import dev.mechanicalrevolution.block.IndustrialLampBlock;
 import dev.mechanicalrevolution.block.MovingPartBlock;
 import dev.mechanicalrevolution.block.PowerCableBlock;
 import dev.mechanicalrevolution.block.SimpleEntityBlock;
 import dev.mechanicalrevolution.block.SteelGrateBlock;
 import dev.mechanicalrevolution.block.SteelTrussBlock;
+import dev.mechanicalrevolution.block.aviation.AircraftPartBlock;
+import dev.mechanicalrevolution.block.aviation.AircraftTankBlock;
+import dev.mechanicalrevolution.block.aviation.CockpitBlock;
+import dev.mechanicalrevolution.block.aviation.DirectedPartBlock;
+import dev.mechanicalrevolution.block.aviation.EngineBlock;
+import dev.mechanicalrevolution.block.aviation.HingedPartBlock;
+import dev.mechanicalrevolution.block.aviation.HubBlock;
+import dev.mechanicalrevolution.block.aviation.SeatBlock;
 import dev.mechanicalrevolution.block.fluid.PipeBlock;
 import dev.mechanicalrevolution.block.fluid.PumpBlock;
 import dev.mechanicalrevolution.block.kinetic.AngleGearboxBlock;
@@ -189,6 +202,39 @@ public final class ModBlocks {
 			MachineBlock.Design.of(6, 1.5, MachineBlock.Axle.CROSS).upright());
 	public static final Block LIFT_CALLER = register("lift_caller", LiftCallerBlock::new, sheet(MapColor.GOLD).strength(2.0F, 6.0F));
 
+	// Aircraft
+	public static final Block AIRFRAME = register("airframe", properties -> new AircraftPartBlock(properties, PartKind.AIRFRAME), hull());
+	public static final Block AIRFRAME_STAIRS = register("airframe_stairs",
+			properties -> new StairBlock(AIRFRAME.defaultBlockState(), properties), hull());
+	public static final Block AIRFRAME_SLAB = register("airframe_slab", SlabBlock::new, hull());
+	public static final Block AIRCRAFT_WINDOW = register("aircraft_window", TransparentBlock::new,
+			hull().sound(SoundType.GLASS).noOcclusion());
+	public static final Block COCKPIT = register("cockpit", CockpitBlock::new, hull().noOcclusion());
+	public static final Block PASSENGER_SEAT = register("passenger_seat", SeatBlock::new, hull().sound(SoundType.WOOL).noOcclusion());
+	public static final Block WING = directed("wing", PartKind.WING, Block.box(0, 6, 0, 16, 10, 16));
+	public static final Block AILERON = hinged("aileron", PartKind.AILERON, Block.box(0, 6, 0, 16, 10, 16));
+	public static final Block TAILPLANE = directed("tailplane", PartKind.TAILPLANE, Block.box(0, 6.5, 0, 16, 9.5, 16));
+	public static final Block ELEVATOR = hinged("elevator", PartKind.ELEVATOR, Block.box(0, 6.5, 0, 16, 9.5, 16));
+	public static final Block TAIL_FIN = directed("tail_fin", PartKind.TAIL_FIN, Block.box(6.5, 0, 0, 9.5, 16, 16));
+	public static final Block RUDDER = hinged("rudder", PartKind.RUDDER, Block.box(6.5, 0, 0, 9.5, 16, 16));
+	public static final Block PISTON_ENGINE = register("piston_engine", properties -> new EngineBlock(properties, PartKind.PISTON_ENGINE),
+			machine());
+	public static final Block TURBINE_ENGINE = register("turbine_engine", properties -> new EngineBlock(properties, PartKind.TURBINE_ENGINE),
+			machine());
+	public static final Block PROPELLER = hub("propeller", PartKind.PROPELLER);
+	public static final Block LARGE_PROPELLER = hub("large_propeller", PartKind.LARGE_PROPELLER);
+	public static final Block MAIN_ROTOR = hub("main_rotor", PartKind.MAIN_ROTOR);
+	public static final Block LARGE_MAIN_ROTOR = hub("large_main_rotor", PartKind.LARGE_MAIN_ROTOR);
+	public static final Block TAIL_ROTOR = hub("tail_rotor", PartKind.TAIL_ROTOR);
+	public static final Block LANDING_GEAR = hinged("landing_gear", PartKind.LANDING_GEAR, Block.box(5, 0, 3, 11, 16, 13));
+	public static final Block LANDING_SKID = directed("landing_skid", PartKind.LANDING_SKID, Block.box(6, 0, 0, 10, 16, 16));
+	public static final Block PONTOON = directed("pontoon", PartKind.PONTOON, Block.box(2, 0, 0, 14, 16, 16));
+	public static final Block AIRCRAFT_TANK = register("aircraft_tank", AircraftTankBlock::new, hull().noOcclusion());
+	public static final Block ENVELOPE = envelope("envelope", MapColor.WOOL);
+	public static final Block RED_ENVELOPE = envelope("red_envelope", MapColor.COLOR_RED);
+	public static final Block YELLOW_ENVELOPE = envelope("yellow_envelope", MapColor.COLOR_YELLOW);
+	public static final Block BLUE_ENVELOPE = envelope("blue_envelope", MapColor.COLOR_BLUE);
+
 	/** Holds the models of all moving parts. Has no item and never exists in a world. */
 	public static final Block MOVING_PART = registerWithoutItem("moving_part", MovingPartBlock::new,
 			BlockBehaviour.Properties.of().noOcclusion().noLootTable());
@@ -203,6 +249,27 @@ public final class ModBlocks {
 
 	private static BlockBehaviour.Properties wooden() {
 		return BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(1.5F, 3.0F).sound(SoundType.WOOD).noOcclusion();
+	}
+
+	private static BlockBehaviour.Properties hull() {
+		return BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_BLUE).strength(1.2F, 4.0F).sound(SoundType.METAL);
+	}
+
+	private static Block directed(String name, PartKind kind, VoxelShape shape) {
+		return register(name, properties -> new DirectedPartBlock(properties, kind, shape), hull().noOcclusion());
+	}
+
+	private static Block hinged(String name, PartKind kind, VoxelShape shape) {
+		return register(name, properties -> new HingedPartBlock(properties, kind, shape), hull().noOcclusion());
+	}
+
+	private static Block hub(String name, PartKind kind) {
+		return register(name, properties -> new HubBlock(properties, kind), hull().noOcclusion());
+	}
+
+	private static Block envelope(String name, MapColor colour) {
+		return register(name, properties -> new AircraftPartBlock(properties, PartKind.ENVELOPE),
+				BlockBehaviour.Properties.of().mapColor(colour).strength(0.5F, 1.0F).sound(SoundType.WOOL).ignitedByLava());
 	}
 
 	private static Block axlePart(String name, boolean wood, AxlePartBlock.Design design) {

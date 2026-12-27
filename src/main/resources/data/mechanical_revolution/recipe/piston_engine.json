@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "P": "#c:plates/duralumin",
+    "S": "mechanical_revolution:steel_shaft",
+    "E": "mechanical_revolution:combustion_engine",
+    "R": "mechanical_revolution:rubber",
+    "U": "mechanical_revolution:control_unit"
+  },
+  "pattern": [
+    "PSP",
+    "PEP",
+    "RUR"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mechanical_revolution:piston_engine"
+  }
+}

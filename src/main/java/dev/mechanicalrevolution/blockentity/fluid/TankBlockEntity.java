@@ -31,11 +31,15 @@ import dev.mechanicalrevolution.blockentity.Inspectable;
 import dev.mechanicalrevolution.blockentity.ServerTicking;
 import dev.mechanicalrevolution.blockentity.SyncedBlockEntity;
 import dev.mechanicalrevolution.blockentity.Usable;
+import dev.mechanicalrevolution.fluid.ModFluids;
 import dev.mechanicalrevolution.registry.ModBlockEntities;
 import dev.mechanicalrevolution.registry.ModBlocks;
 import dev.mechanicalrevolution.registry.ModComponents;
 
-/** Stores liquid. Used for the large tank, the portable drum and the distributor, which differ in size and behaviour. */
+/**
+ * Stores liquid. Used for the large tank, the portable drum, the distributor and the fuel tank of aircraft, which differ in
+ * size and behaviour.
+ */
 public class TankBlockEntity extends SyncedBlockEntity
 		implements ServerTicking, Usable, Inspectable, FluidHolder, SimpleEntityBlock.FillLevel {
 	private static final int LEVELS = 64;
@@ -48,6 +52,11 @@ public class TankBlockEntity extends SyncedBlockEntity
 		@Override
 		protected long getCapacity(FluidVariant variant) {
 			return capacity;
+		}
+
+		@Override
+		protected boolean canInsert(FluidVariant variant) {
+			return !getBlockState().is(ModBlocks.AIRCRAFT_TANK) || variant.isOf(ModFluids.BIOFUEL.source());
 		}
 
 		@Override
@@ -65,6 +74,14 @@ public class TankBlockEntity extends SyncedBlockEntity
 	@Override
 	public SingleFluidStorage tank() {
 		return tank;
+	}
+
+	/** Sets the content without any pipe, from 0 for empty to 1 for full. */
+	public void fill(FluidVariant variant, double share) {
+		tank.amount = Math.round(capacity * Math.clamp(share, 0.0, 1.0));
+		tank.variant = tank.amount > 0 ? variant : FluidVariant.blank();
+		changed = true;
+		setChanged();
 	}
 
 	@Override

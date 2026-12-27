@@ -18,9 +18,19 @@ final class StabilityAssist {
 	private double pitchTrim;
 	private double yawTrim;
 	private double rollTrim;
+	private double hoverPitch;
+	private double hoverRoll;
+	private double leanForward;
+	private double leanSideways;
 
 	/** Deflections from -1 to 1 in the pilot's sense: nose up, nose right, right wing down. */
 	record Output(double pitch, double yaw, double roll) {
+	}
+
+	/** Stick position that balances a helicopter as long as nothing else disturbs it. */
+	void setHoverTrim(double pitch, double roll) {
+		hoverPitch = pitch;
+		hoverRoll = roll;
 	}
 
 	/** Forgets everything learned, for example after a landing. */
@@ -29,6 +39,8 @@ final class StabilityAssist {
 		pitchTrim = 0.0;
 		yawTrim = 0.0;
 		rollTrim = 0.0;
+		leanForward = 0.0;
+		leanSideways = 0.0;
 	}
 
 	Output direct(FlightControls controls) {
@@ -124,8 +136,18 @@ final class StabilityAssist {
 			double dt) {
 		Rotation heading = Rotation.fromFlightAngles(rotation.yaw(), 0, 0);
 		Vector3 drift = heading.toBody(velocity);
-		double wantedPitch = attitude(controls.pitch(), drift.z());
-		double wantedRoll = attitude(controls.roll(), drift.x());
+
+		// A tilted disc pulls sideways. The machine learns how far it has to lean to stay in one place.
+		if (Math.abs(controls.pitch()) <= DEADBAND && Math.abs(drift.z()) < 8.0) {
+			leanForward = Math.clamp(leanForward + 0.012 * drift.z() * dt, -0.3, 0.3);
+		}
+
+		if (Math.abs(controls.roll()) <= DEADBAND && Math.abs(drift.x()) < 8.0) {
+			leanSideways = Math.clamp(leanSideways + 0.012 * drift.x() * dt, -0.3, 0.3);
+		}
+
+		double wantedPitch = leanForward + attitude(controls.pitch(), drift.z());
+		double wantedRoll = leanSideways + attitude(controls.roll(), drift.x());
 		double pitchError = wantedPitch - rotation.pitch();
 		double rollError = wantedRoll - rotation.roll();
 		double yawError = controls.yaw() * 1.2 + rate.y();
@@ -139,8 +161,8 @@ final class StabilityAssist {
 			yawTrim = Math.clamp(yawTrim + 1.2 * yawError * dt, -1.0, 1.0);
 		}
 
-		double pitchOut = pitchTrim + 2.2 * pitchError + 0.7 * rate.x();
-		double rollOut = rollTrim + 2.2 * rollError - 0.7 * rate.z();
+		double pitchOut = hoverPitch + pitchTrim + 2.2 * pitchError + 0.7 * rate.x();
+		double rollOut = hoverRoll + rollTrim + 2.2 * rollError - 0.7 * rate.z();
 		double yawOut = yawTrim + 0.8 * yawError;
 		return new Output(Math.clamp(pitchOut, -1.0, 1.0), Math.clamp(yawOut, -1.0, 1.0), Math.clamp(rollOut, -1.0, 1.0));
 	}

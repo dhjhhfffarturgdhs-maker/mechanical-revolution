@@ -1,6 +1,7 @@
 package dev.mechanicalrevolution.physics;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 
@@ -20,6 +21,7 @@ public final class Aircraft {
 	private static final double DEFLECTION_PER_SECOND = 5.0;
 	private static final double SAFE_IMPACT_SPEED = 4.0;
 	private static final double SAFE_WHEEL_IMPACT_SPEED = 6.5;
+	private static final double SAFE_WATER_IMPACT_SPEED = 8.0;
 	private static final double DEADLY_IMPACT_SPEED = 18.0;
 	private static final double TYRE_GRIP = 0.8;
 	private static final double BRAKE_GRIP = 0.6;
@@ -28,6 +30,16 @@ public final class Aircraft {
 	private static final double MAX_SPIN = 20.0;
 	/** Speed in m/s below which friction fades out, which keeps a parked vehicle from trembling. */
 	private static final double GRIP_SPEED = 0.25;
+	/** Share of its speed a vehicle keeps when it bounces off a wall. */
+	private static final double BOUNCE = 0.15;
+	/** Airships compress part of their gas to become heavier. This much of the lift always remains. */
+	private static final double LEAST_GAS = 0.2;
+	private static final double GAS_CHANGE_PER_SECOND = 0.3;
+	private static final double GAS_CLIMB_RATE = 3.0;
+	/** Largest difference in blade pitch between the rotors of a machine with two of them. */
+	private static final double DIFFERENTIAL_PITCH = 0.25;
+	/** How strongly the pedals share out the power between the engines on both sides. */
+	private static final double SPLIT_THROTTLE = 0.5;
 
 	/** A hard contact with the ground. */
 	public record Impact(Vector3 worldPosition, double speed, double damage) {
@@ -40,6 +52,11 @@ public final class Aircraft {
 	private final PowerPlant[] engines;
 	private final double[] surfaceSigns;
 	private final double[] rotorSigns;
+	private final double[] engineSides;
+	/** For machines with several main rotors: +1 in front or on the left, -1 behind or on the right, 0 in the middle. */
+	private final double[] rotorsLengthways;
+	private final double[] rotorsSideways;
+	private final boolean coaxial;
 	private final StabilityAssist assist = new StabilityAssist();
 	private final RigidBody body;
 	private final List<Impact> impacts = new ArrayList<>();
@@ -54,7 +71,11 @@ public final class Aircraft {
 	private double rollDeflection;
 	private double loadFactor;
 	private boolean onGround;
+	private boolean afloat;
+	private double gasLevel;
+	private double gasTrim;
 	private final boolean[] touching;
+	private final List<Vector3> strikes = new ArrayList<>();
 	private FlightTelemetry telemetry;
 
 	/**
@@ -69,7 +90,11 @@ public final class Aircraft {
 		this.engines = design.engines().stream().map(this::createEngine).toArray(PowerPlant[]::new);
 		this.surfaceSigns = new double[surfaces.length];
 		this.rotorSigns = new double[rotors.length];
-		this.touching = new boolean[design.hull().contacts().size() + design.wheels().size()];
+		this.engineSides = new double[engines.length];
+		this.rotorsLengthways = new double[rotors.length];
+		this.rotorsSideways = new double[rotors.length];
+		this.coaxial = arrangeRotors();
+		this.touching = new boolean[design.wheels().size() + design.hull().contacts().size() * 2 + design.floats().size() * 2];
 		this.fuel = Math.clamp(fuel, 0.0, 1.0);
 		this.weighedFuel = this.fuel;
 
@@ -78,6 +103,7 @@ public final class Aircraft {
 		this.centre = mass.centre();
 		body.setPosition(centre);
 		findControlDirections();
+		setGasLevel(mass.mass() / Math.max(design.buoyancy(), 1.0e-9));
 		telemetry = readInstruments(FlightControls.NEUTRAL, Vector3.ZERO);
 	}
 
@@ -86,6 +112,69 @@ public final class Aircraft {
 		mount.propellers().forEach(index -> driven.add(propellers[index]));
 		mount.rotors().forEach(index -> driven.add(rotors[index]));
 		return new PowerPlant(new CombustionEngine(mount.design()), mount.inertia(), driven, !mount.rotors().isEmpty());
+	}
+
+	/**
+	 * Finds out how several main rotors share the work.
+	 *
+	 * @return whether they sit above each other and turn the vehicle with different torque
+	 */
+	private boolean arrangeRotors() {
+		double middleX = 0;
+		double middleZ = 0;
+		int count = 0;
+
+		for (Rotor rotor : rotors) {
+			if (rotor.shape().role() == Rotor.Role.MAIN) {
+				middleX += rotor.shape().position().x();
+				middleZ += rotor.shape().position().z();
+				count++;
+			}
+		}
+
+		boolean apart = false;
+
+		for (int i = 0; i < rotors.length; i++) {
+			if (rotors[i].shape().role() == Rotor.Role.MAIN) {
+				double x = rotors[i].shape().position().x() - middleX / count;
+				double z = rotors[i].shape().position().z() - middleZ / count;
+				rotorsSideways[i] = Math.abs(x) > 1.0 ? Math.signum(x) : 0.0;
+				rotorsLengthways[i] = Math.abs(z) > 1.0 ? Math.signum(z) : 0.0;
+				apart |= rotorsSideways[i] != 0.0 || rotorsLengthways[i] != 0.0;
+			}
+		}
+
+		return count > 1 && !apart;
+	}
+
+	/** Stick position from -1 to 1 that keeps a helicopter level although its weight does not hang exactly under the rotor. */
+	private void trimHover() {
+		double lift = 0;
+		double noseUp = 0;
+		double rightDown = 0;
+		double pitchPower = 0;
+		double rollPower = 0;
+
+		for (int i = 0; i < rotors.length; i++) {
+			Rotor.Shape shape = rotors[i].shape();
+
+			if (shape.role() == Rotor.Role.MAIN) {
+				Vector3 offset = shape.position().minus(centre);
+				double tilting = (offset.y() + 0.12 * shape.radius()) * Math.tan(shape.maxTilt());
+				double area = shape.radius() * shape.radius();
+				lift += area;
+				noseUp += area * offset.z();
+				rightDown += area * offset.x();
+				// Rotors share out their lift around a usual blade pitch of one half.
+				pitchPower += area * (rotorsLengthways[i] != 0.0 ? DIFFERENTIAL_PITCH / 0.5 * Math.abs(offset.z()) : tilting);
+				rollPower += area * (rotorsSideways[i] != 0.0 ? DIFFERENTIAL_PITCH / 0.5 * Math.abs(offset.x()) : tilting);
+			}
+		}
+
+		if (lift > 0) {
+			assist.setHoverTrim(Math.clamp(-noseUp / Math.max(pitchPower, 1.0e-6), -1.0, 1.0),
+					Math.clamp(-rightDown / Math.max(rollPower, 1.0e-6), -1.0, 1.0));
+		}
 	}
 
 	/** Works out which way each control surface has to move, based on where it sits. */
@@ -105,6 +194,47 @@ public final class Aircraft {
 			Rotor.Shape shape = rotors[i].shape();
 			rotorSigns[i] = Math.signum(-shape.position().minus(centre).cross(shape.axis()).y());
 		}
+
+		boolean left = false;
+		boolean right = false;
+
+		for (int i = 0; i < engines.length; i++) {
+			double side = design.engines().get(i).propellers().stream()
+					.mapToDouble(index -> propellers[index].shape().position().x() - centre.x()).average().orElse(0.0);
+			engineSides[i] = Math.abs(side) > 0.8 ? Math.signum(side) : 0.0;
+			left |= engineSides[i] > 0.0;
+			right |= engineSides[i] < 0.0;
+		}
+
+		if (!left || !right) {
+			Arrays.fill(engineSides, 0.0);
+		}
+
+		trimHover();
+	}
+
+	/** Continues the flight of another vehicle, for example after this one has lost a part. */
+	public void resume(Aircraft other) {
+		fuel = other.fuel;
+		weighedFuel = -1.0;
+		body.setRotation(other.body.rotation());
+		MassProperties mass = design.loaded(fuel);
+		centre = mass.centre();
+		body.setMass(mass.mass(), mass.inertia());
+		body.setPosition(other.origin().plus(body.rotation().toWorld(centre)));
+		body.setVelocity(other.body.velocityAt(centre.minus(other.centre)));
+		body.setAngularVelocity(other.body.angularVelocity());
+		hullHealth = other.hullHealth;
+		gasLevel = other.gasLevel;
+		gasTrim = other.gasTrim;
+		weighedFuel = fuel;
+		findControlDirections();
+
+		for (int i = 0; i < Math.min(engines.length, other.engines.length); i++) {
+			engines[i].resume(other.engines[i]);
+		}
+
+		telemetry = other.telemetry;
 	}
 
 	public void setSettings(FlightSettings settings) {
@@ -168,10 +298,23 @@ public final class Aircraft {
 		addHullDrag(forces, airflow, rate, density);
 		double addedMass = addGas(forces, rotation, density);
 		loadFactor = forces.force.y() / (body.mass() * Atmosphere.GRAVITY);
+		strikes.clear();
 		addGround(forces, controls, rotation, terrain);
+		addWater(forces, controls, rotation, terrain);
 		forces.add(rotation.toBody(Vector3.UP.times(-body.mass() * settings.gravity())));
 
 		body.step(rotation.toWorld(forces.force), forces.torque, addedMass, dt);
+
+		if (!strikes.isEmpty()) {
+			Vector3 way = Vector3.ZERO;
+
+			for (Vector3 strike : strikes) {
+				Vector3 out = bounceOff(strike, terrain);
+				way = new Vector3(larger(way.x(), out.x()), larger(way.y(), out.y()), larger(way.z(), out.z()));
+			}
+
+			body.setPosition(body.position().plus(way));
+		}
 
 		double spin = body.angularVelocity().length();
 
@@ -195,6 +338,33 @@ public final class Aircraft {
 		pitchDeflection += Math.clamp(output.pitch() - pitchDeflection, -step, step);
 		yawDeflection += Math.clamp(output.yaw() - yawDeflection, -step, step);
 		rollDeflection += Math.clamp(output.roll() - rollDeflection, -step, step);
+
+		if (design.isAirship()) {
+			regulateGas(controls, dt);
+		}
+	}
+
+	/**
+	 * Airships climb and sink by letting compressed gas into the envelope or pumping it out. With the stabilisation the
+	 * stick asks for a climb rate and letting go holds the height, without it the stick moves the valves directly.
+	 */
+	private void regulateGas(FlightControls controls, double dt) {
+		double target;
+
+		if (!controls.assist()) {
+			target = gasLevel + controls.pitch();
+			gasTrim = gasLevel;
+		} else if (onGround && controls.pitch() <= 0.0) {
+			target = LEAST_GAS;
+			gasTrim = gasLevel;
+		} else {
+			double error = controls.pitch() * GAS_CLIMB_RATE - body.velocity().y();
+			gasTrim = Math.clamp(gasTrim + 0.06 * error * dt, LEAST_GAS, 1.0);
+			target = gasTrim + 0.15 * error;
+		}
+
+		double step = GAS_CHANGE_PER_SECOND * dt;
+		gasLevel = Math.clamp(gasLevel + Math.clamp(target - gasLevel, -step, step), LEAST_GAS, 1.0);
 	}
 
 	private void addSurfaces(Forces total, Vector3 airflow, Vector3 rate, double density, double dt) {
@@ -238,17 +408,33 @@ public final class Aircraft {
 			Rotor rotor = rotors[i];
 			Vector3 offset = rotor.shape().position().minus(centre);
 			boolean main = rotor.shape().role() == Rotor.Role.MAIN;
-			double collective = main ? controls.throttle() : 0.5 + 0.5 * rotorSigns[i] * yawDeflection;
-			rotor.update(airflow.plus(rate.cross(offset)), density, rate, collective, main ? -pitchDeflection : 0.0,
-					main ? -rollDeflection : 0.0, height + offset.y(), dt);
+			double collective = 0.5 + 0.5 * rotorSigns[i] * yawDeflection;
+			double forward = 0.0;
+			double left = 0.0;
+
+			if (main) {
+				// Rotors in a row change their lift instead of tilting, and tilt against each other to turn.
+				collective = controls.throttle() + DIFFERENTIAL_PITCH * (pitchDeflection * rotorsLengthways[i] + rollDeflection * rotorsSideways[i])
+						+ (coaxial ? 0.12 * rotor.shape().spin() * yawDeflection : 0.0);
+				forward = rotorsLengthways[i] != 0.0 ? 0.0 : -pitchDeflection;
+				left = rotorsSideways[i] != 0.0 ? 0.0 : -rollDeflection;
+				forward += 0.6 * yawDeflection * rotorsSideways[i];
+				left -= 0.6 * yawDeflection * rotorsLengthways[i];
+			}
+
+			rotor.update(airflow.plus(rate.cross(offset)), density, rate, Math.clamp(collective, 0.0, 1.0), Math.clamp(forward, -1.0, 1.0),
+					Math.clamp(left, -1.0, 1.0), height + offset.y(), dt);
 		}
 
 		double fuelEnergy = fuel * design.tank().capacity();
 		double airspeed = airflow.length();
 
-		for (PowerPlant engine : engines) {
-			double burned = engine.step(dt, controls.throttle(), airspeed, density / Atmosphere.SEA_LEVEL_DENSITY,
-					fuelEnergy);
+		// While the air is too slow for the rudder, different power on both sides turns the vehicle.
+		double split = SPLIT_THROTTLE * controls.yaw() * Math.clamp(1.0 - airspeed / 20.0, 0.0, 1.0);
+
+		for (int i = 0; i < engines.length; i++) {
+			double throttle = Math.clamp(controls.throttle() + engineSides[i] * split, 0.0, 1.0);
+			double burned = engines[i].step(dt, throttle, airspeed, density / Atmosphere.SEA_LEVEL_DENSITY, fuelEnergy);
 			fuelEnergy = Math.max(0.0, fuelEnergy - burned * settings.fuelConsumption());
 		}
 
@@ -301,7 +487,7 @@ public final class Aircraft {
 		double ratio = density / Atmosphere.SEA_LEVEL_DENSITY;
 
 		for (AircraftDesign.GasCell cell : design.gasCells()) {
-			double lift = cell.volume() * cell.liftPerCubic() * ratio * settings.gravity() * hullHealth;
+			double lift = cell.volume() * cell.liftPerCubic() * ratio * settings.gravity() * hullHealth * gasLevel;
 			total.addAt(cell.position().minus(centre), rotation.toBody(Vector3.UP.times(lift)));
 			addedMass += 0.5 * density * cell.volume();
 		}
@@ -331,6 +517,140 @@ public final class Aircraft {
 		}
 	}
 
+	/**
+	 * Lets the vehicle float. The hull keeps it from sinking but brakes hard; pontoons lift it further out of the water and
+	 * glide.
+	 */
+	private void addWater(Forces total, FlightControls controls, Rotation rotation, Terrain terrain) {
+		afloat = false;
+		int index = design.wheels().size() + design.hull().contacts().size();
+		double weight = body.mass() * Atmosphere.GRAVITY;
+		int floats = Math.max(3, design.floats().size());
+
+		for (Vector3 bottom : design.floats()) {
+			boolean rear = bottom.z() < centre.z();
+			double steering = rear ? 0.6 * controls.yaw() : 0.0;
+			Vector3 heading = rotation.toWorld(new Vector3(Math.sin(steering), 0, Math.cos(steering)));
+			// Braking lowers flaps into the water.
+			swim(total, index++, bottom, 0.5, 1.8 * weight / floats, weight / floats, 0.06 + 0.14 * controls.brake(),
+					0.02 + 0.04 * controls.brake(), heading, rotation, terrain);
+		}
+
+		// Usually only the lowest corners get wet.
+		int corners = Math.max(4, design.hull().contacts().size() / 2);
+		Vector3 forward = rotation.toWorld(Vector3.FORWARD);
+
+		// The hull above the pontoons only gets wet when they are far too small.
+		double keel = design.floats().stream().mapToDouble(Vector3::y).min().orElse(-1.0e9) + 0.4;
+
+		for (Vector3 corner : design.hull().contacts()) {
+			if (corner.y() < keel) {
+				index++;
+				continue;
+			}
+
+			swim(total, index++, corner, 0.7, 2.0 * weight / corners, weight / corners, 1.5, 0.15, forward, rotation, terrain);
+		}
+
+		onGround |= afloat;
+	}
+
+	/**
+	 * Buoyancy and resistance of one point under water.
+	 *
+	 * @param draught   depth at which the buoyancy is complete
+	 * @param most      buoyancy when completely under water
+	 * @param share     part of the weight this point has to deal with
+	 * @param brake     highest resistance along the vehicle as a multiple of the share
+	 * @param thickness resistance per speed as a multiple of the share
+	 */
+	private void swim(Forces total, int index, Vector3 point, double draught, double most, double share, double brake,
+			double thickness, Vector3 heading, Rotation rotation, Terrain terrain) {
+		Vector3 offset = point.minus(centre);
+		Vector3 world = body.toWorldPoint(offset);
+		double depth = terrain.waterHeight(world.x(), world.y(), world.z()) - world.y();
+
+		if (!(depth > 0.0)) {
+			touching[index] = false;
+			return;
+		}
+
+		Vector3 velocity = body.velocityAt(offset);
+		afloat = true;
+
+		if (!touching[index]) {
+			touching[index] = true;
+
+			if (-velocity.y() > SAFE_WATER_IMPACT_SPEED) {
+				impact(offset, world, -velocity.y(), SAFE_WATER_IMPACT_SPEED);
+			}
+		}
+
+		Vector3 along = new Vector3(heading.x(), 0, heading.z()).normalized();
+		Vector3 across = Vector3.UP.cross(along);
+		double lift = most * Math.min(1.0, depth / draught) - share * Math.clamp(0.4 * velocity.y(), -4.0, 4.0);
+		Vector3 push = Vector3.UP.times(lift)
+				.plus(along, -share * Math.clamp(thickness * velocity.dot(along), -brake, brake))
+				.plus(across, -share * Math.clamp(0.3 * velocity.dot(across), -1.5, 1.5));
+		total.addAt(offset, rotation.toBody(push));
+	}
+
+	/**
+	 * Stops the vehicle where it has run into something steep, such as a wall or a cliff.
+	 *
+	 * @return how far the vehicle has to move to get out of the wall
+	 */
+	private Vector3 bounceOff(Vector3 offset, Terrain terrain) {
+		Vector3 world = body.toWorldPoint(offset);
+		Vector3 velocity = body.velocityAt(offset);
+		Vector3 normal = Vector3.UP;
+		double depth = 0.1;
+		boolean found = false;
+
+		// The way out is the side it came from, unless another one is much closer.
+		for (double distance = 0.1; distance < 2.0 && !found; distance += 0.3) {
+			for (Vector3 side : waysOut(velocity)) {
+				if (isOpen(terrain, world.x() + side.x() * distance, world.y(), world.z() + side.z() * distance)) {
+					normal = side;
+					depth = distance;
+					found = true;
+					break;
+				}
+			}
+		}
+
+		double into = -velocity.dot(normal);
+
+		if (into > 0.0) {
+			if (into > SAFE_IMPACT_SPEED) {
+				impact(offset, world, into, SAFE_IMPACT_SPEED);
+			}
+
+			Vector3 direction = body.rotation().toBody(normal);
+			Vector3 turning = body.inertia().solve(offset.cross(direction));
+			double impulse = (1.0 + BOUNCE) * into / (1.0 / body.mass() + turning.cross(offset).dot(direction));
+			body.setVelocity(body.velocity().plus(normal, impulse / body.mass()));
+			body.setAngularVelocity(body.angularVelocity().plus(turning, impulse));
+		}
+
+		return normal.times(Math.min(depth, 0.2));
+	}
+
+	/** The four horizontal directions, beginning with the one against the movement. */
+	private static List<Vector3> waysOut(Vector3 velocity) {
+		Vector3 x = new Vector3(velocity.x() > 0 ? -1 : 1, 0, 0);
+		Vector3 z = new Vector3(0, 0, velocity.z() > 0 ? -1 : 1);
+		return Math.abs(velocity.x()) > Math.abs(velocity.z()) ? List.of(x, z, z.negated(), x.negated()) : List.of(z, x, x.negated(), z.negated());
+	}
+
+	private static double larger(double first, double second) {
+		return Math.abs(first) > Math.abs(second) ? first : second;
+	}
+
+	private static boolean isOpen(Terrain terrain, double x, double y, double z) {
+		return terrain.surfaceHeight(x, y + 1.0, z) <= y + 1.0;
+	}
+
 	/** A tail wheel has to turn the other way than a nose wheel. */
 	private double steeringDirection(AircraftDesign.Wheel wheel) {
 		return wheel.position().z() >= centre.z() ? 1.0 : -1.0;
@@ -350,6 +670,11 @@ public final class Aircraft {
 
 		if (!(depth > 0.0)) {
 			touching[index] = false;
+			return;
+		}
+
+		if (depth > travel + 0.5) {
+			strikes.add(offset);
 			return;
 		}
 
@@ -518,6 +843,25 @@ public final class Aircraft {
 	public void setFuel(double fuel) {
 		this.fuel = Math.clamp(fuel, 0.0, 1.0);
 		weighFuel();
+	}
+
+	/** Share of the gas that is in the envelope of an airship. */
+	public double gasLevel() {
+		return gasLevel;
+	}
+
+	public void setGasLevel(double level) {
+		gasLevel = Double.isNaN(level) ? LEAST_GAS : Math.clamp(level, LEAST_GAS, 1.0);
+		gasTrim = gasLevel;
+	}
+
+	/** Deflection of elevators, rudders and ailerons in the pilot's sense from -1 to 1. */
+	public Vector3 deflections() {
+		return new Vector3(pitchDeflection, yawDeflection, rollDeflection);
+	}
+
+	public boolean isOnGround() {
+		return onGround;
 	}
 
 	public double hullHealth() {

@@ -1,0 +1,6 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "mechanical_revolution:block/large_main_rotor_item"
+  }
+}

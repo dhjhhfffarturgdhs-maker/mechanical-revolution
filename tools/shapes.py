@@ -126,7 +126,10 @@ COMMON = {"wood": "beam_timber", "planks": "planks", "band": "beam_carbon", "ste
           "slat": "slat", "glass": "tank_glass", "liquid_water": "liquid_water", "liquid_lava": "liquid_glow",
           "liquid_biofuel": "liquid_green", "liquid_lubricant": "liquid_yellow", "liquid_other": "liquid_zinc",
           "arrow_split": "arrow_split", "arrow_merge": "arrow_merge", "arrow_sort": "arrow_sort", "arrow_flow": "arrow_flow",
-          "truss": "steel_beam", "duralumin": "duralumin_panel"}
+          "truss": "steel_beam", "duralumin": "duralumin_panel", "alloy": "beam_duralumin", "yellow": "beam_yellow",
+          "wing": "wing_skin", "flap": "flap_skin", "canopy": "aircraft_window", "wheel": "wheel_side",
+          **{name: name for name in ("airframe", "airframe_top", "instruments", "leather", "tyre", "turbine_front", "turbine_back", "blade", "cowling",
+                                     "fuel_tank")}}
 
 
 def build(elements, particle, display=None):

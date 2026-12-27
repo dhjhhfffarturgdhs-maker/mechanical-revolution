@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "P": "#c:plates/duralumin",
+    "R": "mechanical_revolution:rivets",
+    "S": "#c:rods/steel"
+  },
+  "pattern": [
+    "PPP",
+    "RSR"
+  ],
+  "result": {
+    "count": 4,
+    "id": "mechanical_revolution:tailplane"
+  }
+}

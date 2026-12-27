@@ -13,6 +13,7 @@ import dev.mechanicalrevolution.localization.LanguageChoice;
 public final class ClientConfig implements ConfigFile.Content {
 	private LanguageChoice language = LanguageChoice.AUTO;
 	private boolean itemExplanations = true;
+	private boolean tiltCamera = true;
 
 	/** Language of all texts of this mod. */
 	public LanguageChoice language() {
@@ -32,20 +33,33 @@ public final class ClientConfig implements ConfigFile.Content {
 		this.itemExplanations = itemExplanations;
 	}
 
+	/** Whether the view of people on board banks together with an aircraft. */
+	public boolean tiltsCamera() {
+		return tiltCamera;
+	}
+
+	public void setTiltCamera(boolean tiltCamera) {
+		this.tiltCamera = tiltCamera;
+	}
+
+	private static boolean flag(JsonObject json, String key, boolean standard) {
+		return json.get(key) instanceof JsonPrimitive value && value.isBoolean() ? value.getAsBoolean() : standard;
+	}
+
 	@Override
 	public void read(JsonObject json) {
 		if (json.get("language") instanceof JsonPrimitive value && value.isString()) {
 			language = LanguageChoice.byId(value.getAsString());
 		}
 
-		if (json.get("itemExplanations") instanceof JsonPrimitive value && value.isBoolean()) {
-			itemExplanations = value.getAsBoolean();
-		}
+		itemExplanations = flag(json, "itemExplanations", itemExplanations);
+		tiltCamera = flag(json, "tiltCamera", tiltCamera);
 	}
 
 	@Override
 	public void write(JsonObject json) {
 		json.addProperty("language", language.id());
 		json.addProperty("itemExplanations", itemExplanations);
+		json.addProperty("tiltCamera", tiltCamera);
 	}
 }

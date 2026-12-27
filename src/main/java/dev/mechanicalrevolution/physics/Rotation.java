@@ -61,6 +61,20 @@ public record Rotation(double w, double x, double y, double z) {
 		return times(around(bodyRate.times(1.0 / speed), speed * seconds)).normalized();
 	}
 
+	/** The opposite rotation. */
+	public Rotation inverse() {
+		return new Rotation(w, -x, -y, -z);
+	}
+
+	/** A rotation between this one and another one, 0 for this and 1 for the other. */
+	public Rotation blend(Rotation other, double share) {
+		// Both signs of a quaternion mean the same rotation; the shorter way is the right one.
+		double sign = w * other.w + x * other.x + y * other.y + z * other.z < 0 ? -share : share;
+		double keep = 1 - share;
+		return new Rotation(keep * w + sign * other.w, keep * x + sign * other.x, keep * y + sign * other.y, keep * z + sign * other.z)
+				.normalized();
+	}
+
 	public Rotation normalized() {
 		double scale = 1.0 / Math.sqrt(w * w + x * x + y * y + z * z);
 		return new Rotation(w * scale, x * scale, y * scale, z * scale);

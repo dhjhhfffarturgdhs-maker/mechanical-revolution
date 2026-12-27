@@ -282,12 +282,80 @@ class AircraftTest {
 	void airshipsRiseToWhereTheAirIsThinEnough() {
 		AircraftDesign design = TestVehicles.airship(0);
 		Aircraft airship = airborne(design, 10, 0);
-		run(airship, 400, FlightControls.NEUTRAL);
+		run(airship, 400, FlightControls.NEUTRAL.withStick(1, 0));
 		// Lift shrinks with the density of the air until it equals the weight.
 		double ceiling = RUNWAY + 1100 * Math.log(1200 / airship.body().mass());
 		assertEquals(ceiling, airship.telemetry().altitude(), 8);
 		assertEquals(0, airship.telemetry().verticalSpeed(), 0.5, "only a slow bobbing is left");
 		assertEquals(0, airship.telemetry().roll(), 1, "hangs upright under its envelope");
+	}
+
+	@Test
+	void airshipsClimbHoldTheirHeightAndSinkWithTheGas() {
+		Aircraft airship = new Aircraft(TestVehicles.airship(0), FlightSettings.DEFAULT, 1);
+		airship.place(new Vector3(0, RUNWAY + 1.4, 0), Rotation.IDENTITY);
+		run(airship, 20, FlightControls.NEUTRAL);
+		assertTrue(airship.telemetry().onGround(), "stays on the ground until the pilot wants to leave");
+		run(airship, 25, FlightControls.NEUTRAL.withStick(1, 0));
+		assertTrue(airship.telemetry().altitude() > RUNWAY + 6, "rises, got " + airship.telemetry().altitude());
+		run(airship, 20, FlightControls.NEUTRAL);
+		double height = airship.telemetry().altitude();
+		run(airship, 60, FlightControls.NEUTRAL);
+		assertEquals(height, airship.telemetry().altitude(), 2, "holds its height");
+		run(airship, 60, FlightControls.NEUTRAL.withStick(-1, 0));
+		assertTrue(airship.telemetry().onGround(), "comes down again");
+		assertEquals(1.0, airship.telemetry().condition(), 1e-6, "softly");
+	}
+
+	@Test
+	void wallsStopAircraftAndBreakThem() {
+		Terrain cliff = (x, y, z) -> z > 200 ? RUNWAY + 200 : RUNWAY;
+		Aircraft fast = airborne(TestVehicles.trainer(), 50, 40);
+		double worst = 0;
+
+		for (int tick = 0; tick < 20 * 8; tick++) {
+			fast.step(DT, FlightControls.NEUTRAL, Vector3.ZERO, cliff);
+			worst = Math.max(worst, fast.impacts().stream().mapToDouble(Aircraft.Impact::speed).max().orElse(0));
+			assertTrue(fast.body().position().z() < 200, "never flies into the rock");
+		}
+
+		assertTrue(worst > 30, "hits hard, got " + worst);
+		assertTrue(fast.telemetry().condition() < 0.8);
+
+		Aircraft slow = parked(TestVehicles.trainer());
+		slow.body().setVelocity(new Vector3(0, 0, 2));
+		Terrain step = (x, y, z) -> z > 5 ? RUNWAY + 1 : RUNWAY;
+
+		for (int tick = 0; tick < 100; tick++) {
+			slow.step(DT, FlightControls.NEUTRAL, Vector3.ZERO, step);
+		}
+
+		assertTrue(slow.body().position().z() < 5, "a kerb stops the wheels");
+		assertEquals(1.0, slow.telemetry().condition(), 1e-9, "without damage");
+	}
+
+	@Test
+	void aircraftFloatOnWater() {
+		Terrain sea = new Terrain() {
+			@Override
+			public double surfaceHeight(double x, double y, double z) {
+				return RUNWAY - 30;
+			}
+
+			@Override
+			public double waterHeight(double x, double y, double z) {
+				return y < RUNWAY ? RUNWAY : Double.NEGATIVE_INFINITY;
+			}
+		};
+		Aircraft aircraft = airborne(TestVehicles.trainer(), 3, 25);
+
+		for (int tick = 0; tick < 20 * 40; tick++) {
+			aircraft.step(DT, FlightControls.NEUTRAL, Vector3.ZERO, sea);
+		}
+
+		assertEquals(RUNWAY, aircraft.body().position().y(), 1.5, "floats instead of sinking");
+		assertTrue(aircraft.body().velocity().length() < 0.5, "the water brings it to a stop");
+		assertTrue(aircraft.telemetry().onGround());
 	}
 
 	@Test

@@ -19,13 +19,14 @@ import dev.mechanicalrevolution.power.CombustionEngine;
  * @param rotors     helicopter rotors
  * @param engines    engines and what they drive
  * @param wheels     landing gear
+ * @param floats     lowest points of the pontoons
  * @param gasCells   lifting gas
  * @param tank       fuel tank
  * @param hull       outer shape
  */
 public record AircraftDesign(MassProperties structure, List<AeroSurface.Shape> surfaces,
 		List<Propeller.Shape> propellers, List<Rotor.Shape> rotors, List<EngineMount> engines, List<Wheel> wheels,
-		List<GasCell> gasCells, Tank tank, Hull hull) {
+		List<Vector3> floats, List<GasCell> gasCells, Tank tank, Hull hull) {
 	/**
 	 * An engine and the indices of the propellers and rotors it turns.
 	 *
@@ -90,11 +91,22 @@ public record AircraftDesign(MassProperties structure, List<AeroSurface.Shape> s
 		rotors = List.copyOf(rotors);
 		engines = List.copyOf(engines);
 		wheels = List.copyOf(wheels);
+		floats = List.copyOf(floats);
 		gasCells = List.copyOf(gasCells);
 	}
 
 	public boolean isRotorcraft() {
 		return rotors.stream().anyMatch(rotor -> rotor.role() == Rotor.Role.MAIN);
+	}
+
+	/** Whether gas carries it. A helicopter with a balloon is flown like a helicopter. */
+	public boolean isAirship() {
+		return !gasCells.isEmpty() && !isRotorcraft();
+	}
+
+	/** Mass in kg that the gas can carry at sea level. */
+	public double buoyancy() {
+		return gasCells.stream().mapToDouble(cell -> cell.volume() * cell.liftPerCubic()).sum();
 	}
 
 	/** Mass and balance with the given amount of fuel, from 0 (empty) to 1 (full). */
@@ -121,6 +133,7 @@ public record AircraftDesign(MassProperties structure, List<AeroSurface.Shape> s
 		private final List<Rotor.Shape> rotors = new ArrayList<>();
 		private final List<EngineMount> engines = new ArrayList<>();
 		private final List<Wheel> wheels = new ArrayList<>();
+		private final List<Vector3> floats = new ArrayList<>();
 		private final List<GasCell> gasCells = new ArrayList<>();
 		private final List<Vector3> corners = new ArrayList<>();
 		private Tank tank = Tank.NONE;
@@ -152,6 +165,11 @@ public record AircraftDesign(MassProperties structure, List<AeroSurface.Shape> s
 
 		/** Adds an engine that turns the given propellers. */
 		public Builder engine(CombustionEngine.Design design, double inertia, Propeller.Shape... turned) {
+			return propellerEngine(design, inertia, List.of(turned));
+		}
+
+		/** Adds an engine that turns the given propellers. */
+		public Builder propellerEngine(CombustionEngine.Design design, double inertia, List<Propeller.Shape> turned) {
 			List<Integer> indices = new ArrayList<>();
 
 			for (Propeller.Shape propeller : turned) {
@@ -165,6 +183,11 @@ public record AircraftDesign(MassProperties structure, List<AeroSurface.Shape> s
 
 		/** Adds an engine that turns the given helicopter rotors. */
 		public Builder engine(CombustionEngine.Design design, double inertia, Rotor.Shape... turned) {
+			return rotorEngine(design, inertia, List.of(turned));
+		}
+
+		/** Adds an engine that turns the given helicopter rotors. */
+		public Builder rotorEngine(CombustionEngine.Design design, double inertia, List<Rotor.Shape> turned) {
 			List<Integer> indices = new ArrayList<>();
 
 			for (Rotor.Shape rotor : turned) {
@@ -181,6 +204,12 @@ public record AircraftDesign(MassProperties structure, List<AeroSurface.Shape> s
 			return this;
 		}
 
+		/** Adds a pontoon by its lowest point. */
+		public Builder floatAt(Vector3 bottom) {
+			floats.add(bottom);
+			return this;
+		}
+
 		public Builder gas(GasCell cell) {
 			gasCells.add(cell);
 			return this;
@@ -192,7 +221,7 @@ public record AircraftDesign(MassProperties structure, List<AeroSurface.Shape> s
 		}
 
 		public AircraftDesign build() {
-			return new AircraftDesign(mass.build(), surfaces, propellers, rotors, engines, wheels, gasCells, tank, hull());
+			return new AircraftDesign(mass.build(), surfaces, propellers, rotors, engines, wheels, floats, gasCells, tank, hull());
 		}
 
 		/** Keeps only the corners that stick out furthest in one of 26 directions. */

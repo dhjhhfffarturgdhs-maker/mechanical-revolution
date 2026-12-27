@@ -19,7 +19,7 @@ public final class SettingsScreen extends Screen {
 	static final String KEY = "screen." + MechanicalRevolution.MOD_ID + ".settings";
 
 	private static final int PANEL_WIDTH = 330;
-	private static final int PANEL_HEIGHT = 168;
+	private static final int PANEL_HEIGHT = 194;
 
 	private final @Nullable Screen parent;
 
@@ -64,6 +64,14 @@ public final class SettingsScreen extends Screen {
 			rebuildWidgets();
 		}).bounds(left() + 12, top() + 92, PANEL_WIDTH - 24, 20)
 				.tooltip(Tooltip.create(Component.translatable(KEY + ".explanations.hint"))).build());
+
+		String tilt = config.tiltsCamera() ? "on" : "off";
+		addRenderableWidget(Button.builder(Component.translatable(KEY + ".tilt." + tilt), pressed -> {
+			config.setTiltCamera(!config.tiltsCamera());
+			MechanicalRevolutionClient.saveConfig();
+			rebuildWidgets();
+		}).bounds(left() + 12, top() + 118, PANEL_WIDTH - 24, 20)
+				.tooltip(Tooltip.create(Component.translatable(KEY + ".tilt.hint"))).build());
 
 		addRenderableWidget(Button.builder(Component.translatable(KEY + ".done"), pressed -> onClose())
 				.bounds((width - 120) / 2, top() + PANEL_HEIGHT - 32, 120, 20).build());

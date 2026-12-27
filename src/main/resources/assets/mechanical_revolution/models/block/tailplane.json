@@ -1,0 +1,146 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "#alloy",
+    "alloy": "mechanical_revolution:block/beam_duralumin",
+    "wing": "mechanical_revolution:block/wing_skin"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        6.5,
+        1
+      ],
+      "to": [
+        16,
+        9.5,
+        16
+      ],
+      "faces": {
+        "down": {
+          "texture": "#wing",
+          "uv": [
+            0,
+            0,
+            16,
+            15
+          ]
+        },
+        "up": {
+          "texture": "#wing",
+          "uv": [
+            0,
+            0,
+            16,
+            15
+          ]
+        },
+        "north": {
+          "texture": "#wing",
+          "uv": [
+            0,
+            0,
+            16,
+            3.0
+          ]
+        },
+        "south": {
+          "texture": "#wing",
+          "uv": [
+            0,
+            0,
+            16,
+            3.0
+          ]
+        },
+        "west": {
+          "texture": "#wing",
+          "uv": [
+            0,
+            0,
+            15,
+            3.0
+          ]
+        },
+        "east": {
+          "texture": "#wing",
+          "uv": [
+            0,
+            0,
+            15,
+            3.0
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        7.2,
+        0
+      ],
+      "to": [
+        16,
+        8.8,
+        1
+      ],
+      "faces": {
+        "down": {
+          "texture": "#alloy",
+          "uv": [
+            0,
+            0,
+            16,
+            1
+          ]
+        },
+        "up": {
+          "texture": "#alloy",
+          "uv": [
+            0,
+            0,
+            16,
+            1
+          ]
+        },
+        "north": {
+          "texture": "#alloy",
+          "uv": [
+            0,
+            0,
+            16,
+            1.6000000000000005
+          ]
+        },
+        "south": {
+          "texture": "#alloy",
+          "uv": [
+            0,
+            0,
+            16,
+            1.6000000000000005
+          ]
+        },
+        "west": {
+          "texture": "#alloy",
+          "uv": [
+            0,
+            0,
+            1,
+            1.6000000000000005
+          ]
+        },
+        "east": {
+          "texture": "#alloy",
+          "uv": [
+            0,
+            0,
+            1,
+            1.6000000000000005
+          ]
+        }
+      }
+    }
+  ]
+}

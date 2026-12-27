@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "P": "#c:plates/duralumin",
+    "I": "mechanical_revolution:steel_pipe",
+    "T": "mechanical_revolution:fluid_tank",
+    "R": "mechanical_revolution:rubber"
+  },
+  "pattern": [
+    "PIP",
+    "PTP",
+    "PRP"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mechanical_revolution:aircraft_tank"
+  }
+}

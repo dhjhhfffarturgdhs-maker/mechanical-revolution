@@ -22,6 +22,7 @@ import dev.mechanicalrevolution.blockentity.KineticBlockEntity;
 import dev.mechanicalrevolution.blockentity.kinetic.BrakeBlockEntity;
 import dev.mechanicalrevolution.blockentity.kinetic.RotationSensorBlockEntity;
 import dev.mechanicalrevolution.blockentity.kinetic.SpeedControllerBlockEntity;
+import dev.mechanicalrevolution.blockentity.aviation.AircraftPartBlockEntity;
 import dev.mechanicalrevolution.blockentity.fluid.PipeBlockEntity;
 import dev.mechanicalrevolution.blockentity.fluid.PumpBlockEntity;
 import dev.mechanicalrevolution.blockentity.fluid.TankBlockEntity;
@@ -126,12 +127,17 @@ public final class ModBlockEntities {
 	public static final BlockEntityType<PumpBlockEntity> MECHANICAL_PUMP = register("mechanical_pump", PumpBlockEntity::new,
 			ModBlocks.MECHANICAL_PUMP);
 	public static final BlockEntityType<TankBlockEntity> TANK = register("tank", TankBlockEntity::new, ModBlocks.FLUID_TANK,
-			ModBlocks.DRUM, ModBlocks.FLUID_DISTRIBUTOR);
+			ModBlocks.DRUM, ModBlocks.FLUID_DISTRIBUTOR, ModBlocks.AIRCRAFT_TANK);
 
 	public static final BlockEntityType<BearingBlockEntity> ROTARY_BEARING = register("rotary_bearing", BearingBlockEntity::new,
 			ModBlocks.ROTARY_BEARING);
 	public static final BlockEntityType<LinearMoverBlockEntity> LINEAR_MOVER = register("linear_mover", LinearMoverBlockEntity::new,
 			ModBlocks.LINEAR_ACTUATOR, ModBlocks.WINCH);
+
+	/** Propellers, rotors, flaps and wheels. */
+	public static final BlockEntityType<AircraftPartBlockEntity> AIRCRAFT_PART = register("aircraft_part", AircraftPartBlockEntity::new,
+			ModBlocks.AILERON, ModBlocks.ELEVATOR, ModBlocks.RUDDER, ModBlocks.PROPELLER, ModBlocks.LARGE_PROPELLER, ModBlocks.MAIN_ROTOR,
+			ModBlocks.LARGE_MAIN_ROTOR, ModBlocks.TAIL_ROTOR, ModBlocks.LANDING_GEAR);
 
 	private ModBlockEntities() {
 	}

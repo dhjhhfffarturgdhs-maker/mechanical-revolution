@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "G": "#c:glass_panes",
+    "U": "mechanical_revolution:control_unit",
+    "T": "mechanical_revolution:tachometer",
+    "S": "mechanical_revolution:passenger_seat",
+    "A": "mechanical_revolution:airframe"
+  },
+  "pattern": [
+    "GUG",
+    "TST",
+    "AAA"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mechanical_revolution:cockpit"
+  }
+}

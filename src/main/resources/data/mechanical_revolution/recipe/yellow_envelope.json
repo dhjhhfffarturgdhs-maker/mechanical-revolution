@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "E": "mechanical_revolution:envelope",
+    "D": "#c:dyes/yellow"
+  },
+  "pattern": [
+    "EEE",
+    "EDE",
+    "EEE"
+  ],
+  "result": {
+    "count": 8,
+    "id": "mechanical_revolution:yellow_envelope"
+  }
+}

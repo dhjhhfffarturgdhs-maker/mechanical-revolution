@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "G": "#c:glass_panes",
+    "A": "mechanical_revolution:airframe"
+  },
+  "pattern": [
+    " G ",
+    "GAG",
+    " G "
+  ],
+  "result": {
+    "count": 4,
+    "id": "mechanical_revolution:aircraft_window"
+  }
+}

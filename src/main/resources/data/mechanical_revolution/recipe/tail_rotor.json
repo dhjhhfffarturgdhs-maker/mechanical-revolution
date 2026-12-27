@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "P": "#c:plates/duralumin",
+    "S": "mechanical_revolution:steel_shaft",
+    "G": "mechanical_revolution:brass_gear"
+  },
+  "pattern": [
+    "P ",
+    "SG",
+    "P "
+  ],
+  "result": {
+    "count": 1,
+    "id": "mechanical_revolution:tail_rotor"
+  }
+}

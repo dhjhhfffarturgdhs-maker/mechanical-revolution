@@ -27,7 +27,6 @@ import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.Vec3;
 
-import dev.mechanicalrevolution.entity.ContraptionEntity;
 import dev.mechanicalrevolution.entity.FrameEntity;
 import dev.mechanicalrevolution.motion.MovingFrame;
 import dev.mechanicalrevolution.motion.MovingStructure;
@@ -35,7 +34,7 @@ import dev.mechanicalrevolution.physics.Rotation;
 import dev.mechanicalrevolution.physics.Vector3;
 
 /** Draws structures that have left the grid, block by block with the models of the ordinary blocks. */
-public class ContraptionRenderer<T extends FrameEntity> extends EntityRenderer<T, ContraptionRenderer.State> {
+public final class ContraptionRenderer<T extends FrameEntity> extends EntityRenderer<T, ContraptionRenderer.State> {
 	/** One block with the light at its present place. */
 	private record Piece(MovingStructure.Part part, int light) {
 	}
@@ -46,8 +45,8 @@ public class ContraptionRenderer<T extends FrameEntity> extends EntityRenderer<T
 
 	/** Everything needed to draw one structure in one frame. */
 	public static class State extends EntityRenderState {
-		protected final Quaternionf rotation = new Quaternionf();
-		protected Vector3 pivot = Vector3.ZERO;
+		private final Quaternionf rotation = new Quaternionf();
+		private Vector3 pivot = Vector3.ZERO;
 		private final List<Piece> pieces = new ArrayList<>();
 		private final List<Extra> extras = new ArrayList<>();
 	}
@@ -63,7 +62,7 @@ public class ContraptionRenderer<T extends FrameEntity> extends EntityRenderer<T
 		return new State();
 	}
 
-	static Quaternionf quaternion(Rotation rotation) {
+	private static Quaternionf quaternion(Rotation rotation) {
 		return new Quaternionf((float) rotation.x(), (float) rotation.y(), (float) rotation.z(), (float) rotation.w());
 	}
 
@@ -81,10 +80,8 @@ public class ContraptionRenderer<T extends FrameEntity> extends EntityRenderer<T
 			state.pieces.add(new Piece(part, light(level, frame, part.pos())));
 		}
 
-		if (entity instanceof ContraptionEntity contraption) {
-			for (BlockEntity blockEntity : contraption.blockEntities()) {
-				addExtra(level, frame, blockEntity, partialTick, state);
-			}
+		for (BlockEntity blockEntity : entity.blockEntities()) {
+			addExtra(level, frame, blockEntity, partialTick, state);
 		}
 	}
 
@@ -147,11 +144,6 @@ public class ContraptionRenderer<T extends FrameEntity> extends EntityRenderer<T
 			poseStack.popPose();
 		}
 
-		submitMovingParts(state, poseStack, collector);
 		poseStack.popPose();
-	}
-
-	/** For subclasses that have more to draw than blocks. The matrix has its origin at the first block. */
-	protected void submitMovingParts(State state, PoseStack poseStack, SubmitNodeCollector collector) {
 	}
 }

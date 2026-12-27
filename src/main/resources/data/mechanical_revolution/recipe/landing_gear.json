@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "R": "mechanical_revolution:rubber",
+    "S": "#c:rods/steel"
+  },
+  "pattern": [
+    " S ",
+    "RSR",
+    " R "
+  ],
+  "result": {
+    "count": 2,
+    "id": "mechanical_revolution:landing_gear"
+  }
+}

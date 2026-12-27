@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "mechanical_revolution:block/tailplane"
+    },
+    "facing=east": {
+      "model": "mechanical_revolution:block/tailplane",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "mechanical_revolution:block/tailplane",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "mechanical_revolution:block/tailplane",
+      "y": 270
+    }
+  }
+}

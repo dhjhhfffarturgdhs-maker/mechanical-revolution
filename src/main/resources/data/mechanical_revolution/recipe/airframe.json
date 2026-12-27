@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "P": "#c:plates/duralumin",
+    "R": "mechanical_revolution:rivets",
+    "T": "mechanical_revolution:steel_truss"
+  },
+  "pattern": [
+    "PRP",
+    "RTR",
+    "PRP"
+  ],
+  "result": {
+    "count": 8,
+    "id": "mechanical_revolution:airframe"
+  }
+}

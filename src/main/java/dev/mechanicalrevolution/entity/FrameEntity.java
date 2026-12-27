@@ -1,14 +1,24 @@
 package dev.mechanicalrevolution.entity;
 
+import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.WeakHashMap;
 
+import org.jetbrains.annotations.Nullable;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -16,12 +26,18 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
+import dev.mechanicalrevolution.MechanicalRevolution;
+import dev.mechanicalrevolution.block.aviation.SeatBlock;
 import dev.mechanicalrevolution.motion.CapsuleCollider;
 import dev.mechanicalrevolution.motion.MovingFrame;
 import dev.mechanicalrevolution.motion.MovingStructure;
+import dev.mechanicalrevolution.motion.StructureRotation;
 import dev.mechanicalrevolution.physics.Rotation;
 import dev.mechanicalrevolution.physics.Vector3;
 import dev.mechanicalrevolution.registry.ModEntities;
@@ -39,6 +55,8 @@ public abstract class FrameEntity extends Entity {
 	}
 
 	private final Map<Entity, Contact> riders = new WeakHashMap<>();
+	private final Map<BlockPos, BlockEntity> blockEntities = new LinkedHashMap<>();
+	private final Map<BlockPos, SeatEntity> seats = new LinkedHashMap<>();
 	private MovingFrame frame = new MovingFrame(Vector3.ZERO, Vector3.ZERO, Rotation.IDENTITY);
 	private MovingFrame previousFrame = frame;
 
@@ -69,6 +87,7 @@ public abstract class FrameEntity extends Entity {
 		previousFrame = placed;
 		riders.clear();
 		setPos(placed.position().x(), placed.position().y(), placed.position().z());
+		seats.values().forEach(SeatEntity::follow);
 	}
 
 	/** Moves the structure to its place in this tick and takes everybody along. */
@@ -76,7 +95,95 @@ public abstract class FrameEntity extends Entity {
 		previousFrame = frame;
 		frame = next;
 		setPos(next.position().x(), next.position().y(), next.position().z());
+		seats.values().removeIf(Entity::isRemoved);
+
+		for (SeatEntity seat : seats.values()) {
+			seat.follow();
+			seat.getPassengers().stream().filter(this::isTurnedHere).forEach(this::turn);
+		}
+
 		moveCreatures();
+	}
+
+	/** Every player looks around on his own computer, everybody else is controlled by the server. */
+	private boolean isTurnedHere(Entity entity) {
+		return entity instanceof Player player ? level().isClientSide() && player.isLocalPlayer() : !level().isClientSide();
+	}
+
+	/** Called by the seats on both sides, so that they move together with the structure. */
+	void attach(SeatEntity seat) {
+		seats.put(seat.place(), seat);
+	}
+
+	public @Nullable SeatEntity seat(BlockPos place) {
+		return seats.get(place);
+	}
+
+	protected List<SeatEntity> seats() {
+		return List.copyOf(seats.values());
+	}
+
+	/** Makes sure that every seat can be used. */
+	private void addMissingSeats(ServerLevel level) {
+		seats.values().removeIf(Entity::isRemoved);
+
+		for (MovingStructure.Part part : structure().parts()) {
+			if (part.state().getBlock() instanceof SeatBlock && !seats.containsKey(part.pos())) {
+				SeatEntity seat = new SeatEntity(level, this, part.pos());
+				attach(seat);
+				seat.follow();
+				level.addFreshEntity(seat);
+			}
+		}
+	}
+
+	/** People who sat on a block before it started to move stay seated. */
+	protected void takeOverSeats(ServerLevel level, BlockPos origin) {
+		addMissingSeats(level);
+
+		for (SeatEntity seat : List.copyOf(seats.values())) {
+			SeatEntity before = SeatEntity.find(level, origin.offset(seat.place()));
+
+			if (before != null) {
+				before.handOver(seat);
+			}
+		}
+	}
+
+	/** The same the other way round, after the blocks are back in the world. */
+	protected void seatEveryone(ServerLevel level, BlockPos origin, Direction.Axis axis, int quarters) {
+		for (SeatEntity seat : List.copyOf(seats.values())) {
+			if (seat.isVehicle()) {
+				BlockPos pos = origin.offset(StructureRotation.turn(seat.place(), axis, quarters));
+
+				if (level.getBlockState(pos).getBlock() instanceof SeatBlock) {
+					SeatEntity after = new SeatEntity(level, null, pos);
+					after.follow();
+					level.addFreshEntity(after);
+					seat.handOver(after);
+				}
+			}
+
+			seat.discard();
+		}
+	}
+
+	@Override
+	public void tick() {
+		super.tick();
+
+		if (level() instanceof ServerLevel server && tickCount % 20 == 1) {
+			addMissingSeats(server);
+		}
+	}
+
+	@Override
+	public void remove(RemovalReason reason) {
+		super.remove(reason);
+
+		if (!level().isClientSide()) {
+			List.copyOf(seats.values()).forEach(SeatEntity::discard);
+		}
 	}
 
 	private void moveCreatures() {
@@ -100,6 +207,7 @@ public abstract class FrameEntity extends Entity {
 
 	private boolean isCarried(Entity entity) {
 		if (entity.isSpectator() || entity.isPassenger() || entity instanceof FrameEntity || entity instanceof WeldEntity
+				|| entity instanceof SeatEntity
 				|| !entity.isAlive()) {
 			return false;
 		}
@@ -226,8 +334,51 @@ public abstract class FrameEntity extends Entity {
 		}
 	}
 
+	/** Copies of the block entities on board: containers on the server, pictures for the players. */
+	public Collection<BlockEntity> blockEntities() {
+		return blockEntities.values();
+	}
+
+	protected @Nullable BlockEntity blockEntity(BlockPos place) {
+		return blockEntities.get(place);
+	}
+
 	/** Called on both sides after the blocks have arrived. */
 	protected void structureChanged() {
+		blockEntities.clear();
+
+		for (MovingStructure.Part part : structure().parts()) {
+			if (part.state().getBlock() instanceof EntityBlock block) {
+				BlockEntity blockEntity = block.newBlockEntity(part.pos(), part.state());
+
+				if (blockEntity != null) {
+					blockEntity.setLevel(level());
+					load(blockEntity, part.data());
+					blockEntities.put(part.pos(), blockEntity);
+				}
+			}
+		}
+	}
+
+	private void load(BlockEntity blockEntity, @Nullable CompoundTag data) {
+		if (data != null) {
+			try (ProblemReporter.ScopedCollector problems = new ProblemReporter.ScopedCollector(MechanicalRevolution.LOGGER)) {
+				blockEntity.loadWithComponents(TagValueInput.create(problems, level().registryAccess(), data));
+			}
+		}
+	}
+
+	/** The structure with everything that has been put into its containers on the way. */
+	protected MovingStructure withCurrentData() {
+		List<MovingStructure.Part> parts = new ArrayList<>();
+
+		for (MovingStructure.Part part : structure().parts()) {
+			BlockEntity blockEntity = blockEntities.get(part.pos());
+			CompoundTag data = blockEntity == null ? part.data() : blockEntity.saveWithFullMetadata(level().registryAccess());
+			parts.add(new MovingStructure.Part(part.pos(), part.state(), data));
+		}
+
+		return new MovingStructure(parts, structure().welds());
 	}
 
 	@Override

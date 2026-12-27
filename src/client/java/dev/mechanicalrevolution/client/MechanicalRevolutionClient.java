@@ -6,21 +6,29 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.loader.api.FabricLoader;
 
 import dev.mechanicalrevolution.MechanicalRevolution;
+import dev.mechanicalrevolution.client.flight.FlightCamera;
+import dev.mechanicalrevolution.client.flight.PilotInput;
 import dev.mechanicalrevolution.client.gui.AdjustScreen;
+import dev.mechanicalrevolution.client.gui.AircraftScreen;
 import dev.mechanicalrevolution.client.gui.FilterScreen;
 import dev.mechanicalrevolution.client.gui.ItemExplanations;
 import dev.mechanicalrevolution.client.gui.MachineScreen;
 import dev.mechanicalrevolution.client.gui.SettingsAccess;
 import dev.mechanicalrevolution.client.hud.EngineerHud;
+import dev.mechanicalrevolution.client.hud.FlightHud;
 import dev.mechanicalrevolution.client.kinetic.ClientKinetics;
 import dev.mechanicalrevolution.client.render.BlockLayers;
 import dev.mechanicalrevolution.client.render.BlockRenderers;
 import dev.mechanicalrevolution.client.render.FluidRendering;
 import dev.mechanicalrevolution.config.ClientConfig;
 import dev.mechanicalrevolution.config.ConfigFile;
+import dev.mechanicalrevolution.entity.AircraftEntity;
+import dev.mechanicalrevolution.network.AircraftPayloads;
 import dev.mechanicalrevolution.network.ClientBridge;
 import dev.mechanicalrevolution.registry.ModItems;
 import dev.mechanicalrevolution.registry.ModMenus;
@@ -45,6 +53,19 @@ public final class MechanicalRevolutionClient implements ClientModInitializer {
 		ClientKinetics.initialize();
 		BlockRenderers.initialize();
 		EngineerHud.initialize();
+		PilotInput.initialize();
+		FlightHud.initialize();
+		ClientTickEvents.END_CLIENT_TICK.register(minecraft -> {
+			FlightCamera.tick();
+			FlightHud.tick();
+		});
+		ClientPlayNetworking.registerGlobalReceiver(AircraftPayloads.State.TYPE, (state, context) -> {
+			if (context.client().level != null && context.client().level.getEntity(state.entity()) instanceof AircraftEntity aircraft) {
+				aircraft.receive(state);
+			}
+		});
+		ClientPlayNetworking.registerGlobalReceiver(AircraftPayloads.Report.TYPE,
+				(report, context) -> context.client().setScreen(new AircraftScreen(report)));
 		MenuScreens.register(ModMenus.MACHINE, MachineScreen::new);
 		MenuScreens.register(ModMenus.FILTER, FilterScreen::new);
 		ClientBridge.setSpeedSource(ClientKinetics::omega);

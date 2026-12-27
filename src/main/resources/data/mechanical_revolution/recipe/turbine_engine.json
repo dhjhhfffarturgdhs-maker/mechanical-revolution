@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "P": "#c:plates/duralumin",
+    "M": "mechanical_revolution:precision_mechanism",
+    "S": "mechanical_revolution:steel_shaft",
+    "E": "mechanical_revolution:piston_engine",
+    "F": "mechanical_revolution:fan"
+  },
+  "pattern": [
+    "PMP",
+    "SES",
+    "PFP"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mechanical_revolution:turbine_engine"
+  }
+}

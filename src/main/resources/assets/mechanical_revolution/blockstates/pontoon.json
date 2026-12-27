@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "mechanical_revolution:block/pontoon"
+    },
+    "facing=east": {
+      "model": "mechanical_revolution:block/pontoon",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "mechanical_revolution:block/pontoon",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "mechanical_revolution:block/pontoon",
+      "y": 270
+    }
+  }
+}

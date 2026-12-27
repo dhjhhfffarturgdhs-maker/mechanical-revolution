@@ -79,6 +79,21 @@ public final class PowerPlant {
 		return torque;
 	}
 
+	/** Continues where another engine of the same kind left off. */
+	void resume(PowerPlant other) {
+		restore(other.omega, other.engine.state() == CombustionEngine.State.RUNNING, other.engine.temperature(), other.engine.health());
+	}
+
+	/** Restores speed in rad/s and condition from a save file. */
+	public void restore(double speed, boolean running, double temperature, double health) {
+		omega = Double.isFinite(speed) ? Math.max(0.0, speed) : 0.0;
+		engine.restore(running, temperature, health);
+
+		for (DrivenRotor rotor : driven) {
+			rotor.setOmega(omega * rotor.gearRatio());
+		}
+	}
+
 	public CombustionEngine engine() {
 		return engine;
 	}
