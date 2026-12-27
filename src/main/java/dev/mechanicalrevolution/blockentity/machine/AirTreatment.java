@@ -2,6 +2,7 @@ package dev.mechanicalrevolution.blockentity.machine;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleOptions;
@@ -35,6 +36,11 @@ enum AirTreatment {
 
 	AirTreatment(ParticleOptions particle) {
 		this.particle = particle;
+	}
+
+	/** Name for texts. */
+	String key() {
+		return this == NONE ? "plain" : name().toLowerCase(Locale.ROOT);
 	}
 
 	/** What wind picks up inside a block. */

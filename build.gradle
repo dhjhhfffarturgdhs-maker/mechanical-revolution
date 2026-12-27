@@ -25,6 +25,8 @@ fabricApi {
 		modId = 'mechanical_revolution_test'
 		enableGameTests = true
 		enableClientGameTests = true
+		// One of them starts a server of its own. That is only allowed after agreeing to https://aka.ms/MinecraftEULA
+		eula = providers.gradleProperty('minecraft_eula').map { it == 'true' }.orElse(false)
 	}
 }
 

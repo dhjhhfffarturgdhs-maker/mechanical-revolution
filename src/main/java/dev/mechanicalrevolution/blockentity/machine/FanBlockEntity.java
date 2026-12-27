@@ -81,22 +81,44 @@ public class FanBlockEntity extends MachineBlockEntity implements ClientTicking 
 		return true;
 	}
 
-	/** Finds the first water, fire or lava in the wind and treats everything behind it. */
-	private void treat(ServerLevel level, AABB stream, double rate) {
+	/** Distance to the first water, fire or lava in the wind. Zero if nothing could lie behind it or there is none. */
+	private int source(Level level, int reach) {
 		Direction front = getBlockState().getValue(FacingKineticBlock.FACING);
-		int reach = reach(level);
 		int source = 1;
 
 		while (source <= reach && AirTreatment.of(level, worldPosition.relative(front, source)) == AirTreatment.NONE) {
 			source++;
 		}
 
-		if (rpm() < 0 || source >= reach) {
+		return rpm() < 0 || source >= reach ? 0 : source;
+	}
+
+	private AirTreatment treatment(Level level, int source) {
+		return source == 0 ? AirTreatment.NONE : AirTreatment.of(level, worldPosition.relative(getBlockState().getValue(FacingKineticBlock.FACING), source));
+	}
+
+	/** How many blocks the wind passes, for the window of the fan. */
+	public int reach() {
+		return level == null ? 0 : reach(level);
+	}
+
+	/** What the wind does with items: plain, washing, smoking or smelting. */
+	public String treatment() {
+		return (level == null ? AirTreatment.NONE : treatment(level, source(level, reach(level)))).key();
+	}
+
+	/** Treats everything behind the first water, fire or lava in the wind. */
+	private void treat(ServerLevel level, AABB stream, double rate) {
+		Direction front = getBlockState().getValue(FacingKineticBlock.FACING);
+		int reach = reach(level);
+		int source = source(level, reach);
+
+		if (source == 0) {
 			treated.clear();
 			return;
 		}
 
-		AirTreatment treatment = AirTreatment.of(level, worldPosition.relative(front, source));
+		AirTreatment treatment = treatment(level, source);
 		AABB behind = new AABB(worldPosition.relative(front, source + 1)).minmax(new AABB(worldPosition.relative(front, reach)));
 
 		for (ItemEntity item : level.getEntitiesOfClass(ItemEntity.class, behind, ItemEntity::isAlive)) {

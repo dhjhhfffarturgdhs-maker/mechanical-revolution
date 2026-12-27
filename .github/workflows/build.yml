@@ -83,7 +83,8 @@ jobs:
           name: pictures
           path: |
             build/**/screenshots/
-            run/**/screenshots/
+            build/**/crash-reports/
+          if-no-files-found: ignore
       - name: The pictures as text
         if: always()
         run: |
@@ -93,5 +94,3 @@ jobs:
             convert "$picture" -quality 72 jpg:- | base64 -w 4000
           done
           echo "=== end"
-            build/**/crash-reports/
-          if-no-files-found: ignore

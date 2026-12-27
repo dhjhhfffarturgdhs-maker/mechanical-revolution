@@ -1,5 +1,9 @@
 package dev.mechanicalrevolution.test;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 
@@ -11,8 +15,22 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerConnection;
 /** Plays on a dedicated server. Only there do all messages really go through a network. */
 @SuppressWarnings("UnstableApiUsage")
 public class ServerClientTest implements FabricClientGameTest {
+	/** A server of its own only starts for somebody who has agreed to the EULA of Minecraft. */
+	private static boolean mayStartServer() {
+		try {
+			return Files.readString(Path.of("eula.txt")).lines().anyMatch(line -> line.strip().equals("eula=true"));
+		} catch (IOException exception) {
+			return false;
+		}
+	}
+
 	@Override
 	public void runTest(ClientGameTestContext context) {
+		if (!mayStartServer()) {
+			System.out.println("The test on a dedicated server is skipped. It needs -Pminecraft_eula=true, which means that you agree to https://aka.ms/MinecraftEULA");
+			return;
+		}
+
 		try (TestDedicatedServerContext server = context.worldBuilder().createServer(); TestServerConnection connection = server.connect()) {
 			connection.getClientWorld().waitForChunksRender();
 			Stage.prepare(context, server, "creative");

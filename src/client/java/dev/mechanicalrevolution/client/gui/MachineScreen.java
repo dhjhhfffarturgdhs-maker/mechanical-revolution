@@ -1,5 +1,6 @@
 package dev.mechanicalrevolution.client.gui;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
@@ -11,6 +12,7 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 
@@ -20,6 +22,7 @@ import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariantAttributes;
 
 import dev.mechanicalrevolution.MechanicalRevolution;
 import dev.mechanicalrevolution.blockentity.machine.BuilderBlockEntity;
+import dev.mechanicalrevolution.blockentity.machine.FanBlockEntity;
 import dev.mechanicalrevolution.blockentity.machine.FluidTank;
 import dev.mechanicalrevolution.blockentity.machine.MachineBlockEntity;
 import dev.mechanicalrevolution.client.kinetic.ClientKinetics;
@@ -185,8 +188,33 @@ public final class MachineScreen extends AbstractContainerScreen<MachineMenu> {
 			}
 		}
 
+		if (machine instanceof FanBlockEntity fan && rpm >= 8) {
+			renderWind(graphics, fan);
+		}
+
 		graphics.drawString(font, text, 12, STATUS_Y + 15, Panels.GREY);
 		Panels.bar(graphics, 12, STATUS_Y + 27, 152, 3, stress, Panels.loadColor(stress));
+	}
+
+	/** A fan has no slots, so there is room to tell what its wind does. */
+	private void renderWind(GuiGraphics graphics, FanBlockEntity fan) {
+		boolean ahead = fan.rpm() > 0;
+		List<Component> lines = new ArrayList<>(List.of(Component.translatable(KEY + (ahead ? "wind_ahead" : "wind_back"), fan.reach())));
+
+		if (ahead) {
+			lines.add(Component.translatable(KEY + "air_" + fan.treatment()));
+		}
+
+		int y = 24;
+
+		for (Component line : lines) {
+			for (FormattedCharSequence row : font.split(line, imageWidth - 24)) {
+				graphics.drawString(font, row, 12, y, lines.getFirst() == line ? Panels.WHITE : Panels.GREY);
+				y += 10;
+			}
+
+			y += 4;
+		}
 	}
 
 	/** What an electric machine shows instead of speed and torque. */

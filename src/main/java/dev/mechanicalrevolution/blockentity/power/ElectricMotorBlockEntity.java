@@ -40,11 +40,12 @@ public class ElectricMotorBlockEntity extends KineticBlockEntity
 	@Override
 	public void serverTick(ServerLevel level) {
 		plug.update(level, worldPosition);
+		boolean hadPower = available > 0;
 		available = plug.available();
 		motor.setTargetRpm(stopped ? 0 : rpm);
 		plug.drain(motor.step(0.05, omega(), available));
 
-		if (level.getGameTime() % 20 == 0) {
+		if (level.getGameTime() % 20 == 0 || hadPower != available > 0) {
 			sync();
 		}
 	}
