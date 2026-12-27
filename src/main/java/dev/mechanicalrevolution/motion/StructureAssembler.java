@@ -142,7 +142,7 @@ public final class StructureAssembler {
 		}
 
 		for (MovingStructure.Part part : structure.parts()) {
-			level.updateNeighborsAt(origin.offset(part.pos()), part.state().getBlock());
+			level.updateNeighborsAt(origin.offset(part.pos()), part.state().getBlock(), null);
 		}
 	}
 
@@ -185,7 +185,7 @@ public final class StructureAssembler {
 		for (BlockPos pos : placed) {
 			BlockState state = level.getBlockState(pos);
 			level.sendBlockUpdated(pos, state, state, Block.UPDATE_CLIENTS);
-			level.updateNeighborsAt(pos, state.getBlock());
+			level.updateNeighborsAt(pos, state.getBlock(), null);
 		}
 	}
 

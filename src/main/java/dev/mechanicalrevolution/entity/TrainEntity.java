@@ -14,6 +14,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.Container;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
@@ -24,6 +25,7 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.fabricmc.fabric.api.transfer.v1.item.InventoryStorage;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemStorage;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
 import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
@@ -34,6 +36,7 @@ import dev.mechanicalrevolution.aviation.PartKind;
 import dev.mechanicalrevolution.aviation.PilotKeys;
 import dev.mechanicalrevolution.aviation.PreflightCheck;
 import dev.mechanicalrevolution.block.aviation.DirectedPartBlock;
+import dev.mechanicalrevolution.blockentity.KineticBlockEntity;
 import dev.mechanicalrevolution.blockentity.aviation.AircraftPartBlockEntity;
 import dev.mechanicalrevolution.blockentity.rail.StationBlockEntity;
 import dev.mechanicalrevolution.config.ServerConfig;
@@ -126,11 +129,7 @@ public class TrainEntity extends VehicleEntity {
 			origins.add(origin);
 			outcome.structure().parts().forEach(part -> taken.add(origin.offset(part.pos())));
 
-			for (BlockPos next : TrainCar.neighbours(outcome.structure(), origin)) {
-				if (AircraftPlan.kind(level.getBlockState(next)) == PartKind.COUPLER && !taken.contains(next)) {
-					open.addLast(next);
-				}
-			}
+			TrainCar.neighbours(level, outcome.structure(), origin).stream().filter(next -> !taken.contains(next)).forEach(open::addLast);
 		}
 
 		return onRails(level, structures, origins);
@@ -368,10 +367,11 @@ public class TrainEntity extends VehicleEntity {
 
 			if (shown != null) {
 				shown.seatEveryone(level, origins.get(index), Direction.Axis.Y, quarters.get(index));
-				shown.discard();
 			}
 		}
 
+		// Takes the wagons along.
+		discard();
 		return true;
 	}
 
@@ -501,7 +501,12 @@ public class TrainEntity extends VehicleEntity {
 			}
 
 			for (BlockEntity blockEntity : shown.blockEntities()) {
-				Storage<ItemVariant> storage = ItemStorage.SIDED.find(level(), blockEntity.getBlockPos(), blockEntity.getBlockState(), blockEntity, Direction.UP);
+				if (blockEntity instanceof KineticBlockEntity) {
+					continue; // Machines on board are not cargo space.
+				}
+
+				Storage<ItemVariant> storage = blockEntity instanceof Container container ? InventoryStorage.of(container, null)
+						: ItemStorage.SIDED.find(level(), blockEntity.getBlockPos(), blockEntity.getBlockState(), blockEntity, Direction.UP);
 
 				if (storage != null) {
 					result.add(storage);
@@ -547,6 +552,13 @@ public class TrainEntity extends VehicleEntity {
 		}
 
 		TrainCar driven = driven();
+
+		if (driven == null && !automatic && motion.speed() == 0 && !motion.isRunning()) {
+			serveStations(level);
+			rest();
+			return;
+		}
+
 		PilotKeys pressed = driven == null ? PilotKeys.NONE : driven.entity().keys;
 		int wish = (pressed.isDown(PilotKeys.Key.FORWARD) ? 1 : 0) - (pressed.isDown(PilotKeys.Key.BACK) ? 1 : 0);
 		wish = driven != null && !looksForward(driven) ? -wish : wish;
@@ -599,6 +611,21 @@ public class TrainEntity extends VehicleEntity {
 		broadcastAll();
 	}
 
+	/** A parked train only tells newcomers from time to time where it is. */
+	private void rest() {
+		for (TrainCar car : cars) {
+			TrainEntity shown = car.entity();
+
+			if (shown != null && !shown.isRemoved() && !shown.frame().equals(shown.previousFrame())) {
+				shown.advance(shown.frame());
+			}
+		}
+
+		if (tickCount % 20 == 0) {
+			broadcastAll();
+		}
+	}
+
 	private void move(LevelTrack track, double way) {
 		double front = frontmost();
 		double rear = rearmost();
@@ -638,7 +665,7 @@ public class TrainEntity extends VehicleEntity {
 
 	private Outlook look(ServerLevel level, LevelTrack track, boolean forward) {
 		double speed = Math.abs(motion.speed());
-		double distance = 16 + speed * speed / Autopilot.BRAKING;
+		double distance = 16 + 0.6 * speed * speed / Autopilot.BRAKING;
 		TrainCar leading = cars.stream().max((a, b) -> forward ? Double.compare(a.front(), b.front()) : Double.compare(b.rear(), a.rear())).orElseThrow();
 		double nose = leading.overhang(forward);
 		double limit = Double.POSITIVE_INFINITY;

@@ -7,6 +7,8 @@ import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
@@ -93,13 +95,19 @@ final class TrainCar {
 		return new TrainCar(structure, new Vector3(forward.getStepX(), 0, forward.getStepZ()), contact(front), contact(rear), most, least);
 	}
 
-	/** Places in the world where the couplers of a car look for the next one. */
-	static List<BlockPos> neighbours(MovingStructure structure, BlockPos origin) {
+	/** Couplers of other cars in the world that look at those of this one across a gap of one block. */
+	static List<BlockPos> neighbours(BlockGetter level, MovingStructure structure, BlockPos origin) {
 		List<BlockPos> result = new ArrayList<>();
 
 		for (MovingStructure.Part part : structure.parts()) {
 			if (AircraftPlan.kind(part.state()) == PartKind.COUPLER) {
-				result.add(origin.offset(part.pos()).relative(part.state().getValue(DirectedPartBlock.FACING), 2));
+				Direction front = part.state().getValue(DirectedPartBlock.FACING);
+				BlockPos next = origin.offset(part.pos()).relative(front, 2);
+				BlockState other = level.getBlockState(next);
+
+				if (AircraftPlan.kind(other) == PartKind.COUPLER && other.getValue(DirectedPartBlock.FACING) == front.getOpposite()) {
+					result.add(next);
+				}
 			}
 		}
 
