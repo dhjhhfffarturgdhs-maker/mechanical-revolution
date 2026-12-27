@@ -4,13 +4,14 @@ Every entry carries its Ukrainian and Russian texts, so nothing can be added wit
 """
 
 import content_aviation
+import content_guide
 import content_logistics
 import content_machines
 import content_motion
 import content_power
 
 NAMESPACE = "mechanical_revolution"
-PARTS = (content_power, content_machines, content_logistics, content_motion, content_aviation)
+PARTS = (content_power, content_machines, content_logistics, content_motion, content_aviation, content_guide)
 
 # id: (Ukrainian name, Russian name, Ukrainian explanation, Russian explanation)
 BLOCKS = {
@@ -181,7 +182,8 @@ for part in PARTS:
     BLOCKS |= part.BLOCKS
     ITEMS |= part.ITEMS
     for prefix, name in (("reading", "READINGS"), ("adjust", "ADJUST"), ("message", "MESSAGES"), ("subtitles", "SUBTITLES"), ("entity", "ENTITIES"),
-                         ("screen", "SCREENS"), ("aircraft", "AIRCRAFT"), ("flight", "FLIGHT"), ("key", "KEYS"), ("key.category", "CATEGORIES")):
+                         ("screen", "SCREENS"), ("aircraft", "AIRCRAFT"), ("flight", "FLIGHT"), ("key", "KEYS"), ("key.category", "CATEGORIES"),
+                         ("guide", "GUIDE")):
         INTERFACE |= {f"{prefix}.{NAMESPACE}.{key}": texts for key, texts in getattr(part, name, {}).items()}
 
 

@@ -161,7 +161,7 @@ public record PreflightCheck(Type type, List<Line> lines) {
 
 			double stall = Math.sqrt(2 * weight / (Atmosphere.SEA_LEVEL_DENSITY * lift));
 			double ratio = thrust() / weight;
-			add(stall > 34 ? Level.WARNING : Level.GOOD, "take_off_speed", round(1.2 * stall));
+			add(stall > 34 ? Level.WARNING : Level.GOOD, "take_off_speed", round(1.2 * stall * 3.6));
 
 			if (ratio < 0.13) {
 				add(Level.PROBLEM, "thrust_too_weak", round(ratio * 100));

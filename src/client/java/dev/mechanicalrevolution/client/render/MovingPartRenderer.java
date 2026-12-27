@@ -57,10 +57,15 @@ public class MovingPartRenderer<T extends BlockEntity> implements BlockEntityRen
 			@Nullable ModelFeatureRenderer.CrumblingOverlay breaking) {
 		BlockEntityRenderer.super.extractRenderState(block, state, partialTick, camera, breaking);
 		state.parts.clear();
+		collect(block, partialTick, state.parts);
+	}
+
+	/** Finds the moving parts of a block. Also works for blocks that belong to no world. */
+	public static void collect(BlockEntity block, float partialTick, PartCollector parts) {
 		Layout<BlockEntity> layout = LAYOUTS.get(block.getBlockState().getBlock());
 
 		if (layout != null) {
-			layout.collect(block, partialTick, state.parts);
+			layout.collect(block, partialTick, parts);
 		}
 	}
 

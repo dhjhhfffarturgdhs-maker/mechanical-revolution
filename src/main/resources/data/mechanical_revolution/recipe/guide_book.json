@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "minecraft:book",
+    "#c:ingots/copper"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mechanical_revolution:guide_book"
+  }
+}

@@ -85,6 +85,15 @@ public class ArmBlockEntity extends KineticBlockEntity
 		return previousProgress + (progress - previousProgress) * partialTick;
 	}
 
+	/** Sets the whole movement from outside, for pictures that belong to no world. */
+	public void show(@Nullable BlockPos from, BlockPos to, double progress, ItemStack held) {
+		this.from = from;
+		this.to = to;
+		this.progress = progress;
+		previousProgress = progress;
+		this.held = held;
+	}
+
 	private boolean isMoving() {
 		return to != null;
 	}

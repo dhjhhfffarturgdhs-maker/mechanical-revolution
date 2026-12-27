@@ -1,0 +1,61 @@
+package dev.mechanicalrevolution.aviation;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+
+import dev.mechanicalrevolution.aviation.Blueprint.Cell;
+import dev.mechanicalrevolution.aviation.Blueprint.Component;
+
+/** The aircraft shown in the encyclopedia have to fly, because players build exactly these. */
+class GuideAircraftTest {
+	static Blueprint fromGuide(String scene) throws IOException {
+		Path library = Path.of("src/main/resources/assets/mechanical_revolution/guide/library.json");
+		JsonObject scenes = JsonParser.parseString(Files.readString(library)).getAsJsonObject().getAsJsonObject("scenes");
+		List<Component> parts = new ArrayList<>();
+
+		for (JsonElement entry : scenes.getAsJsonObject(scene).getAsJsonArray("blocks")) {
+			JsonArray block = entry.getAsJsonArray();
+			String name = block.get(3).getAsString().replace("mechanical_revolution:", "").replace("aircraft_tank", "fuel_tank").replace("red_envelope", "envelope")
+					.replace("passenger_seat", "seat");
+			PartKind kind = PartKind.valueOf(name.toUpperCase(Locale.ROOT));
+			Cell front = kind == PartKind.TAIL_ROTOR ? new Cell(-1, 0, 0) : kind.isMainRotor() ? new Cell(0, 1, 0) : new Cell(0, 0, 1);
+			// The nose points north in the pictures, so left is west.
+			parts.add(Component.of(kind, new Cell(-block.get(0).getAsInt(), block.get(1).getAsInt(), -block.get(2).getAsInt()), front));
+		}
+
+		return new Blueprint(parts);
+	}
+
+	@ParameterizedTest
+	@CsvSource({"trainer, AIRPLANE", "helicopter, HELICOPTER", "airship, AIRSHIP"})
+	void picturesShowAircraftThatFly(String scene, PreflightCheck.Type type) throws IOException {
+		PreflightCheck check = PreflightCheck.of(fromGuide(scene), 1);
+		System.out.println(scene + " " + check.lines());
+		assertEquals(type, check.type());
+		assertTrue(check.lines().stream().allMatch(line -> line.level() == PreflightCheck.Level.GOOD || line.level() == PreflightCheck.Level.INFO),
+				"nothing to complain about: " + check.lines());
+	}
+
+	@Test
+	void theLessonPromisesTheRightNumbers() throws IOException {
+		PreflightCheck check = PreflightCheck.of(fromGuide("trainer"), 1);
+		assertEquals("775", check.line("mass").value());
+		assertEquals("24", check.line("balance_good").value());
+	}
+}

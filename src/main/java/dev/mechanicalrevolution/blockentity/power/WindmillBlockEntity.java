@@ -20,6 +20,7 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
 import dev.mechanicalrevolution.block.kinetic.FacingKineticBlock;
+import dev.mechanicalrevolution.blockentity.Demonstrable;
 import dev.mechanicalrevolution.blockentity.Inspectable;
 import dev.mechanicalrevolution.blockentity.KineticBlockEntity;
 import dev.mechanicalrevolution.blockentity.ServerTicking;
@@ -33,7 +34,7 @@ import dev.mechanicalrevolution.registry.ModBlockEntities;
 import dev.mechanicalrevolution.registry.ModItems;
 
 /** The hub of a windmill. Players hang up to eight sails on it. */
-public class WindmillBlockEntity extends KineticBlockEntity implements ServerTicking, Usable, Inspectable {
+public class WindmillBlockEntity extends KineticBlockEntity implements ServerTicking, Usable, Inspectable, Demonstrable {
 	public static final int MAX_SAILS = 8;
 	private static final double SAIL_AREA = 7.0;
 	private static final double RADIUS = 5.0;
@@ -57,6 +58,11 @@ public class WindmillBlockEntity extends KineticBlockEntity implements ServerTic
 
 	public int sails() {
 		return sails;
+	}
+
+	@Override
+	public void demonstrate() {
+		sails = 6;
 	}
 
 	@Override

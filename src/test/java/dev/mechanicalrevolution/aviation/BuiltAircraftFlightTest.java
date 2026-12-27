@@ -83,7 +83,7 @@ class BuiltAircraftFlightTest {
 	}
 
 	private static void flyCircuit(String name, BuiltAircraft built, Terrain terrain) {
-		double takeOff = speedOf(built, "take_off_speed");
+		double takeOff = speedOf(built, "take_off_speed") / 3.6;
 		Flight flight = new Flight(built, terrain, 0);
 		flight.fly(4, telemetry -> Keys.NONE.braking());
 		assertEquals(0, flight.now().pitch(), 4, name + " stands level");

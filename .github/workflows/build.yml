@@ -1,5 +1,5 @@
-# Builds the mod JAR in the cloud. Push the project to GitHub, open the "Actions" tab and
-# download the finished JAR from the "mechanical-revolution" artifact of the latest run.
+# Builds the mod JAR in the cloud. Push the project to GitHub, open the "Actions" tab and download the finished JAR from the
+# "mechanical-revolution" artifact of the latest run. The tests come after the JAR, so that a failing test never hides it.
 name: build
 
 on: [push, pull_request, workflow_dispatch]
@@ -8,7 +8,7 @@ permissions:
   contents: read
 
 jobs:
-  build:
+  jar:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -18,10 +18,45 @@ jobs:
           java-version: 21
       - name: Check assets, recipes and translations
         run: python3 tools/validate.py
-      - name: Build and run unit tests
-        run: chmod +x ./gradlew && ./gradlew build --stacktrace
+      - name: Build the JAR
+        run: chmod +x ./gradlew && ./gradlew assemble --stacktrace
       - uses: actions/upload-artifact@v4
-        if: success()
         with:
           name: mechanical-revolution
           path: build/libs/
+
+  tests:
+    needs: jar
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Unit tests and tests on a real server
+        run: chmod +x ./gradlew && ./gradlew build --stacktrace
+
+  pictures:
+    needs: jar
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Tests in a real game window
+        run: |
+          sudo apt-get update && sudo apt-get install -y xvfb libgl1-mesa-dri
+          chmod +x ./gradlew
+          xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClientGameTest --stacktrace
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pictures
+          path: |
+            build/**/screenshots/
+            run/**/screenshots/
+            build/**/crash-reports/
+          if-no-files-found: ignore

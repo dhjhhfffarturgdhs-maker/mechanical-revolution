@@ -10,6 +10,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -18,6 +19,7 @@ import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
 import net.fabricmc.fabric.api.transfer.v1.item.base.SingleItemStorage;
 
 import dev.mechanicalrevolution.block.SimpleEntityBlock;
+import dev.mechanicalrevolution.blockentity.Demonstrable;
 import dev.mechanicalrevolution.blockentity.Inspectable;
 import dev.mechanicalrevolution.blockentity.ServerTicking;
 import dev.mechanicalrevolution.blockentity.SyncedBlockEntity;
@@ -26,7 +28,7 @@ import dev.mechanicalrevolution.registry.ModBlockEntities;
 
 /** Holds a lot of a single kind of item. Its front shows what and how many. */
 public class CrateBlockEntity extends SyncedBlockEntity
-		implements ServerTicking, Usable, Inspectable, SimpleEntityBlock.FillLevel {
+		implements ServerTicking, Usable, Inspectable, Demonstrable, SimpleEntityBlock.FillLevel {
 	/** Capacity in stacks. */
 	private static final int STACKS = 64;
 
@@ -50,6 +52,12 @@ public class CrateBlockEntity extends SyncedBlockEntity
 
 	public SingleItemStorage content() {
 		return content;
+	}
+
+	@Override
+	public void demonstrate() {
+		content.variant = ItemVariant.of(Items.IRON_INGOT);
+		content.amount = 256;
 	}
 
 	@Override

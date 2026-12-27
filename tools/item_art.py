@@ -237,6 +237,31 @@ def welder():
     return sprite.image
 
 
+def guide_book():
+    """Thick book with a copper gear on its cover and a blue ribbon."""
+    sprite = Sprite("guide_book")
+    sprite.fill(3, 1, 13, 14, "steel", 0)
+    sprite.fill(4, 2, 12, 12, "steel", 2)
+    for y in range(2, 13):
+        sprite.set(4, y, "steel", 4)
+        sprite.set(5, y, "steel", 1)
+    for x in range(4, 13):
+        sprite.set(x, 2, "steel", 4)
+        sprite.set(x, 13, "cloth", 5 if x % 2 else 4)
+        sprite.set(x, 14, "steel", 1)
+    for x, y in ((8, 4), (10, 4), (6, 6), (12, 6), (6, 8), (12, 8), (8, 10), (10, 10), (9, 4), (9, 10), (6, 7), (12, 7)):
+        sprite.set(x, y, "copper", 3)
+    sprite.fill(7, 5, 11, 9, "copper", 4)
+    for x in range(7, 12):
+        sprite.set(x, 5, "copper", 5)
+        sprite.set(x, 9, "copper", 2)
+    sprite.fill(8, 6, 10, 8, "steel", 1)
+    sprite.set(9, 7, "copper", 5)
+    for y in (12, 13, 14, 15):
+        sprite.set(7, y, "blue", 4 if y < 15 else 2)
+    return sprite.image
+
+
 def control_unit():
     """Circuit board with a chip, a crystal and copper tracks."""
     sprite = Sprite("control_unit")
@@ -287,6 +312,7 @@ ITEMS = {
     "saw_blade": lambda: draw("saw_blade", BLADE, "steel"),
     "drill_bit": lambda: draw("drill_bit", BIT, "steel", "brass"),
     "welder": welder,
+    "guide_book": guide_book,
     "control_unit": control_unit,
     "precision_mechanism": precision_mechanism,
     "tachometer": tachometer,

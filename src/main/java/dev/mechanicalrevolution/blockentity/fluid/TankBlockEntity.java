@@ -13,6 +13,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
@@ -26,6 +27,7 @@ import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
 import net.fabricmc.fabric.api.transfer.v1.storage.StorageUtil;
 
 import dev.mechanicalrevolution.block.SimpleEntityBlock;
+import dev.mechanicalrevolution.blockentity.Demonstrable;
 import dev.mechanicalrevolution.blockentity.FluidHolder;
 import dev.mechanicalrevolution.blockentity.Inspectable;
 import dev.mechanicalrevolution.blockentity.ServerTicking;
@@ -41,7 +43,7 @@ import dev.mechanicalrevolution.registry.ModComponents;
  * size and behaviour.
  */
 public class TankBlockEntity extends SyncedBlockEntity
-		implements ServerTicking, Usable, Inspectable, FluidHolder, SimpleEntityBlock.FillLevel {
+		implements ServerTicking, Usable, Inspectable, FluidHolder, Demonstrable, SimpleEntityBlock.FillLevel {
 	private static final int LEVELS = 64;
 	private static final long SHARE_PER_TICK = FluidConstants.BUCKET / 10;
 
@@ -82,6 +84,11 @@ public class TankBlockEntity extends SyncedBlockEntity
 		tank.variant = tank.amount > 0 ? variant : FluidVariant.blank();
 		changed = true;
 		setChanged();
+	}
+
+	@Override
+	public void demonstrate() {
+		fill(FluidVariant.of(getBlockState().is(ModBlocks.AIRCRAFT_TANK) ? ModFluids.BIOFUEL.source() : Fluids.WATER), 0.6);
 	}
 
 	@Override

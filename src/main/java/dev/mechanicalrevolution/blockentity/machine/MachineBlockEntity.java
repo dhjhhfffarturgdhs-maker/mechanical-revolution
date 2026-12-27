@@ -21,6 +21,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
@@ -35,6 +36,7 @@ import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
 import net.fabricmc.fabric.api.transfer.v1.storage.StorageUtil;
 
 import dev.mechanicalrevolution.block.kinetic.FacingKineticBlock;
+import dev.mechanicalrevolution.blockentity.Demonstrable;
 import dev.mechanicalrevolution.blockentity.Inspectable;
 import dev.mechanicalrevolution.blockentity.ItemHolder;
 import dev.mechanicalrevolution.blockentity.KineticBlockEntity;
@@ -46,7 +48,7 @@ import dev.mechanicalrevolution.mechanics.MechanicalLoad;
 
 /** Base of all powered machines: slots, window, speed, load and sound. Subclasses say what one tick of work means. */
 public abstract class MachineBlockEntity extends KineticBlockEntity
-		implements ServerTicking, ItemHolder, WorldlyContainer, ExtendedScreenHandlerFactory<MachineMenu.Opening>, Inspectable {
+		implements ServerTicking, ItemHolder, WorldlyContainer, ExtendedScreenHandlerFactory<MachineMenu.Opening>, Inspectable, Demonstrable {
 	/** Speed at which machines need exactly the time given in their recipes. */
 	private static final double REFERENCE_RPM = 64;
 	private static final double SLOWEST_RPM = 8;
@@ -164,6 +166,23 @@ public abstract class MachineBlockEntity extends KineticBlockEntity
 			sentBusy = busy;
 			sentItem = shown.copy();
 			sync();
+		}
+	}
+
+	@Override
+	public void demonstrate() {
+		busy = true;
+		ItemStack example = switch (kind) {
+			case PRESS, FORMER -> new ItemStack(Items.IRON_INGOT);
+			case SAW -> new ItemStack(Items.OAK_LOG);
+			case CRUSHER -> new ItemStack(Items.RAW_IRON);
+			case GRINDER -> new ItemStack(Items.IRON_SWORD);
+			case DEPLOYER -> new ItemStack(Items.STONE);
+			default -> ItemStack.EMPTY;
+		};
+
+		if (!example.isEmpty()) {
+			items.set(0, example);
 		}
 	}
 

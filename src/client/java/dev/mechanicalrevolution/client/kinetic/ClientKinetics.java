@@ -6,6 +6,7 @@ import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.util.Util;
 
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
@@ -21,6 +22,13 @@ import dev.mechanicalrevolution.network.KineticPayloads;
  * smoothly at every frame rate and all parts of a network stay in step.
  */
 public final class ClientKinetics {
+	/**
+	 * Network of the pictures in the encyclopedia. It turns all the time, follows the clock of the computer instead of the
+	 * game, and therefore keeps moving while the game is paused.
+	 */
+	public static final int DEMONSTRATION = -1;
+
+	private static final double DEMONSTRATION_OMEGA = RotationUnits.rpmToRadPerSecond(24);
 	private static final Int2ObjectOpenHashMap<Network> NETWORKS = new Int2ObjectOpenHashMap<>();
 
 	private static final class Network {
@@ -112,13 +120,26 @@ public final class ClientKinetics {
 
 	/** Angle of a block in radians at this moment of the frame. */
 	public static double angle(KineticBlockEntity block, float partialTick) {
+		if (block.network() == DEMONSTRATION) {
+			return demonstrationSeconds() * DEMONSTRATION_OMEGA * block.factor();
+		}
+
 		Network network = network(block);
 		return network == null ? 0.0
 				: (network.previousAngle + (network.angle - network.previousAngle) * partialTick) * block.factor();
 	}
 
+	/** Clock of the pictures in the encyclopedia. */
+	public static double demonstrationSeconds() {
+		return Util.getMillis() / 1000.0;
+	}
+
 	/** Signed speed in rad/s. */
 	public static double omega(KineticBlockEntity block) {
+		if (block.network() == DEMONSTRATION) {
+			return DEMONSTRATION_OMEGA * block.factor();
+		}
+
 		Network network = network(block);
 		return network == null ? 0.0 : network.omega * block.factor();
 	}

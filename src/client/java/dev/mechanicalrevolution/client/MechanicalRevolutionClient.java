@@ -19,6 +19,7 @@ import dev.mechanicalrevolution.client.gui.FilterScreen;
 import dev.mechanicalrevolution.client.gui.ItemExplanations;
 import dev.mechanicalrevolution.client.gui.MachineScreen;
 import dev.mechanicalrevolution.client.gui.SettingsAccess;
+import dev.mechanicalrevolution.client.guide.GuideScreen;
 import dev.mechanicalrevolution.client.hud.EngineerHud;
 import dev.mechanicalrevolution.client.hud.FlightHud;
 import dev.mechanicalrevolution.client.kinetic.ClientKinetics;
@@ -55,6 +56,7 @@ public final class MechanicalRevolutionClient implements ClientModInitializer {
 		EngineerHud.initialize();
 		PilotInput.initialize();
 		FlightHud.initialize();
+		GuideScreen.initialize();
 		ClientTickEvents.END_CLIENT_TICK.register(minecraft -> {
 			FlightCamera.tick();
 			FlightHud.tick();
@@ -70,8 +72,7 @@ public final class MechanicalRevolutionClient implements ClientModInitializer {
 		MenuScreens.register(ModMenus.FILTER, FilterScreen::new);
 		ClientBridge.setSpeedSource(ClientKinetics::omega);
 		ClientBridge.setWeldingCheck(MechanicalRevolutionClient::isWelding);
-		ClientBridge.setHandlers(MechanicalRevolutionClient::openAdjustment, page -> {
-		});
+		ClientBridge.setHandlers(MechanicalRevolutionClient::openAdjustment, GuideScreen::open);
 	}
 
 	private static boolean isWelding() {

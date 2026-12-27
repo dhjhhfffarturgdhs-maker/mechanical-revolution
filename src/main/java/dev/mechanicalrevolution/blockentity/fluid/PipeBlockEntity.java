@@ -5,6 +5,7 @@ import java.util.function.BiConsumer;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
@@ -12,14 +13,17 @@ import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariantAttributes;
 
 import dev.mechanicalrevolution.block.fluid.PipeBlock;
+import dev.mechanicalrevolution.blockentity.Demonstrable;
 import dev.mechanicalrevolution.blockentity.Inspectable;
 import dev.mechanicalrevolution.blockentity.SyncedBlockEntity;
 import dev.mechanicalrevolution.registry.ModBlockEntities;
 
 /** Remembers what flows through a pipe, for display, and which liquid a filter lets through. */
-public class PipeBlockEntity extends SyncedBlockEntity implements Inspectable {
+public class PipeBlockEntity extends SyncedBlockEntity implements Inspectable, Demonstrable {
 	/** How long a pipe still counts as flowing after a pump has last reported. */
 	private static final int MEMORY = 40;
+	/** Time in places that belong to no world. */
+	private static final long TIMELESS = Long.MAX_VALUE / 2;
 
 	private FluidVariant content = FluidVariant.blank();
 	private FluidVariant filter = FluidVariant.blank();
@@ -45,7 +49,14 @@ public class PipeBlockEntity extends SyncedBlockEntity implements Inspectable {
 
 	/** What flows through the pipe right now, or blank. */
 	public FluidVariant flowing() {
-		return level != null && level.getGameTime() - reportedAt <= MEMORY ? content : FluidVariant.blank();
+		long now = level == null ? TIMELESS : level.getGameTime();
+		return now - reportedAt <= MEMORY ? content : FluidVariant.blank();
+	}
+
+	@Override
+	public void demonstrate() {
+		content = FluidVariant.of(Fluids.WATER);
+		reportedAt = TIMELESS;
 	}
 
 	public FluidVariant filter() {

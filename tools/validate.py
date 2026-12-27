@@ -215,7 +215,8 @@ def check_recipes():
     for path in sorted(folder.rglob("*.json")):
         recipe = load(path)
         if own(recipe["type"]):
-            grid = (recipe["type"], json.dumps(recipe.get("ingredients"), sort_keys=True), json.dumps(recipe.get("fluid"), sort_keys=True))
+            # The amount does not tell two recipes apart, because a full stack always contains enough for both.
+            grid = (recipe["type"], tuple(sorted(entry["item"] for entry in recipe.get("ingredients", []))), recipe.get("fluid", {}).get("id"))
         elif recipe["type"] == "minecraft:crafting_shaped":
             grid = tuple(tuple(recipe["key"].get(char, "") for char in row) for row in recipe["pattern"])
         elif recipe["type"] == "minecraft:crafting_shapeless":
@@ -244,6 +245,52 @@ def check_recipes():
               for item in (members(ingredient[1:]) if ingredient.startswith("#") else {ingredient})}
     unused = {f"{NAMESPACE}:{name}" for name in ITEMS} - needed - {f"{NAMESPACE}:{name}" for name in USED_DIRECTLY}
     check(not unused, f"items without any use: {unused}")
+
+
+def check_guide():
+    library = load(ASSETS / "guide/library.json")
+    texts = load(ASSETS / "lang/uk_ua.json")
+    pages = {page["id"]: page for page in library["pages"]}
+    check(len(pages) == len(library["pages"]), "encyclopedia: two pages have the same name")
+    explained = {}
+    for name, page in pages.items():
+        for item in page["items"]:
+            check(own(item) in {*BLOCKS, *ITEMS}, f"page {name}: unknown item {item}")
+            check(item not in explained, f"{item} is explained by {name} and {explained.get(item)}")
+            explained[item] = name
+        check(own(page["icon"]) in {*BLOCKS, *ITEMS}, f"page {name}: unknown icon {page['icon']}")
+        check(set(page["related"]) <= set(pages), f"page {name}: unknown pages {set(page['related']) - set(pages)}")
+        check(name not in page["related"], f"page {name} points to itself")
+        for scene in (*page["scenes"], *filter(None, page["steps"])):
+            check(scene in library["scenes"], f"page {name}: unknown scene {scene}")
+        check(page["titled"] or page["items"], f"page {name} has no title")
+        # Every working part needs the full explanation, materials and decoration get by with less.
+        if page["category"] not in ("lessons", "materials", "decoration") and name not in ("wrench", "tachometer", "creative_motor", "welder", "biofuel", "lubricant"):
+            check(len(page["sections"]) == 7, f"page {name} explains only {page['sections']}")
+    missing = {f"{NAMESPACE}:{name}" for name in (*BLOCKS, *ITEMS)} - set(explained) - {f"{NAMESPACE}:guide_book"}
+    check(not missing, f"encyclopedia: nothing about {missing}")
+    used = {scene for page in pages.values() for scene in (*page["scenes"], *page["steps"])} - {""}
+    check(set(library["scenes"]) == used, f"encyclopedia: scenes nobody shows: {set(library['scenes']) - used}")
+    for name, scene in library["scenes"].items():
+        places = [tuple(block[:3]) for block in scene["blocks"]]
+        check(len(places) == len(set(places)), f"scene {name}: two blocks in the same place")
+        for *_, block, properties, _ in scene["blocks"]:
+            if not own(block):
+                continue
+            check(own(block) in BLOCKS, f"scene {name}: unknown block {block}")
+            state = load(ASSETS / "blockstates" / f"{own(block)}.json")
+            wanted = set(filter(None, properties.split(",")))
+            if "variants" in state:
+                # The axis of parts that only consist of moving models does not appear in their block state.
+                rests = [wanted - set(key.split(",")) for key in state["variants"] if set(filter(None, key.split(","))) <= wanted]
+                check(any(rest <= {"axis=x", "axis=y", "axis=z", "facing=up"} for rest in rests), f"scene {name}: {block} has no state {properties}")
+            else:
+                known = {f"{key}={value}" for part in state["multipart"] for key, value in part.get("when", {}).items()}
+                check(all(value.replace("false", "true") in known for value in wanted), f"scene {name}: {block} has no state {properties}")
+    for category in library["categories"]:
+        check(any(page["category"] == category["id"] for page in pages.values()), f"encyclopedia: category {category['id']} is empty")
+    longest = max((len(text), key) for key, text in texts.items() if key.startswith(f"guide.{NAMESPACE}.page"))
+    check(longest[0] < 420, f"{longest[1]} is too long for a page")
 
 
 def check_blocks():
@@ -278,7 +325,7 @@ def check_sounds():
 
 
 def main():
-    for step in (check_registration, check_models, check_languages, check_recipes, check_blocks, check_sounds):
+    for step in (check_registration, check_models, check_languages, check_recipes, check_guide, check_blocks, check_sounds):
         step()
     if problems:
         print(*problems, sep="\n")

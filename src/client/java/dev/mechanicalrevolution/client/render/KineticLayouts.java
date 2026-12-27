@@ -89,16 +89,12 @@ final class KineticLayouts {
 		double angle = ClientKinetics.angle(block, partial);
 		parts.spin(Part.CHAIN_SPROCKET, Direction.fromAxisAndDirection(axis, Direction.AxisDirection.POSITIVE), angle);
 
-		if (block.getLevel() == null) {
-			return;
-		}
-
 		for (Direction side : Direction.values()) {
 			if (side.getAxis() == axis || side.getAxisDirection() == Direction.AxisDirection.NEGATIVE) {
 				continue;
 			}
 
-			BlockState neighbour = block.getLevel().getBlockState(block.getBlockPos().relative(side));
+			BlockState neighbour = parts.neighbour(block, side);
 
 			if (!neighbour.is(ModBlocks.CHAIN_DRIVE) || neighbour.getValue(AxlePartBlock.AXIS) != axis) {
 				continue;

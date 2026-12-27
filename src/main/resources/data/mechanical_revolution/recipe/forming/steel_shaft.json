@@ -1,17 +1,16 @@
 {
   "type": "mechanical_revolution:forming",
-  "ticks": 100,
+  "ticks": 300,
   "ingredients": [
     {
-      "item": "#c:ingots/steel",
-      "count": 2
+      "item": "#c:storage_blocks/steel"
     }
   ],
   "results": [
     {
       "item": {
         "id": "mechanical_revolution:steel_shaft",
-        "count": 6
+        "count": 27
       }
     }
   ]

@@ -49,6 +49,12 @@ public final class CargoLine<T> {
 			return side;
 		}
 
+		/** Puts the item somewhere at once, without gliding there. */
+		public void place(double newPosition) {
+			position = newPosition;
+			previousPosition = newPosition;
+		}
+
 		public double position(double partialTick) {
 			return previousPosition + (position - previousPosition) * partialTick;
 		}

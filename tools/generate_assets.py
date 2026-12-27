@@ -15,6 +15,7 @@ from PIL import Image
 import aviation_art
 import aviation_models
 import content_aviation
+import content_guide
 import gui_art
 import item_art
 import kinetic_models
@@ -311,7 +312,7 @@ def define_recipes():
 
 def write_recipes():
     define_recipes()
-    for chapter in (recipes.power, recipes.machines, recipes.logistics, recipes.motion, recipes.aviation):
+    for chapter in (recipes.power, recipes.machines, recipes.logistics, recipes.motion, recipes.aviation, recipes.guide):
         chapter(sys.modules[__name__])
     for name, (recipe, unlocked_by) in RECIPES.items():
         write(DATA / NAMESPACE / "recipe" / f"{name}.json", recipe)
@@ -413,6 +414,26 @@ def write_ore_generation():
                           {"type": "minecraft:height_range", "height": height}, {"type": "minecraft:biome"}]})
 
 
+def write_guide():
+    """One line per page and scene keeps the file readable."""
+    library = content_guide.library()
+    lines = [f' "categories": {json.dumps(library["categories"])}']
+    lines.append(' "pages": [\n' + ",\n".join(f"  {json.dumps(entry)}" for entry in library["pages"]) + "\n ]")
+    lines.append(' "scenes": {\n' + ",\n".join(f"  {json.dumps(name)}: {json.dumps(entry)}" for name, entry in library["scenes"].items()) + "\n }")
+    path = ASSETS / "guide/library.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("{\n" + ",\n".join(lines) + "\n}\n", encoding="utf-8")
+    # Everybody receives the book once, because without it nobody would know where to begin.
+    write(DATA / NAMESPACE / "advancement/guide_book.json", {
+        "criteria": {"joined": {"trigger": "minecraft:tick"}},
+        "rewards": {"loot": [f"{NAMESPACE}:gift/guide_book"]},
+    })
+    write(DATA / NAMESPACE / "loot_table/gift/guide_book.json", {
+        "type": "minecraft:advancement_reward",
+        "pools": [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": f"{NAMESPACE}:guide_book"}]}],
+    })
+
+
 def main():
     for path in (ASSETS / "models", ASSETS / "blockstates", ASSETS / "items", ASSETS / "lang", ASSETS / "textures", DATA):
         shutil.rmtree(path, ignore_errors=True)
@@ -420,6 +441,7 @@ def main():
     write_models()
     for index, language in enumerate(("uk_ua", "ru_ru")):
         write(ASSETS / "lang" / f"{language}.json", translations(index))
+    write_guide()
     for name in BLOCKS:
         write(DATA / NAMESPACE / "loot_table/blocks" / f"{name}.json", loot_table(name))
     write_recipes()

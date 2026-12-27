@@ -12,10 +12,13 @@
 			"dev.mechanicalrevolution.test.MachineGameTest",
 			"dev.mechanicalrevolution.test.LogisticsGameTest",
 			"dev.mechanicalrevolution.test.MotionGameTest",
-			"dev.mechanicalrevolution.test.AviationGameTest"
+			"dev.mechanicalrevolution.test.AviationGameTest",
+			"dev.mechanicalrevolution.test.GuideGameTest"
 		],
 		"fabric-client-gametest": [
-			"dev.mechanicalrevolution.test.SettingsClientTest"
+			"dev.mechanicalrevolution.test.SettingsClientTest",
+			"dev.mechanicalrevolution.test.GuideClientTest",
+			"dev.mechanicalrevolution.test.ShowroomClientTest"
 		]
 	},
 	"depends": {

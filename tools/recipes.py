@@ -58,6 +58,10 @@ def power(g):
              unlocked_by=own("copper_coil"))
 
 
+def guide(g):
+    g.shapeless("guide_book", 1, ["minecraft:book", "#c:ingots/copper"], "equipment", unlocked_by="#c:ingots/copper")
+
+
 def machines(g):
     own, machine = g.own, g.machine
     shaft, steel, plate, redstone = own("steel_shaft"), "#c:ingots/steel", "#c:plates/steel", "#c:dusts/redstone"
@@ -173,7 +177,7 @@ def machines(g):
     machine("forming", "copper_wire", ["#c:ingots/copper"], [(own("copper_wire"), 4)], 50)
     machine("forming", "steel_pipe", [plate], [own("steel_pipe")], 60)
     machine("forming", "iron_bars", ["#c:ingots/iron"], [("minecraft:iron_bars", 4)], 60)
-    machine("forming", "steel_shaft", [(steel, 2)], [(own("steel_shaft"), 6)], 100)
+    machine("forming", "steel_shaft", ["#c:storage_blocks/steel"], [(own("steel_shaft"), 27)], 300)
     machine("forming", "iron_chain", [("minecraft:iron_nugget", 4)], ["minecraft:iron_chain"], 60)
 
     # Grinding

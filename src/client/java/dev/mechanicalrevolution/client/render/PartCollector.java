@@ -2,6 +2,7 @@ package dev.mechanicalrevolution.client.render;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Function;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 
@@ -12,11 +13,14 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
 import dev.mechanicalrevolution.block.MovingPartBlock;
@@ -36,9 +40,27 @@ public final class PartCollector {
 	private record PlacedText(FormattedCharSequence text, int width, Matrix4f pose, int color) {
 	}
 
+	private final Function<BlockPos, BlockState> surroundings;
 	private final List<Placed> parts = new ArrayList<>();
 	private final List<PlacedItem> items = new ArrayList<>();
 	private final List<PlacedText> texts = new ArrayList<>();
+
+	public PartCollector() {
+		this(pos -> Blocks.AIR.defaultBlockState());
+	}
+
+	/**
+	 * @param surroundings finds the neighbours of blocks that belong to no world
+	 */
+	public PartCollector(Function<BlockPos, BlockState> surroundings) {
+		this.surroundings = surroundings;
+	}
+
+	/** The block next to another one, for parts that connect neighbours. */
+	BlockState neighbour(BlockEntity block, Direction side) {
+		BlockPos pos = block.getBlockPos().relative(side);
+		return block.getLevel() == null ? surroundings.apply(pos) : block.getLevel().getBlockState(pos);
+	}
 
 	public void add(Part part, Matrix4f pose) {
 		parts.add(new Placed(ModBlocks.MOVING_PART.defaultBlockState().setValue(MovingPartBlock.PART, part), pose));

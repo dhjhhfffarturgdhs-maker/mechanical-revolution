@@ -15,6 +15,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
@@ -30,6 +31,7 @@ import net.fabricmc.fabric.api.transfer.v1.transaction.Transaction;
 
 import dev.mechanicalrevolution.block.logistics.BeltBlock;
 import dev.mechanicalrevolution.blockentity.ClientTicking;
+import dev.mechanicalrevolution.blockentity.Demonstrable;
 import dev.mechanicalrevolution.blockentity.Inspectable;
 import dev.mechanicalrevolution.blockentity.KineticBlockEntity;
 import dev.mechanicalrevolution.blockentity.ServerTicking;
@@ -44,7 +46,7 @@ import dev.mechanicalrevolution.mechanics.RotationUnits;
  * Carries items. Server and players simulate the same movement, so nothing is sent while items just run from belt to belt.
  * News are only sent when something is added or taken away, plus a correction every two seconds.
  */
-public class ConveyorBlockEntity extends KineticBlockEntity implements ServerTicking, ClientTicking, Inspectable {
+public class ConveyorBlockEntity extends KineticBlockEntity implements ServerTicking, ClientTicking, Inspectable, Demonstrable {
 	/** Radius of the rollers in blocks: the belt runs as fast as their surface. */
 	private static final double ROLLER_RADIUS = 0.25;
 	private static final double BELT_FRICTION = 0.4;
@@ -72,6 +74,11 @@ public class ConveyorBlockEntity extends KineticBlockEntity implements ServerTic
 
 	public CargoLine<ItemStack> line() {
 		return line;
+	}
+
+	@Override
+	public void demonstrate() {
+		line.add(new ItemStack(Items.IRON_INGOT), 0.5, 0);
 	}
 
 	public Direction travel() {
