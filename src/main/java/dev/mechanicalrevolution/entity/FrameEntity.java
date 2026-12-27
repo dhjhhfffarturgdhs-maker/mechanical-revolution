@@ -6,6 +6,7 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.WeakHashMap;
 
@@ -396,15 +397,7 @@ public abstract class FrameEntity extends Entity {
 
 	/** Every side calculates the movement itself, so positions sent by the usual way would only disturb. */
 	@Override
-	public void moveOrInterpolateTo(Vec3 position, float yRot, float xRot) {
-	}
-
-	@Override
-	public void moveOrInterpolateTo(Vec3 position) {
-	}
-
-	@Override
-	public void moveOrInterpolateTo(float yRot, float xRot) {
+	public void moveOrInterpolateTo(Optional<Vec3> position, Optional<Float> yRot, Optional<Float> xRot) {
 	}
 
 	@Override

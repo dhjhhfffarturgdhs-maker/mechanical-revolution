@@ -1,6 +1,7 @@
 package dev.mechanicalrevolution.entity;
 
 import java.util.List;
+import java.util.Optional;
 
 import org.jetbrains.annotations.Nullable;
 
@@ -220,14 +221,6 @@ public class SeatEntity extends Entity {
 
 	/** The structure tells its seats where they are. */
 	@Override
-	public void moveOrInterpolateTo(Vec3 position, float yRot, float xRot) {
-	}
-
-	@Override
-	public void moveOrInterpolateTo(Vec3 position) {
-	}
-
-	@Override
-	public void moveOrInterpolateTo(float yRot, float xRot) {
+	public void moveOrInterpolateTo(Optional<Vec3> position, Optional<Float> yRot, Optional<Float> xRot) {
 	}
 }
