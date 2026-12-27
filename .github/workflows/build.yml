@@ -94,3 +94,29 @@ jobs:
             convert "$picture" -quality 72 jpg:- | base64 -w 4000
           done
           echo "=== end"
+
+  finished:
+    needs: jar
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: |
+            21
+            25
+          cache: gradle
+      - name: The finished file in the same game that players have
+        run: |
+          sudo apt-get update && sudo apt-get install -y xvfb libgl1-mesa-dri
+          chmod +x ./gradlew
+          xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runFinishedMod --stacktrace
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pictures-of-the-finished-mod
+          path: |
+            build/**/screenshots/
+            build/**/crash-reports/
+          if-no-files-found: ignore

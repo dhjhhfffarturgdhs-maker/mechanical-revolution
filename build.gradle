@@ -30,10 +30,12 @@ fabricApi {
 	}
 }
 
+// Otherwise the server waits for each picture before it loads chunks, and then has no time left for them if the pictures are
+// drawn slowly, as on a computer without a graphics card. Worlds would never open.
+def withoutWaiting = '-Dfabric.client.gametest.disableNetworkSynchronizer=true'
+
 loom.runs.named('clientGameTest') {
-	// Otherwise the server waits for each picture before it loads chunks, and then has no time left for them if the pictures
-	// are drawn slowly, as on a computer without a graphics card. Worlds would never open.
-	vmArg '-Dfabric.client.gametest.disableNetworkSynchronizer=true'
+	vmArg withoutWaiting
 }
 
 dependencies {
@@ -41,6 +43,12 @@ dependencies {
 	mappings loom.officialMojangMappings()
 	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
 	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+
+	// For the tests of the finished file.
+	productionRuntimeMods "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+	productionRuntimeMods(fabricApi.module('fabric-client-gametest-api-v1', project.fabric_api_version)) {
+		transitive = false
+	}
 
 	// For the unit tests, which run without Minecraft.
 	testImplementation platform("org.junit:junit-bom:${project.junit_version}")
@@ -70,6 +78,34 @@ java {
 
 	// The game itself runs with Java 21, so the mod is compiled and tested with it. Only Loom needs a newer one.
 	toolchain {
+		languageVersion = JavaLanguageVersion.of(21)
+	}
+}
+
+tasks.register('gametestJar', Jar) {
+	from sourceSets.gametest.output
+	archiveClassifier = 'gametest'
+	destinationDirectory = layout.buildDirectory.dir('devlibs')
+}
+
+tasks.register('remapGametestJar', net.fabricmc.loom.task.RemapJarTask) {
+	dependsOn gametestJar
+	inputFile = gametestJar.archiveFile
+	archiveClassifier = 'gametest'
+	addNestedDependencies = false
+	classpath.from(sourceSets.gametest.compileClasspath)
+	// Players do not need it, so it stays away from the finished file.
+	destinationDirectory = layout.buildDirectory.dir('gametest')
+}
+
+tasks.register('runFinishedMod', net.fabricmc.loom.task.prod.ClientProductionRunTask) {
+	group = 'verification'
+	description = 'Runs the tests in the game window with the finished file in the same game that players have.'
+	mods.from remapGametestJar
+	runDir = layout.buildDirectory.dir('run/finishedMod')
+	jvmArgs.addAll(['-Dfabric.client.gametest', withoutWaiting])
+	useXVFB = false
+	javaLauncher = javaToolchains.launcherFor {
 		languageVersion = JavaLanguageVersion.of(21)
 	}
 }
