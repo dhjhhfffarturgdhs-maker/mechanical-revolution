@@ -1,0 +1,23 @@
+{
+  "type": "mechanical_revolution:assembling",
+  "ticks": 40,
+  "ingredients": [
+    {
+      "item": "#c:plates/copper"
+    },
+    {
+      "item": "mechanical_revolution:copper_wire"
+    }
+  ],
+  "results": [
+    {
+      "item": {
+        "id": "mechanical_revolution:unfinished_control_unit",
+        "count": 1,
+        "components": {
+          "mechanical_revolution:assembly_step": 1
+        }
+      }
+    }
+  ]
+}

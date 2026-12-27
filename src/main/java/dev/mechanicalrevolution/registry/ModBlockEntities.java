@@ -36,6 +36,7 @@ import dev.mechanicalrevolution.blockentity.logistics.ConveyorStorage;
 import dev.mechanicalrevolution.blockentity.logistics.CrateBlockEntity;
 import dev.mechanicalrevolution.blockentity.logistics.JunctionBlockEntity;
 import dev.mechanicalrevolution.blockentity.logistics.TransferBlockEntity;
+import dev.mechanicalrevolution.blockentity.machine.AssemblerBlockEntity;
 import dev.mechanicalrevolution.blockentity.machine.BuilderBlockEntity;
 import dev.mechanicalrevolution.blockentity.machine.CrafterBlockEntity;
 import dev.mechanicalrevolution.blockentity.machine.DeployerBlockEntity;
@@ -121,6 +122,7 @@ public final class ModBlockEntities {
 	public static final BlockEntityType<CrafterBlockEntity> MECHANICAL_CRAFTER = register("mechanical_crafter",
 			CrafterBlockEntity::new, ModBlocks.MECHANICAL_CRAFTER);
 	public static final BlockEntityType<FillerBlockEntity> FILLER = register("filler", FillerBlockEntity::new, ModBlocks.FILLER);
+	public static final BlockEntityType<AssemblerBlockEntity> ASSEMBLER = register("assembler", AssemblerBlockEntity::new, ModBlocks.ASSEMBLER);
 	public static final BlockEntityType<DrillBlockEntity> DRILL = register("drill", DrillBlockEntity::new, ModBlocks.DRILL);
 	public static final BlockEntityType<HarvesterBlockEntity> HARVESTER = register("harvester", HarvesterBlockEntity::new,
 			ModBlocks.HARVESTER);

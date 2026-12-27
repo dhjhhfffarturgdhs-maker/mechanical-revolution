@@ -173,6 +173,7 @@ public final class ModBlocks {
 	public static final Block METAL_FORMER = crossMachine("metal_former", () -> ModBlockEntities.METAL_FORMER);
 	public static final Block INDUSTRIAL_GRINDER = crossMachine("industrial_grinder", () -> ModBlockEntities.INDUSTRIAL_GRINDER);
 	public static final Block FILLER = crossMachine("filler", () -> ModBlockEntities.FILLER);
+	public static final Block ASSEMBLER = crossMachine("assembler", () -> ModBlockEntities.ASSEMBLER);
 	public static final Block MECHANICAL_CRAFTER = crossMachine("mechanical_crafter", () -> ModBlockEntities.MECHANICAL_CRAFTER);
 	public static final Block DRILL = machine("drill", () -> ModBlockEntities.DRILL,
 			MachineBlock.Design.of(3, 1.0, MachineBlock.Axle.BACK));

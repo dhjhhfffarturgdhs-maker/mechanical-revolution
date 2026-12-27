@@ -197,6 +197,9 @@
     },
     "part=parcel": {
       "model": "mechanical_revolution:block/moving/parcel"
+    },
+    "part=spindle": {
+      "model": "mechanical_revolution:block/moving/spindle"
     }
   }
 }

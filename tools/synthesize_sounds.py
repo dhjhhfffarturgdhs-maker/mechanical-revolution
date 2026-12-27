@@ -206,12 +206,28 @@ def tape(seed):
     return result
 
 
+def screw(seed):
+    """A powered screwdriver: the motor speeds up, the clutch slips three times, then the bit leaves the screw."""
+    random = np.random.default_rng(1400 + seed)
+    size = int(RATE * 0.5)
+    time = np.arange(size) / RATE
+    pitch = (150 + 14 * seed) * (0.45 + 0.55 * np.clip(time / 0.12, 0, 1)) * (1 - 0.35 * np.clip((time - 0.3) / 0.1, 0, 1))
+    phase = 2 * np.pi * np.cumsum(pitch) / RATE
+    motor = sum(strength * np.sin(partial * phase + partial) for partial, strength in ((1, 0.5), (3, 0.35), (6, 0.3), (9, 0.18), (14, 0.1)))
+    result = motor * swell(size, 0.03, 0.16) + 0.12 * band(0.5, 900, 4200, random) * swell(size, 0.05, 0.15)
+    for slip in range(3):
+        mix(result, ring(0.06, [(1850, 0.5, 0.007), (3300, 0.3, 0.005), (620, 0.5, 0.01)], random), 0.29 + 0.045 * slip, 0.8)
+    mix(result, ring(0.08, [(980, 0.4, 0.012), (2400, 0.2, 0.008)], random), 0.44, 0.7)
+    return result
+
+
 SOUNDS = {"entity.train.horn": ("entity/horn", horn, 1), "entity.train.clack": ("entity/clack", clack, 3), "item.wrench.use": ("item/wrench", ratchet, 3), "item.forge_hammer.strike": ("item/forge_hammer", clang, 3),
           "block.part.break": ("block/part_break", snap, 2), "block.network.overload": ("block/overload", overload, 1),
           "block.boiler.steam": ("block/steam", steam, 2), "block.steam_engine.stroke": ("block/chuff", chuff, 3),
           "block.engine.run": ("block/engine", engine, 3), "block.press.strike": ("block/press", strike, 3),
           "block.machine.grind": ("block/grind", grind, 3), "block.saw.cut": ("block/saw", saw, 3),
-          "block.machine.clunk": ("block/clunk", clunk, 3), "block.packer.tape": ("block/tape", tape, 3)}
+          "block.machine.clunk": ("block/clunk", clunk, 3), "block.packer.tape": ("block/tape", tape, 3),
+          "block.assembler.screw": ("block/screw", screw, 3)}
 
 
 def main():

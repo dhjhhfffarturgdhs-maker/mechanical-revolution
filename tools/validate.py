@@ -124,9 +124,11 @@ def check_models():
             check(own(variant["model"]) in models, f"block state {name}: model {variant['model']} is missing")
             shown.add(own(variant["model"]))
     for name in (*BLOCKS, *ITEMS):
-        reference = load(ASSETS / "items" / f"{name}.json").get("model", {}).get("model", "")
-        check(own(reference) in models, f"item {name}: model {reference} is missing")
-        shown.add(own(reference))
+        definition = load(ASSETS / "items" / f"{name}.json").get("model", {})
+        looks = [*(case["model"] for case in definition["cases"]), definition["fallback"]] if "cases" in definition else [definition]
+        for look in looks:
+            check(own(look.get("model", "")) in models, f"item {name}: model {look.get('model')} is missing")
+            shown.add(own(look.get("model", "")))
     check(set(models) == shown, f"models that are never shown: {set(models) - shown}")
     check_layers(models, files)
 
@@ -219,6 +221,27 @@ def item_tags():
     return tags
 
 
+def check_assembly_lines():
+    """Every step has to continue the one before it, and the last one has to be the one Java counts up to."""
+    lengths = {name: int(steps) for name, steps in re.findall(r'unfinished\("(\w+)", (\d+)\)', java("registry/ModItems"))}
+    made, used, finished = set(), set(), {}
+    for path in sorted((DATA / NAMESPACE / "recipe").rglob("*.json")):
+        recipe = load(path)
+        if not own(recipe["type"]):
+            continue
+        started = [(own(entry["item"]), entry["step"]) for entry in recipe.get("ingredients", []) if entry.get("step")]
+        for entry in recipe.get("results", []):
+            step = entry["item"].get("components", {}).get(f"{NAMESPACE}:assembly_step")
+            if step:
+                made.add((own(entry["item"]["id"]), step))
+                check(step == 1 and not started or started == [(own(entry["item"]["id"]), step - 1)], f"recipe {path.stem} does not follow step {step - 1}")
+            elif started:
+                finished[started[0][0]] = started[0][1] + 1
+        used |= set(started)
+    check(made == used, f"assembly lines that break off: {made ^ used}")
+    check(finished == lengths, f"assembly lines: Java counts {lengths}, the recipes {finished}")
+
+
 def check_recipes():
     tags = item_tags()
     everything = {f"{NAMESPACE}:{name}" for name in (*BLOCKS, *ITEMS)}
@@ -269,7 +292,7 @@ def check_recipes():
         recipe = load(path)
         if own(recipe["type"]):
             # The amount does not tell two recipes apart, because a full stack always contains enough for both.
-            grid = (recipe["type"], tuple(sorted(entry["item"] for entry in recipe.get("ingredients", []))), recipe.get("fluid", {}).get("id"))
+            grid = (recipe["type"], tuple(sorted((entry["item"], entry.get("step", 0)) for entry in recipe.get("ingredients", []))), recipe.get("fluid", {}).get("id"))
         elif recipe["type"] == "minecraft:crafting_shaped":
             grid = tuple(tuple(recipe["key"].get(char, "") for char in row) for row in recipe["pattern"])
         elif recipe["type"] == "minecraft:crafting_shapeless":
@@ -329,7 +352,9 @@ def check_guide():
     for name, scene in library["scenes"].items():
         places = [tuple(block[:3]) for block in scene["blocks"]]
         check(len(places) == len(set(places)), f"scene {name}: two blocks in the same place")
-        for *_, block, properties, _ in scene["blocks"]:
+        for _, _, _, block, properties, _, *example in scene["blocks"]:
+            for item in example:
+                check(not own(item) or own(item).partition("#")[0] in {*BLOCKS, *ITEMS}, f"scene {name}: unknown item {item}")
             if not own(block):
                 continue
             check(own(block) in BLOCKS, f"scene {name}: unknown block {block}")
@@ -380,7 +405,7 @@ def check_sounds():
 
 
 def main():
-    for step in (check_registration, check_models, check_languages, check_recipes, check_guide, check_blocks, check_sounds):
+    for step in (check_registration, check_models, check_languages, check_recipes, check_assembly_lines, check_guide, check_blocks, check_sounds):
         step()
     if problems:
         print(*problems, sep="\n")

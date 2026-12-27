@@ -1,8 +1,8 @@
 """3D pictures of the encyclopedia.
 
 One block per line: x y z name [properties] [*speed]. Positive x is east, y up, z south. The speed is relative to the first
-part and negative when a part turns the other way. ``@parcel`` puts an item on a belt or into a crate. Arms of pipes and cables
-are found automatically. ``~water`` is a block of water. Aircraft are drawn from above, layer by layer, with their nose to the
+part and negative when a part turns the other way. ``@parcel`` puts an item on a belt or into a crate, ``@unfinished_engine#3``
+one with three steps of an assembly line behind it. Arms of pipes and cables are found automatically. ``~water`` is a block of water. Aircraft are drawn from above, layer by layer, with their nose to the
 north.
 """
 
@@ -789,4 +789,30 @@ scene("warehouse_scene", ("Пакувальники відправляють з�
 4 0 0 packer facing=west,unpacking=true
 5 0 0 crate facing=south @copper_plate
 3 0 2 stock_terminal facing=south,lit=true
+""")
+scene("assembly_scene", ("Пластина стає точним механізмом за п'ять кроків", "Пластина становится точным механизмом за пять шагов"), """
+-1 0 0 conveyor facing=east,shape=straight @brass_plate
+0 0 0 assembler facing=east
+0 1 0 minecraft:hopper
+0 2 0 crate facing=south @brass_gear
+1 0 0 conveyor facing=east,shape=straight @unfinished_mechanism#1
+2 0 0 assembler facing=east
+2 1 0 minecraft:hopper
+2 2 0 crate facing=south @steel_rod
+3 0 0 conveyor facing=east,shape=straight @unfinished_mechanism#2
+4 0 0 assembler facing=east
+4 1 0 minecraft:hopper
+4 2 0 crate facing=south @copper_wire
+5 0 0 conveyor facing=east,shape=straight @unfinished_mechanism#3
+6 0 0 filler facing=east
+6 1 0 fluid_pipe
+6 2 0 fluid_tank
+7 0 0 conveyor facing=east,shape=straight @unfinished_mechanism#4
+8 0 0 press facing=east
+9 0 0 conveyor facing=east,shape=straight @precision_mechanism
+0 0 -1 steel_shaft axis=z
+2 0 -1 steel_shaft axis=z
+4 0 -1 steel_shaft axis=z
+6 0 -1 steel_shaft axis=z
+8 0 -1 steel_shaft axis=z
 """)

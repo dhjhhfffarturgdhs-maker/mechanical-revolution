@@ -34,6 +34,7 @@ import dev.mechanicalrevolution.blockentity.logistics.ConveyorBlockEntity;
 import dev.mechanicalrevolution.blockentity.logistics.CrateBlockEntity;
 import dev.mechanicalrevolution.blockentity.warehouse.PackerBlockEntity;
 import dev.mechanicalrevolution.client.kinetic.ClientKinetics;
+import dev.mechanicalrevolution.registry.ModComponents;
 
 /** A small arrangement of blocks that is not part of any world: a picture in the encyclopedia whose machines really work. */
 final class GuideScene {
@@ -82,12 +83,24 @@ final class GuideScene {
 				}
 			}
 
-			ItemStack example = entry.size() > 6 ? new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse(entry.get(6).getAsString()))) : ItemStack.EMPTY;
+			ItemStack example = entry.size() > 6 ? example(entry.get(6).getAsString()) : ItemStack.EMPTY;
 			scene.add(new Placed(pos, state, blockEntity(pos, state, entry.get(5).getAsFloat(), example), false));
 		}
 
 		scene.blocks.removeIf(scene::isHidden);
 		return scene;
+	}
+
+	/** Reads the name of an item. A number behind it says how many steps of an assembly line it has behind it. */
+	private static ItemStack example(String text) {
+		int mark = text.indexOf('#');
+		ItemStack result = new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse(mark < 0 ? text : text.substring(0, mark))));
+
+		if (mark > 0) {
+			result.set(ModComponents.ASSEMBLY_STEP, Integer.parseInt(text.substring(mark + 1)));
+		}
+
+		return result;
 	}
 
 	/** A single block, for the picture at the top of its page. */

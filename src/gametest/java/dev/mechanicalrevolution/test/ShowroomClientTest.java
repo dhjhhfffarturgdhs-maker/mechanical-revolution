@@ -54,6 +54,10 @@ public class ShowroomClientTest implements FabricClientGameTest {
 			picture(context, world, "builder", "tp @a 422 -56 8 170 25");
 			build(world, "filler_line", new BlockPos(460, -60, 0));
 			picture(context, world, "filler", "tp @a 463 -56 8 170 25");
+			build(world, "warehouse_scene", new BlockPos(500, -60, 0));
+			picture(context, world, "warehouse", "tp @a 503 -56 8 170 25");
+			build(world, "assembly_scene", new BlockPos(540, -60, 0));
+			picture(context, world, "assembly_line", "tp @a 545 -55 10 170 22");
 		}
 	}
 

@@ -50,6 +50,11 @@ public final class ModComponents {
 			MechanicalRevolution.id("site"), DataComponentType.<Site>builder().persistent(Site.CODEC)
 					.networkSynchronized(ByteBufCodecs.fromCodec(Site.CODEC)).build());
 
+	/** How many steps of an assembly line an unfinished item has behind it. */
+	public static final DataComponentType<Integer> ASSEMBLY_STEP = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE,
+			MechanicalRevolution.id("assembly_step"), DataComponentType.<Integer>builder().persistent(Codec.INT)
+					.networkSynchronized(ByteBufCodecs.VAR_INT).build());
+
 	/** What is in a parcel and where it goes. */
 	public static final DataComponentType<Parcel> PARCEL = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE,
 			MechanicalRevolution.id("parcel"), DataComponentType.<Parcel>builder().persistent(Parcel.CODEC)

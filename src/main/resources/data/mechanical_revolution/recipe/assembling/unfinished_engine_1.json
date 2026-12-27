@@ -1,0 +1,23 @@
+{
+  "type": "mechanical_revolution:assembling",
+  "ticks": 60,
+  "ingredients": [
+    {
+      "item": "mechanical_revolution:combustion_engine"
+    },
+    {
+      "item": "#c:plates/duralumin"
+    }
+  ],
+  "results": [
+    {
+      "item": {
+        "id": "mechanical_revolution:unfinished_engine",
+        "count": 1,
+        "components": {
+          "mechanical_revolution:assembly_step": 1
+        }
+      }
+    }
+  ]
+}

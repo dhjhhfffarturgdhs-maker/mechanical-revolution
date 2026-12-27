@@ -206,6 +206,7 @@ public class ProcessingBlockEntity extends MachineBlockEntity implements Usable 
 			case PRESS -> ModSounds.PRESS;
 			case SAW -> ModSounds.SAW;
 			case CRUSHER, GRINDER, CENTRIFUGE -> ModSounds.GRIND;
+			case ASSEMBLER -> ModSounds.SCREW;
 			default -> ModSounds.CLUNK;
 		};
 		WorldEffects.sound(level, worldPosition, sound, 0.35, 0.9 + level.getRandom().nextDouble() * 0.2);

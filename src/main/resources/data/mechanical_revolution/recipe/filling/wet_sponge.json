@@ -1,0 +1,21 @@
+{
+  "type": "mechanical_revolution:filling",
+  "ticks": 30,
+  "ingredients": [
+    {
+      "item": "minecraft:sponge"
+    }
+  ],
+  "fluid": {
+    "id": "minecraft:water",
+    "millibuckets": 1000
+  },
+  "results": [
+    {
+      "item": {
+        "id": "minecraft:wet_sponge",
+        "count": 1
+      }
+    }
+  ]
+}

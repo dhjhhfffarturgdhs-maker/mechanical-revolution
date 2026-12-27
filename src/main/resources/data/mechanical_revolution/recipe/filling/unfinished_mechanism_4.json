@@ -1,0 +1,25 @@
+{
+  "type": "mechanical_revolution:filling",
+  "ticks": 30,
+  "ingredients": [
+    {
+      "item": "mechanical_revolution:unfinished_mechanism",
+      "step": 3
+    }
+  ],
+  "fluid": {
+    "id": "mechanical_revolution:lubricant",
+    "millibuckets": 50
+  },
+  "results": [
+    {
+      "item": {
+        "id": "mechanical_revolution:unfinished_mechanism",
+        "count": 1,
+        "components": {
+          "mechanical_revolution:assembly_step": 4
+        }
+      }
+    }
+  ]
+}

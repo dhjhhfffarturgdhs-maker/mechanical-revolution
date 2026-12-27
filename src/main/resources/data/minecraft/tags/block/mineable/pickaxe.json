@@ -116,6 +116,7 @@
     "mechanical_revolution:filler",
     "mechanical_revolution:content_sensor",
     "mechanical_revolution:builder",
+    "mechanical_revolution:assembler",
     "mechanical_revolution:packer",
     "mechanical_revolution:stock_terminal",
     "mechanical_revolution:industrial_bricks",

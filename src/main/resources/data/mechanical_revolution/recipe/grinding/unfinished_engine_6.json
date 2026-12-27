@@ -1,0 +1,18 @@
+{
+  "type": "mechanical_revolution:grinding",
+  "ticks": 60,
+  "ingredients": [
+    {
+      "item": "mechanical_revolution:unfinished_engine",
+      "step": 5
+    }
+  ],
+  "results": [
+    {
+      "item": {
+        "id": "mechanical_revolution:piston_engine",
+        "count": 1
+      }
+    }
+  ]
+}

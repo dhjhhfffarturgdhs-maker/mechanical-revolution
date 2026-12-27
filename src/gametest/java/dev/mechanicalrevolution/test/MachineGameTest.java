@@ -11,6 +11,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CropBlock;
+import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.material.Fluids;
 
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
@@ -22,8 +23,10 @@ import dev.mechanicalrevolution.blockentity.machine.MachineBlockEntity;
 import dev.mechanicalrevolution.blockentity.machine.ProcessingBlockEntity;
 import dev.mechanicalrevolution.blockentity.power.CreativeMotorBlockEntity;
 import dev.mechanicalrevolution.fluid.ModFluids;
+import dev.mechanicalrevolution.item.UnfinishedItem;
 import dev.mechanicalrevolution.machine.MachineKind;
 import dev.mechanicalrevolution.registry.ModBlocks;
+import dev.mechanicalrevolution.registry.ModComponents;
 import dev.mechanicalrevolution.registry.ModItems;
 
 /** Runs every machine once in the real game. All of them turn at 256 RPM, four times the normal speed. */
@@ -204,6 +207,74 @@ public class MachineGameTest {
 			helper.assertValueEqual(count(machine, stack -> stack.is(Items.BUCKET)), 1, "empty buckets");
 			helper.assertTrue(machine.tanks().get(1).variant.isOf(Fluids.LAVA) && machine.tanks().get(1).amount == FluidConstants.BUCKET, "the lava is gone");
 			helper.succeed();
+		});
+	}
+
+	/** Something with a number of steps of an assembly line behind it. */
+	private static ItemStack unfinished(int step) {
+		ItemStack result = new ItemStack(ModItems.UNFINISHED_MECHANISM);
+		result.set(ModComponents.ASSEMBLY_STEP, step);
+		return result;
+	}
+
+	private static boolean isUnfinished(ItemStack stack, int step) {
+		return stack.is(ModItems.UNFINISHED_MECHANISM) && UnfinishedItem.step(stack) == step;
+	}
+
+	@GameTest(maxTicks = 200)
+	public void assemblerAddsTheNextPart(GameTestHelper helper) {
+		MachineBlockEntity machine = machine(helper, ModBlocks.ASSEMBLER, false);
+		ItemStack gear = new ItemStack(ModItems.BRASS_GEAR);
+		helper.assertTrue(machine.canPlaceItem(1, gear) && !machine.canPlaceItem(0, gear), "a gear is a part, not the thing to be built");
+		machine.setItem(0, new ItemStack(ModItems.BRASS_PLATE, 2));
+		helper.assertFalse(machine.canPlaceItem(1, new ItemStack(ModItems.STEEL_ROD)), "rods come one step later");
+		machine.setItem(1, new ItemStack(ModItems.BRASS_GEAR, 5));
+		helper.succeedWhen(() -> {
+			helper.assertValueEqual(count(machine, stack -> isUnfinished(stack, 1)), 2, "things with one part");
+			helper.assertValueEqual(machine.getItem(1).getCount(), 3, "parts left");
+		});
+	}
+
+	@GameTest(maxTicks = 200)
+	public void machinesKeepToTheOrderOfSteps(GameTestHelper helper) {
+		MachineBlockEntity machine = machine(helper, ModBlocks.PRESS, false);
+		helper.assertFalse(machine.canPlaceItem(0, unfinished(3)), "the oil is still missing");
+		helper.assertTrue(machine.canPlaceItem(0, unfinished(4)), "the last step was refused");
+		machine.setItem(0, unfinished(4));
+		expect(helper, machine, ModItems.PRECISION_MECHANISM, 1);
+	}
+
+	/** Three machines in a row hand the thing over until it is finished. */
+	@GameTest(maxTicks = 400)
+	public void assemblyLineFinishesAMechanism(GameTestHelper helper) {
+		MachineBlockEntity first = machine(helper, ModBlocks.ASSEMBLER, false);
+		BlockPos filler = MACHINE.south();
+		BlockPos press = filler.south();
+		BlockPos chest = press.south();
+
+		for (BlockPos pos : new BlockPos[] {filler, press}) {
+			Block block = pos.equals(filler) ? ModBlocks.FILLER : ModBlocks.PRESS;
+			helper.setBlock(pos, block.defaultBlockState().setValue(FacingKineticBlock.FACING, Direction.SOUTH));
+			helper.setBlock(pos.east(), ModBlocks.CREATIVE_MOTOR.defaultBlockState().setValue(FacingKineticBlock.FACING, Direction.WEST));
+			helper.getBlockEntity(pos.east(), CreativeMotorBlockEntity.class).setValue(128);
+		}
+
+		helper.setBlock(chest, Blocks.CHEST);
+		helper.getBlockEntity(filler, MachineBlockEntity.class).tanks().getFirst().add(FluidVariant.of(ModFluids.LUBRICANT.source()), FluidConstants.BUCKET);
+		first.setItem(0, unfinished(2));
+		first.setItem(1, new ItemStack(ModItems.COPPER_WIRE, 1));
+		helper.succeedWhen(() -> helper.assertTrue(helper.getBlockEntity(chest, ChestBlockEntity.class).getItem(0).is(ModItems.PRECISION_MECHANISM),
+				"the mechanism has not arrived"));
+	}
+
+	@GameTest(maxTicks = 200)
+	public void fillerWetsPowder(GameTestHelper helper) {
+		MachineBlockEntity machine = machine(helper, ModBlocks.FILLER, false);
+		machine.tanks().getFirst().add(FluidVariant.of(Fluids.WATER), FluidConstants.BUCKET);
+		machine.setItem(0, new ItemStack(Items.WHITE_CONCRETE_POWDER, 4));
+		helper.succeedWhen(() -> {
+			helper.assertValueEqual(count(machine, stack -> stack.is(Items.WHITE_CONCRETE)), 4, "concrete");
+			helper.assertTrue(machine.tanks().getFirst().amount == FluidConstants.BUCKET * 6 / 10, "the wrong amount of water was used");
 		});
 	}
 }

@@ -1,0 +1,24 @@
+{
+  "type": "mechanical_revolution:assembling",
+  "ticks": 60,
+  "ingredients": [
+    {
+      "item": "mechanical_revolution:unfinished_engine",
+      "step": 1
+    },
+    {
+      "item": "mechanical_revolution:steel_shaft"
+    }
+  ],
+  "results": [
+    {
+      "item": {
+        "id": "mechanical_revolution:unfinished_engine",
+        "count": 1,
+        "components": {
+          "mechanical_revolution:assembly_step": 2
+        }
+      }
+    }
+  ]
+}

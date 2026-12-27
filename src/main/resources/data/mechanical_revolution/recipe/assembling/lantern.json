@@ -1,0 +1,21 @@
+{
+  "type": "mechanical_revolution:assembling",
+  "ticks": 40,
+  "ingredients": [
+    {
+      "item": "minecraft:torch"
+    },
+    {
+      "item": "minecraft:iron_nugget",
+      "count": 4
+    }
+  ],
+  "results": [
+    {
+      "item": {
+        "id": "minecraft:lantern",
+        "count": 1
+      }
+    }
+  ]
+}

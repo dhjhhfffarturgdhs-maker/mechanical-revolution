@@ -22,6 +22,7 @@ import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 
+import dev.mechanicalrevolution.item.UnfinishedItem;
 import dev.mechanicalrevolution.machine.MachineKind;
 
 /**
@@ -36,11 +37,26 @@ import dev.mechanicalrevolution.machine.MachineKind;
  */
 public record MachineRecipe(MachineKind kind, List<Input> inputs, Optional<FluidPortion> fluid, List<Result> results,
 		Optional<FluidPortion> fluidResult, int ticks) implements Recipe<MachineInput> {
-	/** Some items of one sort. */
-	public record Input(Ingredient item, int count) {
+	/**
+	 * Some items of one sort.
+	 *
+	 * @param step how many steps of an assembly line they must have behind them, 0 for ordinary items
+	 */
+	public record Input(Ingredient item, int count, int step) {
 		private static final Codec<Input> CODEC = RecordCodecBuilder.create(instance -> instance.group(
 				Ingredient.CODEC.fieldOf("item").forGetter(Input::item),
-				Codec.intRange(1, 64).optionalFieldOf("count", 1).forGetter(Input::count)).apply(instance, Input::new));
+				Codec.intRange(1, 64).optionalFieldOf("count", 1).forGetter(Input::count),
+				Codec.intRange(0, 64).optionalFieldOf("step", 0).forGetter(Input::step)).apply(instance, Input::new));
+
+		/** Ordinary items. */
+		public Input(Ingredient item, int count) {
+			this(item, count, 0);
+		}
+
+		/** Whether an item is of this sort. Does not look at the number. */
+		public boolean fits(ItemStack stack) {
+			return item.test(stack) && UnfinishedItem.step(stack) == step;
+		}
 	}
 
 	/** Some items that come out, always or by luck. */
@@ -79,7 +95,7 @@ public record MachineRecipe(MachineKind kind, List<Input> inputs, Optional<Fluid
 				ItemStack stack = input.getItem(slot);
 				int available = stack.getCount() - taken[slot];
 
-				if (available > 0 && wanted.item().test(stack)) {
+				if (available > 0 && wanted.fits(stack)) {
 					int used = Math.min(available, missing);
 					taken[slot] += used;
 					missing -= used;
@@ -96,7 +112,7 @@ public record MachineRecipe(MachineKind kind, List<Input> inputs, Optional<Fluid
 
 	/** Whether an item is part of this recipe. */
 	public boolean uses(ItemStack stack) {
-		return inputs.stream().anyMatch(input -> input.item().test(stack));
+		return inputs.stream().anyMatch(input -> input.fits(stack));
 	}
 
 	@Override
@@ -153,6 +169,7 @@ public record MachineRecipe(MachineKind kind, List<Input> inputs, Optional<Fluid
 			for (Input input : recipe.inputs) {
 				Ingredient.CONTENTS_STREAM_CODEC.encode(buffer, input.item());
 				buffer.writeVarInt(input.count());
+				buffer.writeVarInt(input.step());
 			}
 
 			writePortion(buffer, recipe.fluid);
@@ -171,7 +188,7 @@ public record MachineRecipe(MachineKind kind, List<Input> inputs, Optional<Fluid
 			List<Input> inputs = new ArrayList<>();
 
 			for (int left = buffer.readVarInt(); left > 0; left--) {
-				inputs.add(new Input(Ingredient.CONTENTS_STREAM_CODEC.decode(buffer), buffer.readVarInt()));
+				inputs.add(new Input(Ingredient.CONTENTS_STREAM_CODEC.decode(buffer), buffer.readVarInt(), buffer.readVarInt()));
 			}
 
 			Optional<FluidPortion> fluid = readPortion(buffer);

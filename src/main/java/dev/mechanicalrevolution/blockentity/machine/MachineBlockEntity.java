@@ -45,6 +45,7 @@ import dev.mechanicalrevolution.config.ServerConfig;
 import dev.mechanicalrevolution.machine.MachineKind;
 import dev.mechanicalrevolution.machine.MachineMenu;
 import dev.mechanicalrevolution.mechanics.MechanicalLoad;
+import dev.mechanicalrevolution.registry.ModItems;
 
 /** Base of all powered machines: slots, window, speed, load and sound. Subclasses say what one tick of work means. */
 public abstract class MachineBlockEntity extends KineticBlockEntity
@@ -184,6 +185,7 @@ public abstract class MachineBlockEntity extends KineticBlockEntity
 			case GRINDER -> new ItemStack(Items.IRON_SWORD);
 			case DEPLOYER -> new ItemStack(Items.STONE);
 			case FILLER -> new ItemStack(Items.BUCKET);
+			case ASSEMBLER -> new ItemStack(ModItems.UNFINISHED_MECHANISM);
 			default -> ItemStack.EMPTY;
 		};
 

@@ -50,7 +50,7 @@ class MachineKindTest {
 
 	@Test
 	void everyMachineHasItsOwnName() {
-		assertEquals(17, MachineKind.values().length);
-		assertEquals(17, List.of(MachineKind.values()).stream().map(MachineKind::id).distinct().count());
+		assertEquals(18, MachineKind.values().length);
+		assertEquals(18, List.of(MachineKind.values()).stream().map(MachineKind::id).distinct().count());
 	}
 }

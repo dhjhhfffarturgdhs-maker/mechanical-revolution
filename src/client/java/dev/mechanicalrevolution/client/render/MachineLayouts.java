@@ -81,6 +81,11 @@ final class MachineLayouts {
 			part(parts, Part.NOZZLE, base, 0, (float) (-2.4 * stroke), 0);
 			standingItem(parts, machine.shownItem(), at(base, 0, -2.4F, 0), 0.42F);
 		}, ModBlocks.FILLER);
+		layout((machine, angle, base, parts) -> {
+			double stroke = machine.isBusy() ? 0.5 - 0.5 * Math.cos(angle * 0.8) : 0;
+			parts.add(Part.SPINDLE, PartCollector.uncentred(at(base, 0, (float) (-3 * stroke), 0).rotateY((float) wrap(machine.isBusy() ? angle * 5 : 0))));
+			lyingItem(parts, machine.shownItem(), base, -1.6F);
+		}, ModBlocks.ASSEMBLER);
 		layout((machine, angle, base, parts) -> parts.add(Part.REEL, PartCollector.uncentred(at(base, 0, 0, 6.5F)
 				.rotateX((float) wrap(angle)).rotateZ((float) (-Math.PI / 2)))), ModBlocks.HARVESTER);
 

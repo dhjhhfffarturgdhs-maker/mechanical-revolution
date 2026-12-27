@@ -1,8 +1,9 @@
 """Models of warehouses and assembly lines (Phase 12). Fronts look north."""
-from machine_models import moved
-from shapes import COMMON, bar, build, cylinder, face_uv
+from machine_models import moved, side_flanges
+from shapes import COMMON, around, bar, build, crosswise, cylinder, disc, face_uv, shaft
 
-COMMON |= {name: name for name in ("parcel_top", "parcel_side", "curtain", "packer_out", "packer_in", "packer_side", "stock_screen", "stock_keys")}
+COMMON |= {name: name for name in ("parcel_top", "parcel_side", "curtain", "packer_out", "packer_in", "packer_side", "stock_screen", "stock_keys", "assembly_table",
+                                   "tool_rack")}
 
 
 def parcel():
@@ -10,8 +11,25 @@ def parcel():
     return [bar((3.2, 0, 3.2), (12.8, 6.6, 12.8), "parcel_side", uv=face_uv, skip=("up",)), bar((3.1, 6.5, 3.1), (12.9, 6.8, 12.9), "parcel_top", uv=face_uv)]
 
 
+def spindle():
+    """Screwdriver with three jaws. It turns around the middle of the block and comes down to the table."""
+    return [bar((6.6, 13, 6.6), (9.4, 19, 9.4), "steel"), bar((7.3, 9.4, 7.3), (8.7, 12, 8.7), "steel"), bar((7.6, 8.8, 7.6), (8.4, 9.4, 8.4), "dark")] \
+        + disc(2.4, 12, 13.6, "brass") + around(3, (7.2, 10.6, 8.6), (8.8, 12.2, 10.4), "dark")
+
+
 def moving_parts():
-    return {"parcel": parcel()}
+    return {"parcel": parcel(), "spindle": spindle()}
+
+
+def assembler():
+    """A table between two posts, a bridge that carries the spindle, and a rack with tools behind it."""
+    result = [bar((0.6, 0, 0.6), (15.4, 2.2, 15.4), "frame"), bar((2, 2.2, 1.6), (14, 4.8, 14.4), "plate", uv=face_uv),
+              bar((1.4, 4.8, 1), (14.6, 6, 15), "assembly_table", uv=face_uv)]
+    for x in (0.6, 12.4):
+        result.append(bar((x, 3, 4.4), (x + 3, 13, 11.6), "plate"))
+    result += [bar((0.4, 12.6, 3.4), (15.6, 16, 12.6), "brass_frame"), bar((5.4, 12.2, 2.6), (10.6, 15.6, 13.4), "brass"),
+               bar((3.6, 9.8, 12.4), (12.4, 15, 13.8), "tool_rack", uv=face_uv), bar((3, 2.8, 0.9), (13, 4.4, 1.7), "hazard")]
+    return result + side_flanges()
 
 
 def packer(unpacks):
@@ -46,7 +64,7 @@ def stock_terminal(on):
             bar((12.4, 8.4, 2.4), (14.6, 9, 5), "dark"), bar((12.8, 9, 2.8), (14.2, 10, 4.6), lamp, uv=face_uv, emission=10 if on else 0)]
 
 
-ITEM_MODELS = {"packer": "packer_item", "stock_terminal": "stock_terminal_off"}
+ITEM_MODELS = {"packer": "packer_item", "stock_terminal": "stock_terminal_off", "assembler": "assembler_item"}
 # Items that show a model instead of a flat picture, with its place in slots and hands.
 SOLID_ITEMS = {"parcel": ("moving/parcel", {
     "gui": {"rotation": [30, 225, 0], "translation": [0, 3.9, 0], "scale": [0.98, 0.98, 0.98]},
@@ -58,16 +76,19 @@ SOLID_ITEMS = {"parcel": ("moving/parcel", {
 
 
 def block_models():
-    result = {"moving/parcel": build(parcel(), "parcel_side"), "packer": build(packer(False), "frame"), "packer_unpacking": build(packer(True), "frame")}
+    result = {"moving/parcel": build(parcel(), "parcel_side"), "moving/spindle": build(spindle(), "steel"), "packer": build(packer(False), "frame"), "packer_unpacking": build(packer(True), "frame")}
     result |= {"packer_item": build(packer(False) + moved(parcel(), 0, 8.1, -8), "frame",
                                     {"gui": {"rotation": [30, 225, 0], "translation": [-1.4, -0.4, 0], "scale": [0.52, 0.52, 0.52]}}),
-               "stock_terminal_off": build(stock_terminal(False), "frame"), "stock_terminal_on": build(stock_terminal(True), "frame")}
+               "stock_terminal_off": build(stock_terminal(False), "frame"), "stock_terminal_on": build(stock_terminal(True), "frame"),
+               "assembler": build(assembler(), "frame"), "assembler_item": build(assembler() + spindle() + crosswise(shaft("steel", 0, 4) + shaft("steel", 12, 16)), "frame")}
     return result
 
 
 def block_state(name, states):
     if name == "packer":
         return states.facing_state({"unpacking=false": "packer", "unpacking=true": "packer_unpacking"})
+    if name == "assembler":
+        return states.facing_state({"": "assembler"})
     if name == "stock_terminal":
         return states.horizontal_state({"lit=false": "stock_terminal_off", "lit=true": "stock_terminal_on"})
     return None

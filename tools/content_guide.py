@@ -17,7 +17,7 @@ CATEGORIES_OF_GUIDE = {
     "lessons": ("guide_book", "Уроки", "Уроки", [*tutorials.PAGES[:-1], *extras.LESSONS, *works.LESSONS, *factory.LESSONS, tutorials.PAGES[-1]]),
     "mechanics": ("steel_cogwheel", "Механічні деталі", "Механические детали", [*mechanics.PAGES, *works.MECHANICS, *extras.EQUIPMENT]),
     "power": ("water_wheel", "Джерела енергії", "Источники энергии", power.PAGES),
-    "machines": ("press", "Промислові машини", "Промышленные машины", [*machines.PAGES, *works.MACHINES]),
+    "machines": ("press", "Промислові машини", "Промышленные машины", [*machines.PAGES, *works.MACHINES, *factory.MACHINES]),
     "transport": ("conveyor", "Транспорт", "Транспорт", transport.TRANSPORT),
     "automation": ("mechanical_arm", "Автоматизація", "Автоматизация", [*transport.AUTOMATION, *extras.LOGISTICS, *factory.AUTOMATION, *works.AUTOMATION]),
     "signals": ("radio_link", "Сигнали", "Сигналы", [*extras.SIGNALS, *works.SIGNALS]),

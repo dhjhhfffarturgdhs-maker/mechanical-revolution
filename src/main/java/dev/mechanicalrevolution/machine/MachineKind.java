@@ -24,7 +24,9 @@ public enum MachineKind {
 	DRILL("drill", null, 0, 9, 80),
 	HARVESTER("harvester", null, 0, 9, 35),
 	DEPLOYER("deployer", null, 1, 9, 20, Extra.MODE),
-	FILLER("filler", null, 1, 2, 20, Extra.FLUID_IN, Extra.FLUID_OUT),
+	FILLER("filler", "filling", 1, 2, 20, Extra.FLUID_IN, Extra.FLUID_OUT),
+	/** Its upper slot is for the thing on the assembly line, the lower one for what is added to it. */
+	ASSEMBLER("assembler", "assembling", 2, 1, 35),
 	FAN("fan", null, 0, 0, 25),
 	BUILDER("builder", null, 10, 0, 45, Extra.PLAN, Extra.MODE),
 	PUMP("mechanical_pump", null, 0, 0, 30);

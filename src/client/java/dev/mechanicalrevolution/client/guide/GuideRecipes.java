@@ -2,6 +2,7 @@ package dev.mechanicalrevolution.client.guide;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -12,6 +13,7 @@ import org.jetbrains.annotations.Nullable;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.context.ContextMap;
 import net.minecraft.world.item.Item;
@@ -29,13 +31,18 @@ import net.minecraft.world.item.crafting.display.ShapelessCraftingRecipeDisplay;
 import net.minecraft.world.item.crafting.display.SlotDisplay;
 import net.minecraft.world.item.crafting.display.SlotDisplayContext;
 
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariantAttributes;
+
 import dev.mechanicalrevolution.MechanicalRevolution;
+import dev.mechanicalrevolution.item.UnfinishedItem;
 import dev.mechanicalrevolution.machine.MachineKind;
 import dev.mechanicalrevolution.recipe.FluidPortion;
 import dev.mechanicalrevolution.recipe.MachineRecipe;
+import dev.mechanicalrevolution.registry.ModComponents;
 
 /** Finds the recipes for and with an item among those the server has sent. */
-final class GuideRecipes {
+public final class GuideRecipes {
 	/**
 	 * A recipe ready to be drawn.
 	 *
@@ -59,6 +66,9 @@ final class GuideRecipes {
 			return List.of(station.getItem(), columns, inputs.stream().map(List::isEmpty).toList(), results.stream().map(choices -> choices.getFirst().getCount()).toList());
 		}
 	}
+
+	private static final String NEXT = "message." + MechanicalRevolution.MOD_ID + ".unfinished.next";
+	private static final String NEXT_WITH = NEXT + "_with";
 
 	/** From this number on, similar recipes share a card. */
 	private static final int MANY = 9;
@@ -93,9 +103,38 @@ final class GuideRecipes {
 			}
 		}
 
-		// Machines come last, because players meet them later.
-		cards.sort((first, second) -> Boolean.compare(first.label == null, second.label == null));
+		// Machines come last, because players meet them later. Steps of an assembly line follow each other.
+		cards.sort(Comparator.comparing((Card card) -> card.label == null).thenComparing(GuideRecipes::line).thenComparing(GuideRecipes::step));
 		return cards.size() > MANY ? merged(cards) : cards;
+	}
+
+	/** What travels along the line to which a recipe belongs, or an empty text. */
+	private static String line(Card card) {
+		return step(card) == 0 ? "" : card.results.getFirst().getFirst().getItem().getDescriptionId();
+	}
+
+	private static int step(Card card) {
+		return card.results.isEmpty() ? 0 : UnfinishedItem.step(card.results.getFirst().getFirst());
+	}
+
+	/** What has to be done next with an unfinished item, or null if no machine can do anything with it. */
+	public static @Nullable Component nextStep(ItemStack stack) {
+		for (Recipe<?> recipe : all()) {
+			if (recipe instanceof MachineRecipe machine && !machine.inputs().isEmpty() && machine.inputs().getFirst().fits(stack)) {
+				Card card = machineCard(machine);
+				Component station = card.station.getHoverName();
+
+				if (card.inputs.size() > 1 && !card.inputs.get(1).isEmpty()) {
+					return Component.translatable(NEXT_WITH, station, card.inputs.get(1).getFirst().getHoverName());
+				} else if (card.fluidIn != null) {
+					return Component.translatable(NEXT_WITH, station, FluidVariantAttributes.getName(FluidVariant.of(card.fluidIn.fluid())));
+				}
+
+				return Component.translatable(NEXT, station);
+			}
+		}
+
+		return null;
 	}
 
 	/** Shows recipes that only differ in their materials as one, whose cells change together. */
@@ -195,7 +234,15 @@ final class GuideRecipes {
 		List<List<ItemStack>> inputs = new ArrayList<>();
 
 		for (MachineRecipe.Input input : recipe.inputs()) {
-			inputs.add(input.item().items().map((Holder<Item> item) -> new ItemStack(item, input.count())).toList());
+			inputs.add(input.item().items().map((Holder<Item> item) -> {
+				ItemStack stack = new ItemStack(item, input.count());
+
+				if (input.step() > 0) {
+					stack.set(ModComponents.ASSEMBLY_STEP, input.step());
+				}
+
+				return stack;
+			}).toList());
 		}
 
 		return new Card(new ItemStack(BuiltInRegistries.ITEM.getValue(station(recipe.kind()))), null, 3, Collections.unmodifiableList(inputs),

@@ -1,0 +1,21 @@
+{
+  "type": "mechanical_revolution:filling",
+  "ticks": 20,
+  "ingredients": [
+    {
+      "item": "minecraft:cyan_concrete_powder"
+    }
+  ],
+  "fluid": {
+    "id": "minecraft:water",
+    "millibuckets": 100
+  },
+  "results": [
+    {
+      "item": {
+        "id": "minecraft:cyan_concrete",
+        "count": 1
+      }
+    }
+  ]
+}

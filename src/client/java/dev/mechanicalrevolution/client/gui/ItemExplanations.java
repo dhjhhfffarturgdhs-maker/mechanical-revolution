@@ -16,6 +16,8 @@ import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
 
 import dev.mechanicalrevolution.MechanicalRevolution;
 import dev.mechanicalrevolution.client.MechanicalRevolutionClient;
+import dev.mechanicalrevolution.client.guide.GuideRecipes;
+import dev.mechanicalrevolution.item.UnfinishedItem;
 
 /** Adds a short explanation below the name of every item of this mod. */
 public final class ItemExplanations {
@@ -29,6 +31,14 @@ public final class ItemExplanations {
 		ItemTooltipCallback.EVENT.register((stack, context, type, lines) -> {
 			if (MechanicalRevolutionClient.config().itemExplanations() && isOurs(stack)) {
 				lines.addAll(Math.min(1, lines.size()), explain(stack));
+			}
+
+			if (UnfinishedItem.step(stack) > 0) {
+				Component next = GuideRecipes.nextStep(stack);
+
+				if (next != null) {
+					lines.add(next);
+				}
 			}
 		});
 	}

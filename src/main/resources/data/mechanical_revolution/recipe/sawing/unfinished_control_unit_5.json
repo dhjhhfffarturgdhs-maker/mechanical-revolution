@@ -1,0 +1,18 @@
+{
+  "type": "mechanical_revolution:sawing",
+  "ticks": 40,
+  "ingredients": [
+    {
+      "item": "mechanical_revolution:unfinished_control_unit",
+      "step": 4
+    }
+  ],
+  "results": [
+    {
+      "item": {
+        "id": "mechanical_revolution:control_unit",
+        "count": 3
+      }
+    }
+  ]
+}

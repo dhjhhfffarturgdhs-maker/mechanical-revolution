@@ -1,0 +1,20 @@
+{
+  "type": "mechanical_revolution:assembling",
+  "ticks": 30,
+  "ingredients": [
+    {
+      "item": "#c:rods/wooden"
+    },
+    {
+      "item": "#c:dusts/redstone"
+    }
+  ],
+  "results": [
+    {
+      "item": {
+        "id": "minecraft:redstone_torch",
+        "count": 2
+      }
+    }
+  ]
+}

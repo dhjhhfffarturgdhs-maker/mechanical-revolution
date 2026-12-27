@@ -1,0 +1,24 @@
+{
+  "type": "mechanical_revolution:assembling",
+  "ticks": 40,
+  "ingredients": [
+    {
+      "item": "mechanical_revolution:unfinished_control_unit",
+      "step": 2
+    },
+    {
+      "item": "#c:gems/quartz"
+    }
+  ],
+  "results": [
+    {
+      "item": {
+        "id": "mechanical_revolution:unfinished_control_unit",
+        "count": 1,
+        "components": {
+          "mechanical_revolution:assembly_step": 3
+        }
+      }
+    }
+  ]
+}

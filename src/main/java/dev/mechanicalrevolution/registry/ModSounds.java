@@ -24,6 +24,7 @@ public final class ModSounds {
 	public static final SoundEvent SAW = register("block.saw.cut");
 	public static final SoundEvent CLUNK = register("block.machine.clunk");
 	public static final SoundEvent TAPE = register("block.packer.tape");
+	public static final SoundEvent SCREW = register("block.assembler.screw");
 
 	private ModSounds() {
 	}

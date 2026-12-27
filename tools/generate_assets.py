@@ -169,6 +169,9 @@ def write_models():
         write(ASSETS / "models/block" / f"{name}.json", {"textures": {"particle": "minecraft:block/water_still"}})
         write(ASSETS / "blockstates" / f"{name}.json", {"variants": {"": {"model": own(f"block/{name}")}}})
     for name in ITEMS:
+        if name in factory_art.UNFINISHED:
+            write_unfinished(name, factory_art.UNFINISHED[name][1])
+            continue
         if name in factory_models.SOLID_ITEMS:
             shape, places = factory_models.SOLID_ITEMS[name]
             content = {"parent": own(f"block/{shape}"), "display": places}
@@ -176,6 +179,16 @@ def write_models():
             content = {"parent": f"minecraft:item/{'handheld' if name in HANDHELD else 'generated'}", "textures": {"layer0": own(f"item/{name}")}}
         write(ASSETS / "models/item" / f"{name}.json", content)
         write(ASSETS / "items" / f"{name}.json", {"model": {"type": "minecraft:model", "model": own(f"item/{name}")}})
+
+
+def write_unfinished(name, looks):
+    """Something on an assembly line shows how far it has come."""
+    shown = [{"type": "minecraft:model", "model": own(f"item/{name}_{step}")} for step in range(1, looks + 1)]
+    for step in range(1, looks + 1):
+        write(ASSETS / "models/item" / f"{name}_{step}.json", {"parent": "minecraft:item/generated", "textures": {"layer0": own(f"item/{name}_{step}")}})
+    write(ASSETS / "items" / f"{name}.json", {"model": {
+        "type": "minecraft:select", "property": "minecraft:component", "component": own("assembly_step"),
+        "cases": [{"when": step, "model": look} for step, look in enumerate(shown, 1)], "fallback": shown[0]}})
 
 
 # ----------------------------------------------------------------------------------------------- loot tables
@@ -243,16 +256,24 @@ def portion(value):
 
 
 def machine(kind, name, ingredients, results, ticks, fluid=None, fluid_result=None):
-    """A machine recipe. Ingredients are names or (name, count), results names, (name, count) or (name, count, chance)."""
+    """A machine recipe. Ingredients are names or (name, count), results names, (name, count) or (name, count, chance).
+
+    Dictionaries go into the file as they are.
+    """
     recipe = {"type": own(kind), "ticks": ticks}
     if ingredients:
-        pairs = [(entry, 1) if isinstance(entry, str) else entry for entry in ingredients]
-        recipe["ingredients"] = [{"item": item} | ({"count": count} if count > 1 else {}) for item, count in pairs]
+        recipe["ingredients"] = []
+        for entry in ingredients:
+            item, count = (entry, 1) if isinstance(entry, (str, dict)) else entry
+            recipe["ingredients"].append(item if isinstance(item, dict) else {"item": item} | ({"count": count} if count > 1 else {}))
     if fluid:
         recipe["fluid"] = portion(fluid)
     if results:
         recipe["results"] = []
         for entry in results:
+            if isinstance(entry, dict):
+                recipe["results"].append(entry)
+                continue
             item, count, chance = ((entry,) if isinstance(entry, str) else entry) + ((1, 1.0) if isinstance(entry, str) else (1.0,) * (3 - len(entry)))
             recipe["results"].append({"item": {"id": item, "count": count}} | ({"chance": chance} if chance < 1 else {}))
     if fluid_result:

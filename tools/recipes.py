@@ -1,4 +1,5 @@
 """Crafting recipes of everything that was added after the first phase. ``g`` is the generator with its helpers."""
+from content_decor import COLOURS
 
 
 def power(g):
@@ -103,14 +104,60 @@ def works(g):
     g.shapeless("timetable", 1, ["minecraft:paper", "minecraft:clock", rod], "equipment", unlocked_by="minecraft:clock")
 
 
+def assembly_line(g, unfinished, start, steps, result):
+    """Recipes that follow each other. Every step is (machine, part, liquid, ticks); only assemblers need a part.
+
+    The unfinished item carries the number of steps it has behind it, so no machine can do them in the wrong order.
+    """
+    own = g.own
+    for number, (machine, part, liquid, ticks) in enumerate(steps, 1):
+        thing = {"item": start} if number == 1 else {"item": own(unfinished), "step": number - 1}
+        ingredients = [thing] + ([{"item": part}] if part else [])
+        made = {"item": {"id": own(unfinished), "count": 1, "components": {own("assembly_step"): number}}}
+        g.machine(machine, f"{unfinished}_{number}", ingredients, [result if number == len(steps) else made], ticks, fluid=liquid)
+
+
+ASSEMBLY_LINES = {"unfinished_mechanism": 5, "unfinished_control_unit": 5, "unfinished_engine": 6}
+
+
 def factory(g):
     """Warehouses and assembly lines."""
     own = g.own
-    plate, unit = "#c:plates/steel", own("control_unit")
+    plate, unit, shaft = "#c:plates/steel", own("control_unit"), own("steel_shaft")
+    lubricant, water = own("lubricant"), "minecraft:water"
     g.shaped("packer", 1, ["PFP", "UCR", "PFP"], {"P": plate, "F": own("pulp"), "U": unit, "C": own("steel_casing"), "R": own("rubber")}, "redstone",
              unlocked_by=own("steel_casing"))
     g.shaped("stock_terminal", 1, ["GDG", "UCU", "PPP"], {"G": "#c:glass_panes", "D": own("display_board"), "U": unit, "C": own("brass_casing"), "P": "#c:plates/brass"},
              "redstone", unlocked_by=own("display_board"))
+    g.shaped("assembler", 1, ["PBP", "SCS", "PUP"], {"P": "#c:plates/brass", "B": own("drill_bit"), "S": shaft, "C": own("brass_casing"), "U": unit},
+             unlocked_by=own("brass_casing"))
+
+    lines = {
+        "unfinished_mechanism": ("#c:plates/brass", [("assembling", own("brass_gear"), None, 40), ("assembling", "#c:rods/steel", None, 40),
+                                                     ("assembling", own("copper_wire"), None, 40), ("filling", None, (lubricant, 50), 30), ("pressing", None, None, 40)],
+                                 own("precision_mechanism")),
+        # The saw cuts the finished board into three.
+        "unfinished_control_unit": ("#c:plates/copper", [("assembling", own("copper_wire"), None, 40), ("assembling", "#c:dusts/redstone", None, 40),
+                                                         ("assembling", "#c:gems/quartz", None, 40), ("washing", None, (water, 100), 40), ("sawing", None, None, 40)],
+                                    (own("control_unit"), 3)),
+        "unfinished_engine": (own("combustion_engine"), [("assembling", "#c:plates/duralumin", None, 60), ("assembling", shaft, None, 60),
+                                                         ("assembling", own("rubber"), None, 60), ("filling", None, (lubricant, 100), 40),
+                                                         ("assembling", own("copper_coil"), None, 60), ("grinding", None, None, 60)], own("piston_engine")),
+    }
+    for name, (start, steps, result) in lines.items():
+        assert len(steps) == ASSEMBLY_LINES[name]
+        assembly_line(g, name, start, steps, result)
+
+    # Simple things for which an assembler is worth its place as well.
+    g.machine("assembling", "torch", ["#c:rods/wooden", "#minecraft:coals"], [("minecraft:torch", 6)], 30)
+    g.machine("assembling", "redstone_torch", ["#c:rods/wooden", "#c:dusts/redstone"], [("minecraft:redstone_torch", 2)], 30)
+    g.machine("assembling", "lantern", ["minecraft:torch", ("minecraft:iron_nugget", 4)], ["minecraft:lantern"], 40)
+    g.machine("assembling", "chest_minecart", ["minecraft:minecart", "minecraft:chest"], ["minecraft:chest_minecart"], 40)
+    # Pouring something over something.
+    for colour in COLOURS:
+        g.machine("filling", f"{colour}_concrete", [f"minecraft:{colour}_concrete_powder"], [f"minecraft:{colour}_concrete"], 20, fluid=(water, 100))
+    g.machine("filling", "wet_sponge", ["minecraft:sponge"], ["minecraft:wet_sponge"], 30, fluid=(water, 1000))
+    g.machine("filling", "mud", ["minecraft:dirt"], ["minecraft:mud"], 20, fluid=(water, 125))
 
 
 def guide(g):
