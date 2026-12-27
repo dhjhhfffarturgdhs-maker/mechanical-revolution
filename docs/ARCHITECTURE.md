@@ -17,11 +17,12 @@ show the result. Code that needs graphics lives in `src/client` and can never be
 | `block`, `blockentity`, `item` | behaviour of blocks and items, sorted by subject |
 | `mechanics`, `kinetic` | rotation networks and their connection to the world |
 | `power` | engines, wheels and generators |
-| `machine`, `recipe` | the fifteen machines, their windows and recipes |
+| `machine`, `recipe` | kinds of machines, their windows and recipes |
+| `construction` | plans of buildings, rules for copying blocks |
 | `logistics`, `fluid` | belts, arms, filters, liquids, search for pipes |
 | `motion`, `entity` | structures that leave the grid, collisions, seats, welds |
 | `aviation`, `physics` | from blocks to a blueprint, from a blueprint to a simulation, pre-flight check |
-| `rail` | rails, routes, position of cars, autopilot |
+| `rail` | rails, routes, position of cars, autopilot, timetables, the way over switches |
 | `redstone` | radio channels |
 | `network`, `config`, `localization`, `worldgen` | messages, settings, languages, ores |
 | `client.*` | windows, rendering, instruments, encyclopedia, language mixin |
@@ -46,7 +47,8 @@ who stand on them. `ContraptionEntity` is moved by a bearing or an actuator, `Ve
   contributes a force where it is mounted. Cars and boats use the same simulation. About 0.01 ms per vehicle and tick.
 - `TrainEntity` only has one speed for the whole train. A `RailRoute` holds the rails below it and looks up those ahead in
   every tick, `CarPose` puts every car onto its first and last bogie. The locomotive saves all cars; wagons are made again
-  after loading, just like seats.
+  after loading, just like seats. With a timetable the `Navigator` searches the shortest way to the next station, and a
+  `SwitchYard` makes sure that only one train at a time throws a switch.
 
 The server sends position, speed and turning rate. Clients move their copy on and pull it gently towards the truth.
 

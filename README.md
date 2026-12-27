@@ -12,7 +12,7 @@ cars, trains, ships and aircraft built from blocks. All code, textures, models a
 | Fabric API | 0.141.7+1.21.11 |
 | Java | 21 |
 | Languages in the game | Ukrainian, Russian |
-| Content | 220 blocks, 49 items, 396 recipes, 123 encyclopedia pages |
+| Content | 224 blocks, 51 items, 402 recipes, 129 encyclopedia pages |
 
 **State:** the source is complete for all planned phases, but it has never been compiled against the real game. Everything
 that can be checked without Minecraft has been checked. Read [docs/ROADMAP.md](docs/ROADMAP.md) before relying on it.

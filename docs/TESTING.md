@@ -17,6 +17,8 @@ Unit tests worth knowing about:
   slow, simple search.
 - *nothingGainsEnergyWithoutAnEngine* throws random vehicles through the air and fails if one of them ever gains energy.
 - *trainerFliesAFullCircuitFromTakeOffToLanding* flies a small aircraft from the runway into the air and back.
+- *turnsEndWhereTheyShould* couples a heavy bearing to a motor and checks the final angle at ten speeds.
+- *throwsSwitchesIntoASidingAndBack* finds a way over switches, throws them and then drives along it.
 - *shuttlesBetweenStations* lets the autopilot run a train to and fro for four minutes and checks where it stops.
 - *picturesShowVehiclesThatWork* reads the vehicles out of the pictures of the encyclopedia and sends them through the
   pre-flight check.
@@ -45,16 +47,24 @@ Start a test world with `./gradlew runClient`.
 10. Two radio links on channel 5, the second one switched to receiving with the wrench. Click one with the remote control and
     hold its button.
 11. A timer relay as delay and as clock, a latch behind a button, a display board on a machine.
+12. A content sensor behind a chest with a lamp in front of it. Turn its rule round with the wrench.
 
 **Movement**
 
-12. A door with a linear actuator, a lift with a winch and call panels on two floors. Stand on the lift while it moves.
-13. The car of lesson 11: drive over stairs, park it, check that all blocks are back.
-14. The train of lesson 13 on a track with a curve and a slope. Switch the autopilot on, let a station load it. Save and
+13. A door with a linear actuator, a lift with a winch and call panels on two floors. Stand on the lift while it moves.
+14. The car of lesson 11: drive over stairs, park it, check that all blocks are back.
+15. The train of lesson 13 on a track with a curve and a slope. Switch the autopilot on, let a station load it. Save and
     leave while it runs, then come back.
-15. The airplane of lesson 9: take off, fly a circle, land. Then crash one on purpose.
+16. The airplane of lesson 9: take off, fly a circle, land. Then crash one on purpose.
+
+**Building and planning**
+
+17. Copy a small house with the blueprint, turn round by a quarter and let the building machine set up the copy from a chest.
+18. Leave out one material. The window has to name it, and the work has to go on once it is there.
+19. Two stations with names behind a switch, a timetable with both. The train has to throw the switch itself.
+20. A programmed gearbox in front of a rotary bearing: 360 degrees forward, a pause, 360 degrees back.
 
 **Several players**
 
-16. Dedicated server with `./gradlew runServer`. One player drives, one rides along, one watches from the ground. All must see
+21. Dedicated server with `./gradlew runServer`. One player drives, one rides along, one watches from the ground. All must see
     the same thing. Let two players use the same machine at once.
