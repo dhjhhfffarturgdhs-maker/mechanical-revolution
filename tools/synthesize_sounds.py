@@ -186,7 +186,7 @@ def main():
             file.parent.mkdir(parents=True, exist_ok=True)
             samples = (sound * 32767).astype("<i2").tobytes()
             subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "s16le", "-ar", str(RATE), "-ac", "1", "-i", "-",
-                            "-c:a", "libvorbis", "-q:a", "4", "-map_metadata", "-1", str(file)], input=samples, check=True)
+                            "-c:a", "libvorbis", "-q:a", "4", "-map_metadata", "-1", "-fflags", "+bitexact", "-flags:a", "+bitexact", str(file)], input=samples, check=True)
             files.append(f"{NAMESPACE}:{path}{variant + 1}")
         definitions[event] = {"subtitle": f"subtitles.{NAMESPACE}.{event}", "sounds": files}
     (ASSETS / "sounds.json").write_text(json.dumps(definitions, indent=2) + "\n", encoding="utf-8")

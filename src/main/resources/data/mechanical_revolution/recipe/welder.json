@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "W": "mechanical_revolution:copper_wire",
+    "R": "mechanical_revolution:steel_rod",
+    "U": "mechanical_revolution:control_unit",
+    "P": "#c:plates/steel"
+  },
+  "pattern": [
+    " WR",
+    "WU ",
+    "P  "
+  ],
+  "result": {
+    "count": 1,
+    "id": "mechanical_revolution:welder"
+  }
+}

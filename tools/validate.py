@@ -20,7 +20,7 @@ JAVA = "\n".join(path.read_text(encoding="utf-8") for folder in ("src/main/java"
 # Tags from Minecraft and the Fabric API that our recipes use.
 KNOWN_TAGS = {
     *(f"minecraft:{name}" for name in (
-        "planks", "logs", "coals", "wool", "wooden_slabs", "bamboo_blocks", "crimson_stems", "warped_stems", "leaves", "sand",
+        "planks", "logs", "coals", "buttons", "wool", "wooden_slabs", "bamboo_blocks", "crimson_stems", "warped_stems", "leaves", "sand",
         *(f"{wood}_logs" for wood in ("oak", "spruce", "birch", "jungle", "acacia", "dark_oak", "mangrove", "cherry", "pale_oak")))),
     *(f"c:{name}" for name in (
         "rods/wooden", "rods/blaze", "ingots/iron", "ingots/copper", "dyes/yellow", "dyes/black", "dyes/blue", "dyes/green", "leathers", "glass_panes", "dusts/redstone",
@@ -57,6 +57,9 @@ def check_registration():
         # Every helper method takes the name of the block as its first argument.
         registered = set(re.findall(r'public static final \w+ \w+ = \w+\(\s*"(\w+)"', java(f"registry/{file}"))) - {"moving_part"}
         check(registered == table, f"{name}: Java and content.py differ in {registered ^ table}")
+    entities = set(re.findall(r'EntityType<\w+> \w+ = register\("(\w+)"', java("registry/ModEntities")))
+    named = {key.split(".")[-1] for key in INTERFACE if key.startswith(f"entity.{NAMESPACE}.")}
+    check(entities == named, f"entities: Java and content differ in {entities ^ named}")
     parts = {name.lower() for name in re.findall(r"\b[A-Z][A-Z_]+\b", re.search(r"enum Part[^{]*\{([^;]*);", java("block/MovingPartBlock"))[1])}
     drawn = {path.stem for path in (ASSETS / "models/block/moving").glob("*.json")}
     check(parts == drawn, f"moving parts: Java and models differ in {parts ^ drawn}")

@@ -31,6 +31,15 @@ public class MovingPartRenderer<T extends BlockEntity> implements BlockEntityRen
 
 	private static final Map<Block, Layout<BlockEntity>> LAYOUTS = new HashMap<>();
 
+	private final boolean large;
+
+	/**
+	 * @param large whether parts reach far beyond the block, so that they have to be drawn even when the block is out of view
+	 */
+	public MovingPartRenderer(boolean large) {
+		this.large = large;
+	}
+
 	@SuppressWarnings("unchecked")
 	public static <T extends BlockEntity> void setLayout(Layout<T> layout, Block... blocks) {
 		for (Block block : blocks) {
@@ -60,9 +69,9 @@ public class MovingPartRenderer<T extends BlockEntity> implements BlockEntityRen
 		state.parts.submit(poseStack, collector, state.lightCoords);
 	}
 
-	/** Many parts are larger than the block they belong to. */
+	@Override
 	public boolean shouldRenderOffScreen() {
-		return false;
+		return large;
 	}
 
 	@Override

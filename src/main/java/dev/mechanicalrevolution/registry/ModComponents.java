@@ -2,6 +2,7 @@ package dev.mechanicalrevolution.registry;
 
 import java.util.List;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -21,6 +22,11 @@ public final class ModComponents {
 	public static final DataComponentType<StoredFluid> STORED_FLUID = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE,
 			MechanicalRevolution.id("stored_fluid"), DataComponentType.<StoredFluid>builder().persistent(StoredFluid.CODEC)
 					.networkSynchronized(StoredFluid.STREAM_CODEC).build());
+
+	/** First corner of a space that is about to be welded. */
+	public static final DataComponentType<BlockPos> FIRST_CORNER = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE,
+			MechanicalRevolution.id("first_corner"), DataComponentType.<BlockPos>builder().persistent(BlockPos.CODEC)
+					.networkSynchronized(BlockPos.STREAM_CODEC).build());
 
 	private ModComponents() {
 	}

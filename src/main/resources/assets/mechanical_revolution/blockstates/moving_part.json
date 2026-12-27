@@ -128,6 +128,21 @@
     },
     "part=liquid_other": {
       "model": "mechanical_revolution:block/moving/liquid_other"
+    },
+    "part=bearing_plate": {
+      "model": "mechanical_revolution:block/moving/bearing_plate"
+    },
+    "part=piston_rod": {
+      "model": "mechanical_revolution:block/moving/piston_rod"
+    },
+    "part=pusher": {
+      "model": "mechanical_revolution:block/moving/pusher"
+    },
+    "part=rope": {
+      "model": "mechanical_revolution:block/moving/rope"
+    },
+    "part=hook": {
+      "model": "mechanical_revolution:block/moving/hook"
     }
   }
 }

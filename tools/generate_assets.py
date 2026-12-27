@@ -19,12 +19,13 @@ import logistics_models
 import machine_art
 import machine_models
 import models
+import motion_models
 import pixelart
 import recipes
 from content import BLOCKS, FLUIDS, ITEMS, NAMESPACE, translations
 from content import PARTS as CONTENT_PARTS
 
-PARTS = (kinetic_models, machine_models, logistics_models)
+PARTS = (kinetic_models, machine_models, logistics_models, motion_models)
 RESOURCES = pathlib.Path(__file__).resolve().parent.parent / "src/main/resources"
 ASSETS = RESOURCES / "assets" / NAMESPACE
 DATA = RESOURCES / "data"
@@ -32,7 +33,7 @@ DATA = RESOURCES / "data"
 ORES = {"zinc_ore": ("stone", "zinc_ore", "raw_zinc"), "deepslate_zinc_ore": ("deepslate", "zinc_ore", "raw_zinc"),
         "bauxite_ore": ("stone", "bauxite_ore", "raw_bauxite")}
 CASINGS = ("timber", "copper", "steel", "brass")
-HANDHELD = ("forge_hammer", "wrench", "steel_rod", "tachometer")
+HANDHELD = ("forge_hammer", "wrench", "steel_rod", "tachometer", "welder")
 WOODEN = ("timber_casing", "wooden_shaft", "wooden_small_cogwheel", "wooden_cogwheel", "wooden_large_cogwheel", "hand_crank",
           "water_wheel", "windmill", "crate")
 # metal name used by common tags -> our name
@@ -302,7 +303,7 @@ def define_recipes():
 
 def write_recipes():
     define_recipes()
-    for chapter in (recipes.power, recipes.machines, recipes.logistics):
+    for chapter in (recipes.power, recipes.machines, recipes.logistics, recipes.motion):
         chapter(sys.modules[__name__])
     for name, (recipe, unlocked_by) in RECIPES.items():
         write(DATA / NAMESPACE / "recipe" / f"{name}.json", recipe)
@@ -342,6 +343,12 @@ def write_tags():
     tag("block", own("wrench_pickup"), [own(name) for name in (
         *(f"{tier}_casing" for tier in CASINGS), "riveted_steel", "corrugated_steel", "hazard_block", "duralumin_panel",
         "steel_grate", "steel_truss", "industrial_lamp", *(name for part in CONTENT_PARTS for name in part.BLOCKS))])
+
+    # What moving structures are made of
+    tag("block", own("frames"), [own("steel_truss"), *(own(f"{tier}_casing") for tier in CASINGS)])
+    tag("block", own("immovable"), [f"minecraft:{name}" for name in (
+        "obsidian", "crying_obsidian", "respawn_anchor", "reinforced_deepslate", "spawner", "trial_spawner", "vault", "end_portal_frame",
+        "end_portal", "nether_portal", "end_gateway", "beacon", "enchanting_table", "ender_chest")])
 
     # Common tags let other mods use our materials and the other way round.
     for kind in ("block", "item"):

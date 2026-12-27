@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "B": "#minecraft:buttons",
+    "P": "#c:plates/brass",
+    "U": "mechanical_revolution:control_unit"
+  },
+  "pattern": [
+    " B ",
+    "PUP",
+    " P "
+  ],
+  "result": {
+    "count": 1,
+    "id": "mechanical_revolution:lift_caller"
+  }
+}

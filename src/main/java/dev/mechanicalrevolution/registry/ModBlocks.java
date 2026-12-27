@@ -41,6 +41,8 @@ import dev.mechanicalrevolution.block.logistics.ConveyorBlock;
 import dev.mechanicalrevolution.block.logistics.CrateBlock;
 import dev.mechanicalrevolution.block.logistics.JunctionBlock;
 import dev.mechanicalrevolution.block.logistics.TransferBlock;
+import dev.mechanicalrevolution.block.motion.LiftCallerBlock;
+import dev.mechanicalrevolution.block.motion.MoverBlock;
 import dev.mechanicalrevolution.item.ArmItem;
 import dev.mechanicalrevolution.kinetic.GearSize;
 import dev.mechanicalrevolution.mechanics.MechanicalSpec;
@@ -178,6 +180,15 @@ public final class ModBlocks {
 	public static final Block DRUM = tank("drum");
 	public static final Block FLUID_DISTRIBUTOR = tank("fluid_distributor");
 
+	// Moving structures
+	public static final Block ROTARY_BEARING = mover("rotary_bearing", () -> ModBlockEntities.ROTARY_BEARING,
+			MachineBlock.Design.of(8, 1.5, MachineBlock.Axle.BACK));
+	public static final Block LINEAR_ACTUATOR = mover("linear_actuator", () -> ModBlockEntities.LINEAR_MOVER,
+			MachineBlock.Design.of(6, 1.5, MachineBlock.Axle.CROSS));
+	public static final Block WINCH = mover("winch", () -> ModBlockEntities.LINEAR_MOVER,
+			MachineBlock.Design.of(6, 1.5, MachineBlock.Axle.CROSS).upright());
+	public static final Block LIFT_CALLER = register("lift_caller", LiftCallerBlock::new, sheet(MapColor.GOLD).strength(2.0F, 6.0F));
+
 	/** Holds the models of all moving parts. Has no item and never exists in a world. */
 	public static final Block MOVING_PART = registerWithoutItem("moving_part", MovingPartBlock::new,
 			BlockBehaviour.Properties.of().noOcclusion().noLootTable());
@@ -210,6 +221,10 @@ public final class ModBlocks {
 	private static Block switched(String name, SwitchedAxleBlock.Kind kind) {
 		return register(name, properties -> new SwitchedAxleBlock(properties, () -> ModBlockEntities.SWITCHED_AXLE, kind),
 				machine());
+	}
+
+	private static Block mover(String name, Supplier<BlockEntityType<?>> type, MachineBlock.Design design) {
+		return register(name, properties -> new MoverBlock(properties, type, design.withAnimation()), machine());
 	}
 
 	private static Block junction(String name, JunctionBlock.Kind kind) {

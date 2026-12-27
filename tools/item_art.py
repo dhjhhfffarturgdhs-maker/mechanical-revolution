@@ -216,6 +216,27 @@ BIT = """
 0ded0...........
 .000............""".replace("p", "2")
 
+def welder():
+    """Torch with a copper nozzle, a hose and a small blue flame."""
+    sprite = Sprite("welder")
+    for i in range(7):
+        for w in range(-1, 2):
+            sprite.set(3 + i + w, 12 - i + w, "red", (0, 4, 0)[w + 1] if 0 < i < 6 else 0)
+            sprite.set(4 + i + w, 12 - i + w, "red", (0, 3, 0)[w + 1] if 0 < i < 6 else 0)
+    for i in range(3):
+        sprite.set(10 + i, 5 - i, "copper", 5)
+        sprite.set(11 + i, 5 - i, "copper", 3)
+        sprite.set(10 + i, 4 - i, "copper", 1)
+        sprite.set(11 + i, 6 - i, "copper", 0)
+    for x, y, shade in ((13, 2, 5), (14, 1, 6), (14, 2, 4), (13, 1, 4), (15, 0, 6), (15, 1, 3), (14, 0, 3)):
+        sprite.set(x, y, "blue", shade)
+    for x, y in ((2, 13), (1, 13), (1, 14), (2, 15), (3, 15), (4, 14), (5, 15), (6, 15)):
+        sprite.set(x, y, "rubber", 3)
+    sprite.fill(6, 11, 7, 12, "brass", 4)
+    sprite.set(7, 12, "brass", 1)
+    return sprite.image
+
+
 def control_unit():
     """Circuit board with a chip, a crystal and copper tracks."""
     sprite = Sprite("control_unit")
@@ -265,6 +286,7 @@ ITEMS = {
     "pulp": lambda: draw("pulp", PULP, "green", "timber"),
     "saw_blade": lambda: draw("saw_blade", BLADE, "steel"),
     "drill_bit": lambda: draw("drill_bit", BIT, "steel", "brass"),
+    "welder": welder,
     "control_unit": control_unit,
     "precision_mechanism": precision_mechanism,
     "tachometer": tachometer,

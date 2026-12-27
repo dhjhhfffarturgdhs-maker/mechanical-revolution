@@ -232,3 +232,16 @@ def logistics(g):
     g.shaped("fluid_distributor", 1, [" P ", "PCP", " P "], {"P": own("fluid_pipe"), "C": own("copper_casing")}, unlocked_by=own("fluid_pipe"))
     g.shaped("power_cable", 12, ["RRR", "WWW", "RRR"], {"R": rubber, "W": own("copper_wire")}, name="power_cable_from_rubber",
              unlocked_by=own("copper_wire"))
+
+
+def motion(g):
+    own = g.own
+    shaft, plate, unit = own("steel_shaft"), "#c:plates/steel", own("control_unit")
+    g.shaped("rotary_bearing", 1, ["PGP", "GCG", " S "], {"P": plate, "G": own("steel_gear"), "C": own("steel_casing"), "S": shaft},
+             unlocked_by=own("steel_casing"))
+    g.shaped("linear_actuator", 1, [" I ", "SCS", "PGP"], {"I": "minecraft:piston", "S": shaft, "C": own("steel_casing"), "P": plate,
+                                                           "G": own("steel_gear")}, unlocked_by=own("steel_casing"))
+    g.shaped("winch", 1, ["PRP", "SCS", " I "], {"P": plate, "R": "minecraft:lead", "S": shaft, "C": own("steel_casing"), "I": "#c:ingots/iron"},
+             unlocked_by=own("steel_casing"))
+    g.shaped("lift_caller", 1, [" B ", "PUP", " P "], {"B": "#minecraft:buttons", "P": "#c:plates/brass", "U": unit}, "redstone", unlocked_by=unit)
+    g.shaped("welder", 1, [" WR", "WU ", "P  "], {"W": own("copper_wire"), "R": own("steel_rod"), "U": unit, "P": plate}, "equipment", unlocked_by=unit)

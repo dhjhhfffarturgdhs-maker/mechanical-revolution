@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "P": "#c:plates/steel",
+    "G": "mechanical_revolution:steel_gear",
+    "C": "mechanical_revolution:steel_casing",
+    "S": "mechanical_revolution:steel_shaft"
+  },
+  "pattern": [
+    "PGP",
+    "GCG",
+    " S "
+  ],
+  "result": {
+    "count": 1,
+    "id": "mechanical_revolution:rotary_bearing"
+  }
+}

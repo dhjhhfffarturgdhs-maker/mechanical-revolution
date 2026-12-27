@@ -1,0 +1,9 @@
+{
+  "values": [
+    "mechanical_revolution:steel_truss",
+    "mechanical_revolution:timber_casing",
+    "mechanical_revolution:copper_casing",
+    "mechanical_revolution:steel_casing",
+    "mechanical_revolution:brass_casing"
+  ]
+}

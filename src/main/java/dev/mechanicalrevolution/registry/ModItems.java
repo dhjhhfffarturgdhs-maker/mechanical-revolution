@@ -14,6 +14,7 @@ import net.minecraft.world.item.Item;
 import dev.mechanicalrevolution.MechanicalRevolution;
 import dev.mechanicalrevolution.item.ForgeHammerItem;
 import dev.mechanicalrevolution.item.ForgedItem;
+import dev.mechanicalrevolution.item.WelderItem;
 import dev.mechanicalrevolution.item.WrenchItem;
 
 /** All items that are not blocks. The order below is the order in the creative inventory. */
@@ -68,6 +69,8 @@ public final class ModItems {
 
 	public static final Item SAIL = register("sail");
 	public static final Item TACHOMETER = register("tachometer", Item::new, new Item.Properties().stacksTo(1));
+
+	public static final Item WELDER = register("welder", WelderItem::new, new Item.Properties().stacksTo(1));
 
 	private ModItems() {
 	}

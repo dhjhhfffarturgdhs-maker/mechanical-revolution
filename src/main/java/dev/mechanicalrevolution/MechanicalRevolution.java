@@ -15,6 +15,7 @@ import dev.mechanicalrevolution.registry.ModBlockEntities;
 import dev.mechanicalrevolution.registry.ModBlocks;
 import dev.mechanicalrevolution.registry.ModComponents;
 import dev.mechanicalrevolution.registry.ModCreativeTabs;
+import dev.mechanicalrevolution.registry.ModEntities;
 import dev.mechanicalrevolution.registry.ModItems;
 import dev.mechanicalrevolution.registry.ModMenus;
 import dev.mechanicalrevolution.registry.ModSounds;
@@ -38,6 +39,7 @@ public final class MechanicalRevolution implements ModInitializer {
 		ModFluids.initialize();
 		ModItems.initialize();
 		ModBlockEntities.initialize();
+		ModEntities.initialize();
 		ModMenus.initialize();
 		ModRecipes.initialize();
 		ModCreativeTabs.initialize();

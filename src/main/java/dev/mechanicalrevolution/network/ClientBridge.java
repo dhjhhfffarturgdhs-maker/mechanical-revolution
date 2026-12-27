@@ -1,5 +1,6 @@
 package dev.mechanicalrevolution.network;
 
+import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.ToDoubleFunction;
 
@@ -15,6 +16,8 @@ public final class ClientBridge {
 	};
 
 	private static ToDoubleFunction<KineticBlockEntity> speed = block -> 0.0;
+
+	private static BooleanSupplier welding = () -> false;
 
 	private ClientBridge() {
 	}
@@ -32,6 +35,16 @@ public final class ClientBridge {
 	/** Signed speed in rad/s as far as the player's computer knows. */
 	public static double omega(KineticBlockEntity block) {
 		return speed.applyAsDouble(block);
+	}
+
+	/** Tells common code how to find out whether the player holds a welder. */
+	public static void setWeldingCheck(BooleanSupplier check) {
+		welding = check;
+	}
+
+	/** Whether the outlines of welds have to be shown. */
+	public static boolean isWelding() {
+		return welding.getAsBoolean();
 	}
 
 	public static void openAdjustment(BlockPos pos) {

@@ -4,9 +4,12 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 
-import dev.mechanicalrevolution.registry.ModBlockEntities;
+import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 
-/** Connects block entities with their renderers. */
+import dev.mechanicalrevolution.registry.ModBlockEntities;
+import dev.mechanicalrevolution.registry.ModEntities;
+
+/** Connects block entities and entities with their renderers. */
 public final class BlockRenderers {
 	private BlockRenderers() {
 	}
@@ -15,13 +18,14 @@ public final class BlockRenderers {
 		KineticLayouts.initialize();
 		MachineLayouts.initialize();
 		LogisticsLayouts.initialize();
+		MotionLayouts.initialize();
 		movingParts(ModBlockEntities.AXLE_PART);
 		movingParts(ModBlockEntities.SWITCHED_AXLE);
 		movingParts(ModBlockEntities.SPEED_CONTROLLER);
 		movingParts(ModBlockEntities.ROTATION_SENSOR);
 		movingParts(ModBlockEntities.HAND_CRANK);
-		movingParts(ModBlockEntities.WATER_WHEEL);
-		movingParts(ModBlockEntities.WINDMILL);
+		largeParts(ModBlockEntities.WATER_WHEEL);
+		largeParts(ModBlockEntities.WINDMILL);
 		movingParts(ModBlockEntities.STEAM_ENGINE);
 		movingParts(ModBlockEntities.COMBUSTION_ENGINE);
 		movingParts(ModBlockEntities.ELECTRIC_MOTOR);
@@ -45,13 +49,22 @@ public final class BlockRenderers {
 		movingParts(ModBlockEntities.JUNCTION);
 		movingParts(ModBlockEntities.TRANSFER);
 		movingParts(ModBlockEntities.CRATE);
-		movingParts(ModBlockEntities.MECHANICAL_ARM);
+		largeParts(ModBlockEntities.MECHANICAL_ARM);
 		movingParts(ModBlockEntities.PIPE);
 		movingParts(ModBlockEntities.MECHANICAL_PUMP);
 		movingParts(ModBlockEntities.TANK);
+		movingParts(ModBlockEntities.ROTARY_BEARING);
+		largeParts(ModBlockEntities.LINEAR_MOVER);
+		EntityRendererRegistry.register(ModEntities.WELD, InvisibleRenderer::new);
+		EntityRendererRegistry.register(ModEntities.CONTRAPTION, ContraptionRenderer::new);
 	}
 
 	private static <T extends BlockEntity> void movingParts(BlockEntityType<T> type) {
-		BlockEntityRenderers.register(type, context -> new MovingPartRenderer<>());
+		BlockEntityRenderers.register(type, context -> new MovingPartRenderer<>(false));
+	}
+
+	/** For blocks whose parts are several blocks long. */
+	private static <T extends BlockEntity> void largeParts(BlockEntityType<T> type) {
+		BlockEntityRenderers.register(type, context -> new MovingPartRenderer<>(true));
 	}
 }

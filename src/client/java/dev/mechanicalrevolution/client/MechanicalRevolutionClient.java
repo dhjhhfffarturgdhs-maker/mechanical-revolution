@@ -2,6 +2,7 @@ package dev.mechanicalrevolution.client;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.MenuScreens;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 
 import net.fabricmc.api.ClientModInitializer;
@@ -21,6 +22,7 @@ import dev.mechanicalrevolution.client.render.FluidRendering;
 import dev.mechanicalrevolution.config.ClientConfig;
 import dev.mechanicalrevolution.config.ConfigFile;
 import dev.mechanicalrevolution.network.ClientBridge;
+import dev.mechanicalrevolution.registry.ModItems;
 import dev.mechanicalrevolution.registry.ModMenus;
 
 /** Entry point for everything a dedicated server does not need: graphics, texts and personal settings. */
@@ -46,8 +48,14 @@ public final class MechanicalRevolutionClient implements ClientModInitializer {
 		MenuScreens.register(ModMenus.MACHINE, MachineScreen::new);
 		MenuScreens.register(ModMenus.FILTER, FilterScreen::new);
 		ClientBridge.setSpeedSource(ClientKinetics::omega);
+		ClientBridge.setWeldingCheck(MechanicalRevolutionClient::isWelding);
 		ClientBridge.setHandlers(MechanicalRevolutionClient::openAdjustment, page -> {
 		});
+	}
+
+	private static boolean isWelding() {
+		LocalPlayer player = Minecraft.getInstance().player;
+		return player != null && player.isHolding(ModItems.WELDER);
 	}
 
 	private static void openAdjustment(BlockPos pos) {

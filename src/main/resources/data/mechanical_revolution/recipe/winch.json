@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "P": "#c:plates/steel",
+    "R": "minecraft:lead",
+    "S": "mechanical_revolution:steel_shaft",
+    "C": "mechanical_revolution:steel_casing",
+    "I": "#c:ingots/iron"
+  },
+  "pattern": [
+    "PRP",
+    "SCS",
+    " I "
+  ],
+  "result": {
+    "count": 1,
+    "id": "mechanical_revolution:winch"
+  }
+}

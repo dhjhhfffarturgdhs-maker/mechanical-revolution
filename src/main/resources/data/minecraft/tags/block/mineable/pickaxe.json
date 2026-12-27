@@ -68,6 +68,10 @@
     "mechanical_revolution:mechanical_pump",
     "mechanical_revolution:fluid_tank",
     "mechanical_revolution:drum",
-    "mechanical_revolution:fluid_distributor"
+    "mechanical_revolution:fluid_distributor",
+    "mechanical_revolution:rotary_bearing",
+    "mechanical_revolution:linear_actuator",
+    "mechanical_revolution:winch",
+    "mechanical_revolution:lift_caller"
   ]
 }

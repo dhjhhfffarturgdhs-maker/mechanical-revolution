@@ -39,6 +39,8 @@ import dev.mechanicalrevolution.blockentity.machine.FurnaceBlockEntity;
 import dev.mechanicalrevolution.blockentity.machine.HarvesterBlockEntity;
 import dev.mechanicalrevolution.blockentity.machine.ProcessingBlockEntity;
 import dev.mechanicalrevolution.blockentity.machine.SawBlockEntity;
+import dev.mechanicalrevolution.blockentity.motion.BearingBlockEntity;
+import dev.mechanicalrevolution.blockentity.motion.LinearMoverBlockEntity;
 import dev.mechanicalrevolution.blockentity.power.AccumulatorBlockEntity;
 import dev.mechanicalrevolution.blockentity.power.CombustionEngineBlockEntity;
 import dev.mechanicalrevolution.blockentity.power.CreativeMotorBlockEntity;
@@ -125,6 +127,11 @@ public final class ModBlockEntities {
 			ModBlocks.MECHANICAL_PUMP);
 	public static final BlockEntityType<TankBlockEntity> TANK = register("tank", TankBlockEntity::new, ModBlocks.FLUID_TANK,
 			ModBlocks.DRUM, ModBlocks.FLUID_DISTRIBUTOR);
+
+	public static final BlockEntityType<BearingBlockEntity> ROTARY_BEARING = register("rotary_bearing", BearingBlockEntity::new,
+			ModBlocks.ROTARY_BEARING);
+	public static final BlockEntityType<LinearMoverBlockEntity> LINEAR_MOVER = register("linear_mover", LinearMoverBlockEntity::new,
+			ModBlocks.LINEAR_ACTUATOR, ModBlocks.WINCH);
 
 	private ModBlockEntities() {
 	}
