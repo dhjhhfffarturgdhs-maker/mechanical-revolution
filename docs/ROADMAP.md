@@ -34,7 +34,8 @@ A program has tested all this. Nobody has played through the mod from the first 
 game window a program begins an ordinary world and finds its ores, uses every item, sets up every block by hand and breaks it again,
 walks through the settings and the encyclopedia, drives a car, a train and a boat, flies a helicopter, rolls down a runway in an
 airplane, rides a lift, watches cameras on a wall of monitors, opens all 42 windows and presses every button in them, saves the
-world at the wheel of a car and comes back. [TESTING.md](TESTING.md) says how to repeat it.
+world at the wheel of a car and comes back. All this is done twice: with the source and with the finished file, in the game that
+players have. [TESTING.md](TESTING.md) says how to repeat it.
 
 | Phase | Content |
 |---|---|
@@ -55,6 +56,7 @@ world at the wheel of a car and comes back. [TESTING.md](TESTING.md) says how to
 ## Open
 
 - A server of its own with several players, and very large factories
+- Other mods next to this one, for example those that change how the world is drawn
 - Airplanes in the air and airships have only been flown without Minecraft, not yet from inside the cockpit
 - Balancing after somebody has really played it
 - Trains only run where the world is loaded; they do not load it themselves

@@ -8,9 +8,10 @@
 | `./gradlew test` | everything that works without Minecraft: networks, engines, vehicles, trains, pictures of cameras, settings | Java 25 |
 | `./gradlew runGameTest` | blocks, machines, assembly line, conveyors, warehouses, electricity, cameras, liquids, devices, moving structures, aircraft and trains on a real server | Java 25 |
 | `./gradlew runClientGameTest` | what a player sees and does in a real game window, with screenshots | Java 25 and a display |
+| `./gradlew runFinishedMod` | the same with the finished file in the game that players have, not in the one for developers | Java 25 and a display |
 
-`./gradlew build` includes the unit tests and the server tests. On a computer without a display the last command works with
-`xvfb-run -a -s "-screen 0 1280x720x24"` in front of it.
+`./gradlew build` includes the unit tests and the server tests. On a computer without a display the last two commands work with
+`xvfb-run -a -s "-screen 0 1280x720x24"` in front of them.
 
 The tests in the game window, in this order:
 
@@ -32,8 +33,8 @@ Fabric can keep the messages of server and client in step during these tests. Th
 would wait for every picture before it loads chunks and then have no time left for them. Where pictures are drawn slowly, without
 a graphics card, worlds would never open. So tests have to wait a few ticks for an answer from the other side.
 
-On GitHub the job *jar* runs first and also prints the finished file as text into its log, *tests* and *pictures* follow. The
-pictures are printed in the same way. This helps where the logs can be read but the files cannot be downloaded.
+On GitHub the job *jar* runs first and also prints the finished file as text into its log; *tests*, *pictures* and *finished* follow.
+The pictures are printed in the same way. This helps where the logs can be read but the files cannot be downloaded.
 
 Unit tests worth knowing about:
 
