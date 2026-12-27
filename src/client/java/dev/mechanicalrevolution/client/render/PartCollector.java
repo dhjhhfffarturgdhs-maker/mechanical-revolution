@@ -1,0 +1,107 @@
+package dev.mechanicalrevolution.client.render;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+
+import org.joml.Matrix4f;
+
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.block.state.BlockState;
+
+import dev.mechanicalrevolution.block.MovingPartBlock;
+import dev.mechanicalrevolution.block.MovingPartBlock.Part;
+import dev.mechanicalrevolution.registry.ModBlocks;
+
+/** The moving parts of one block with their places for a single frame. Lengths are in blocks, angles in radians. */
+public final class PartCollector {
+	private static final float QUARTER = (float) (Math.PI / 2);
+
+	private record Placed(BlockState state, Matrix4f pose) {
+	}
+
+	private final List<Placed> parts = new ArrayList<>();
+
+	public void add(Part part, Matrix4f pose) {
+		parts.add(new Placed(ModBlocks.MOVING_PART.defaultBlockState().setValue(MovingPartBlock.PART, part), pose));
+	}
+
+	/** An ordinary block drawn at an unusual place. */
+	public void add(BlockState state, Matrix4f pose) {
+		parts.add(new Placed(state, pose));
+	}
+
+	/**
+	 * A part on an axle through the centre of the block.
+	 *
+	 * @param side  where the top of the model points
+	 * @param angle around the positive direction of the axis, like all speeds
+	 */
+	public void spin(Part part, Direction side, double angle) {
+		add(part, uncentred(turn(centred(), side.getAxis(), angle).mul(towards(side))));
+	}
+
+	/** Matrix whose origin is the centre of the block. */
+	public static Matrix4f centred() {
+		return new Matrix4f().translation(0.5F, 0.5F, 0.5F);
+	}
+
+	/** Goes back to the corner, where models have their origin. */
+	public static Matrix4f uncentred(Matrix4f pose) {
+		return pose.translate(-0.5F, -0.5F, -0.5F);
+	}
+
+	public static Matrix4f turn(Matrix4f pose, Direction.Axis axis, double angle) {
+		float radians = (float) (angle % (2 * Math.PI));
+		return switch (axis) {
+			case X -> pose.rotateX(radians);
+			case Y -> pose.rotateY(radians);
+			case Z -> pose.rotateZ(radians);
+		};
+	}
+
+	/** Rotation that makes the top of a model point to a side. */
+	public static Matrix4f towards(Direction side) {
+		return switch (side) {
+			case UP -> new Matrix4f();
+			case DOWN -> new Matrix4f().rotateX(2 * QUARTER);
+			case EAST -> new Matrix4f().rotateZ(-QUARTER);
+			case WEST -> new Matrix4f().rotateZ(QUARTER);
+			case SOUTH -> new Matrix4f().rotateX(QUARTER);
+			case NORTH -> new Matrix4f().rotateX(-QUARTER);
+		};
+	}
+
+	/** Rotation that makes the south side of a model point to a side. */
+	public static Matrix4f front(Direction side) {
+		return switch (side) {
+			case SOUTH -> new Matrix4f();
+			case EAST -> new Matrix4f().rotateY(QUARTER);
+			case NORTH -> new Matrix4f().rotateY(2 * QUARTER);
+			case WEST -> new Matrix4f().rotateY(-QUARTER);
+			case UP -> new Matrix4f().rotateX(-QUARTER);
+			case DOWN -> new Matrix4f().rotateX(QUARTER);
+		};
+	}
+
+	/** Translates an angle around the positive axis into one around the direction in which a side points. */
+	public static double around(Direction side, double angle) {
+		return side.getAxisDirection() == Direction.AxisDirection.POSITIVE ? angle : -angle;
+	}
+
+	void clear() {
+		parts.clear();
+	}
+
+	public void submit(PoseStack poseStack, SubmitNodeCollector collector, int light) {
+		for (Placed part : parts) {
+			poseStack.pushPose();
+			poseStack.mulPose(part.pose());
+			collector.submitBlock(poseStack, part.state(), light, OverlayTexture.NO_OVERLAY, 0);
+			poseStack.popPose();
+		}
+	}
+}

@@ -1,0 +1,142 @@
+{
+  "variants": {
+    "facing=north,gear=0": {
+      "model": "mechanical_revolution:block/gearbox_0"
+    },
+    "facing=east,gear=0": {
+      "model": "mechanical_revolution:block/gearbox_0",
+      "y": 90
+    },
+    "facing=south,gear=0": {
+      "model": "mechanical_revolution:block/gearbox_0",
+      "y": 180
+    },
+    "facing=west,gear=0": {
+      "model": "mechanical_revolution:block/gearbox_0",
+      "y": 270
+    },
+    "facing=up,gear=0": {
+      "model": "mechanical_revolution:block/gearbox_0",
+      "x": 270
+    },
+    "facing=down,gear=0": {
+      "model": "mechanical_revolution:block/gearbox_0",
+      "x": 90
+    },
+    "facing=north,gear=1": {
+      "model": "mechanical_revolution:block/gearbox_1"
+    },
+    "facing=east,gear=1": {
+      "model": "mechanical_revolution:block/gearbox_1",
+      "y": 90
+    },
+    "facing=south,gear=1": {
+      "model": "mechanical_revolution:block/gearbox_1",
+      "y": 180
+    },
+    "facing=west,gear=1": {
+      "model": "mechanical_revolution:block/gearbox_1",
+      "y": 270
+    },
+    "facing=up,gear=1": {
+      "model": "mechanical_revolution:block/gearbox_1",
+      "x": 270
+    },
+    "facing=down,gear=1": {
+      "model": "mechanical_revolution:block/gearbox_1",
+      "x": 90
+    },
+    "facing=north,gear=2": {
+      "model": "mechanical_revolution:block/gearbox_2"
+    },
+    "facing=east,gear=2": {
+      "model": "mechanical_revolution:block/gearbox_2",
+      "y": 90
+    },
+    "facing=south,gear=2": {
+      "model": "mechanical_revolution:block/gearbox_2",
+      "y": 180
+    },
+    "facing=west,gear=2": {
+      "model": "mechanical_revolution:block/gearbox_2",
+      "y": 270
+    },
+    "facing=up,gear=2": {
+      "model": "mechanical_revolution:block/gearbox_2",
+      "x": 270
+    },
+    "facing=down,gear=2": {
+      "model": "mechanical_revolution:block/gearbox_2",
+      "x": 90
+    },
+    "facing=north,gear=3": {
+      "model": "mechanical_revolution:block/gearbox_3"
+    },
+    "facing=east,gear=3": {
+      "model": "mechanical_revolution:block/gearbox_3",
+      "y": 90
+    },
+    "facing=south,gear=3": {
+      "model": "mechanical_revolution:block/gearbox_3",
+      "y": 180
+    },
+    "facing=west,gear=3": {
+      "model": "mechanical_revolution:block/gearbox_3",
+      "y": 270
+    },
+    "facing=up,gear=3": {
+      "model": "mechanical_revolution:block/gearbox_3",
+      "x": 270
+    },
+    "facing=down,gear=3": {
+      "model": "mechanical_revolution:block/gearbox_3",
+      "x": 90
+    },
+    "facing=north,gear=4": {
+      "model": "mechanical_revolution:block/gearbox_4"
+    },
+    "facing=east,gear=4": {
+      "model": "mechanical_revolution:block/gearbox_4",
+      "y": 90
+    },
+    "facing=south,gear=4": {
+      "model": "mechanical_revolution:block/gearbox_4",
+      "y": 180
+    },
+    "facing=west,gear=4": {
+      "model": "mechanical_revolution:block/gearbox_4",
+      "y": 270
+    },
+    "facing=up,gear=4": {
+      "model": "mechanical_revolution:block/gearbox_4",
+      "x": 270
+    },
+    "facing=down,gear=4": {
+      "model": "mechanical_revolution:block/gearbox_4",
+      "x": 90
+    },
+    "facing=north,gear=5": {
+      "model": "mechanical_revolution:block/gearbox_5"
+    },
+    "facing=east,gear=5": {
+      "model": "mechanical_revolution:block/gearbox_5",
+      "y": 90
+    },
+    "facing=south,gear=5": {
+      "model": "mechanical_revolution:block/gearbox_5",
+      "y": 180
+    },
+    "facing=west,gear=5": {
+      "model": "mechanical_revolution:block/gearbox_5",
+      "y": 270
+    },
+    "facing=up,gear=5": {
+      "model": "mechanical_revolution:block/gearbox_5",
+      "x": 270
+    },
+    "facing=down,gear=5": {
+      "model": "mechanical_revolution:block/gearbox_5",
+      "x": 90
+    }
+  }
+}

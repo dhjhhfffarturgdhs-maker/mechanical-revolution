@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "K": "mechanical_revolution:copper_coil",
+    "R": "#c:dusts/redstone",
+    "Z": "#c:ingots/zinc",
+    "P": "#c:plates/copper"
+  },
+  "pattern": [
+    "KRK",
+    "ZPZ",
+    "ZPZ"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mechanical_revolution:accumulator"
+  }
+}

@@ -18,10 +18,6 @@ import dev.mechanicalrevolution.localization.LanguageChoice;
 public final class SettingsScreen extends Screen {
 	static final String KEY = "screen." + MechanicalRevolution.MOD_ID + ".settings";
 
-	private static final int WHITE = 0xFFFFFFFF;
-	private static final int GREY = 0xFFA8B0B8;
-	private static final int PANEL = 0xB0181C22;
-	private static final int BRASS = 0xFFC9A04A;
 	private static final int PANEL_WIDTH = 330;
 	private static final int PANEL_HEIGHT = 168;
 
@@ -76,19 +72,15 @@ public final class SettingsScreen extends Screen {
 	@Override
 	public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
 		super.renderBackground(graphics, mouseX, mouseY, delta);
-		int right = left() + PANEL_WIDTH;
-		int bottom = top() + PANEL_HEIGHT;
-		graphics.fill(left(), top(), right, bottom, PANEL);
-		graphics.fill(left(), top(), right, top() + 2, BRASS);
-		graphics.fill(left(), bottom - 2, right, bottom, BRASS);
+		Panels.plate(graphics, left(), top(), PANEL_WIDTH, PANEL_HEIGHT);
 	}
 
 	@Override
 	public void render(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
 		super.render(graphics, mouseX, mouseY, delta);
-		graphics.drawCenteredString(font, title, width / 2, top() + 12, WHITE);
-		graphics.drawString(font, Component.translatable(KEY + ".language"), left() + 12, top() + 33, WHITE);
-		graphics.drawString(font, Component.translatable(KEY + ".language.hint"), left() + 12, top() + 71, GREY);
+		graphics.drawCenteredString(font, title, width / 2, top() + 12, Panels.WHITE);
+		graphics.drawString(font, Component.translatable(KEY + ".language"), left() + 12, top() + 33, Panels.WHITE);
+		graphics.drawString(font, Component.translatable(KEY + ".language.hint"), left() + 12, top() + 71, Panels.GREY);
 	}
 
 	@Override

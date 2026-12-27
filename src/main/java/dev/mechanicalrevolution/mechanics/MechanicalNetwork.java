@@ -101,6 +101,11 @@ public final class MechanicalNetwork {
 		return nodes.length;
 	}
 
+	/** Position in the list of networks, or -1 once this network has been replaced. */
+	public int listIndex() {
+		return listIndex;
+	}
+
 	/** All parts of the network. The first one is the reference part. */
 	public List<MechanicalNode> nodes() {
 		return List.of(nodes);

@@ -1,0 +1,27 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "mechanical_revolution:block/steam_engine"
+    },
+    "facing=east": {
+      "model": "mechanical_revolution:block/steam_engine",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "mechanical_revolution:block/steam_engine",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "mechanical_revolution:block/steam_engine",
+      "y": 270
+    },
+    "facing=up": {
+      "model": "mechanical_revolution:block/steam_engine",
+      "x": 270
+    },
+    "facing=down": {
+      "model": "mechanical_revolution:block/steam_engine",
+      "x": 90
+    }
+  }
+}

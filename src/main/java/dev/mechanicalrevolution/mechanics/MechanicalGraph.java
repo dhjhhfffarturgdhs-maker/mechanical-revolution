@@ -166,7 +166,7 @@ public final class MechanicalGraph {
 				}
 
 				for (MechanicalPort reply : other.ports) {
-					if (reply.target() != node.id() || reply.coupling() != port.coupling()) {
+					if (reply.target() != node.id() || !reply.fits(port)) {
 						continue;
 					}
 

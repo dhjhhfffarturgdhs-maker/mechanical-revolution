@@ -1,0 +1,58 @@
+{
+  "variants": {
+    "part=wooden_shaft": {
+      "model": "mechanical_revolution:block/moving/wooden_shaft"
+    },
+    "part=steel_shaft": {
+      "model": "mechanical_revolution:block/moving/steel_shaft"
+    },
+    "part=half_shaft": {
+      "model": "mechanical_revolution:block/moving/half_shaft"
+    },
+    "part=wooden_small_cogwheel": {
+      "model": "mechanical_revolution:block/moving/wooden_small_cogwheel"
+    },
+    "part=steel_small_cogwheel": {
+      "model": "mechanical_revolution:block/moving/steel_small_cogwheel"
+    },
+    "part=wooden_cogwheel": {
+      "model": "mechanical_revolution:block/moving/wooden_cogwheel"
+    },
+    "part=steel_cogwheel": {
+      "model": "mechanical_revolution:block/moving/steel_cogwheel"
+    },
+    "part=wooden_large_cogwheel": {
+      "model": "mechanical_revolution:block/moving/wooden_large_cogwheel"
+    },
+    "part=steel_large_cogwheel": {
+      "model": "mechanical_revolution:block/moving/steel_large_cogwheel"
+    },
+    "part=chain_sprocket": {
+      "model": "mechanical_revolution:block/moving/chain_sprocket"
+    },
+    "part=chain": {
+      "model": "mechanical_revolution:block/moving/chain"
+    },
+    "part=flywheel": {
+      "model": "mechanical_revolution:block/moving/flywheel"
+    },
+    "part=crank": {
+      "model": "mechanical_revolution:block/moving/crank"
+    },
+    "part=water_wheel": {
+      "model": "mechanical_revolution:block/moving/water_wheel"
+    },
+    "part=windmill_hub": {
+      "model": "mechanical_revolution:block/moving/windmill_hub"
+    },
+    "part=sail": {
+      "model": "mechanical_revolution:block/moving/sail"
+    },
+    "part=piston": {
+      "model": "mechanical_revolution:block/moving/piston"
+    },
+    "part=crank_disc": {
+      "model": "mechanical_revolution:block/moving/crank_disc"
+    }
+  }
+}

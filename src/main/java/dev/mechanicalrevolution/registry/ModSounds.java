@@ -12,6 +12,16 @@ public final class ModSounds {
 	public static final SoundEvent WRENCH_USE = register("item.wrench.use");
 	public static final SoundEvent FORGE_HAMMER_STRIKE = register("item.forge_hammer.strike");
 
+	public static final SoundEvent PART_BREAK = register("block.part.break");
+	public static final SoundEvent OVERLOAD = register("block.network.overload");
+	public static final SoundEvent STEAM = register("block.boiler.steam");
+	public static final SoundEvent STEAM_ENGINE = register("block.steam_engine.stroke");
+	public static final SoundEvent ENGINE = register("block.engine.run");
+	public static final SoundEvent PRESS = register("block.press.strike");
+	public static final SoundEvent GRIND = register("block.machine.grind");
+	public static final SoundEvent SAW = register("block.saw.cut");
+	public static final SoundEvent CLUNK = register("block.machine.clunk");
+
 	private ModSounds() {
 	}
 

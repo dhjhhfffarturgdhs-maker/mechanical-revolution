@@ -7,6 +7,10 @@ import net.minecraft.resources.Identifier;
 
 import net.fabricmc.api.ModInitializer;
 
+import dev.mechanicalrevolution.fluid.ModFluids;
+import dev.mechanicalrevolution.kinetic.KineticWorld;
+import dev.mechanicalrevolution.network.ModNetworking;
+import dev.mechanicalrevolution.registry.ModBlockEntities;
 import dev.mechanicalrevolution.registry.ModBlocks;
 import dev.mechanicalrevolution.registry.ModCreativeTabs;
 import dev.mechanicalrevolution.registry.ModItems;
@@ -27,8 +31,12 @@ public final class MechanicalRevolution implements ModInitializer {
 	public void onInitialize() {
 		ModSounds.initialize();
 		ModBlocks.initialize();
+		ModFluids.initialize();
 		ModItems.initialize();
+		ModBlockEntities.initialize();
 		ModCreativeTabs.initialize();
 		ModOreGeneration.initialize();
+		ModNetworking.initialize();
+		KineticWorld.initialize();
 	}
 }

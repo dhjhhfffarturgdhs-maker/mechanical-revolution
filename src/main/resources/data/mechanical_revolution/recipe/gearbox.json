@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "G": "mechanical_revolution:brass_gear",
+    "S": "mechanical_revolution:steel_shaft",
+    "C": "mechanical_revolution:steel_casing"
+  },
+  "pattern": [
+    " G ",
+    "SCS",
+    " G "
+  ],
+  "result": {
+    "count": 1,
+    "id": "mechanical_revolution:gearbox"
+  }
+}

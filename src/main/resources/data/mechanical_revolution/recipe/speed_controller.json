@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "G": "mechanical_revolution:brass_gear",
+    "R": "#c:dusts/redstone",
+    "S": "mechanical_revolution:steel_shaft",
+    "Q": "#c:gems/quartz",
+    "C": "mechanical_revolution:brass_casing"
+  },
+  "pattern": [
+    "GRG",
+    "SCS",
+    "GQG"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mechanical_revolution:speed_controller"
+  }
+}

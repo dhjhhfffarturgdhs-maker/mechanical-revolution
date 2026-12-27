@@ -97,6 +97,19 @@ class MechanicalGraphTest {
 	}
 
 	@Test
+	void gearsOfTheWrongSizeDoNotMesh() {
+		// Both are small wheels, but each of them stands where it would need a large one.
+		part(1, motor(60, 50), null, new MechanicalPort(2, Coupling.MESH, SMALL, 1, 3));
+		part(2, null, null, new MechanicalPort(1, Coupling.MESH, SMALL, 1, 3));
+		run(3);
+		assertEquals(0, rpm(2));
+
+		part(2, null, null, new MechanicalPort(1, Coupling.MESH, LARGE, 3, 1));
+		run(3);
+		assertEquals(60 * SMALL / LARGE, -rpm(2), 3);
+	}
+
+	@Test
 	void weakMotorCannotRunSeveralMachines() {
 		MechanicalLoad machine = speed -> 40;
 		part(1, motor(60, 50), null, MechanicalPort.shaft(2));

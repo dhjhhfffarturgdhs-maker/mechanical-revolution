@@ -14,5 +14,73 @@
       "mechanical_revolution:item/forge_hammer2",
       "mechanical_revolution:item/forge_hammer3"
     ]
+  },
+  "block.part.break": {
+    "subtitle": "subtitles.mechanical_revolution.block.part.break",
+    "sounds": [
+      "mechanical_revolution:block/part_break1",
+      "mechanical_revolution:block/part_break2"
+    ]
+  },
+  "block.network.overload": {
+    "subtitle": "subtitles.mechanical_revolution.block.network.overload",
+    "sounds": [
+      "mechanical_revolution:block/overload1"
+    ]
+  },
+  "block.boiler.steam": {
+    "subtitle": "subtitles.mechanical_revolution.block.boiler.steam",
+    "sounds": [
+      "mechanical_revolution:block/steam1",
+      "mechanical_revolution:block/steam2"
+    ]
+  },
+  "block.steam_engine.stroke": {
+    "subtitle": "subtitles.mechanical_revolution.block.steam_engine.stroke",
+    "sounds": [
+      "mechanical_revolution:block/chuff1",
+      "mechanical_revolution:block/chuff2",
+      "mechanical_revolution:block/chuff3"
+    ]
+  },
+  "block.engine.run": {
+    "subtitle": "subtitles.mechanical_revolution.block.engine.run",
+    "sounds": [
+      "mechanical_revolution:block/engine1",
+      "mechanical_revolution:block/engine2",
+      "mechanical_revolution:block/engine3"
+    ]
+  },
+  "block.press.strike": {
+    "subtitle": "subtitles.mechanical_revolution.block.press.strike",
+    "sounds": [
+      "mechanical_revolution:block/press1",
+      "mechanical_revolution:block/press2",
+      "mechanical_revolution:block/press3"
+    ]
+  },
+  "block.machine.grind": {
+    "subtitle": "subtitles.mechanical_revolution.block.machine.grind",
+    "sounds": [
+      "mechanical_revolution:block/grind1",
+      "mechanical_revolution:block/grind2",
+      "mechanical_revolution:block/grind3"
+    ]
+  },
+  "block.saw.cut": {
+    "subtitle": "subtitles.mechanical_revolution.block.saw.cut",
+    "sounds": [
+      "mechanical_revolution:block/saw1",
+      "mechanical_revolution:block/saw2",
+      "mechanical_revolution:block/saw3"
+    ]
+  },
+  "block.machine.clunk": {
+    "subtitle": "subtitles.mechanical_revolution.block.machine.clunk",
+    "sounds": [
+      "mechanical_revolution:block/clunk1",
+      "mechanical_revolution:block/clunk2",
+      "mechanical_revolution:block/clunk3"
+    ]
   }
 }

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "R": "mechanical_revolution:steel_rod",
+    "I": "#c:ingots/steel"
+  },
+  "pattern": [
+    "R",
+    "I",
+    "R"
+  ],
+  "result": {
+    "count": 4,
+    "id": "mechanical_revolution:steel_shaft"
+  }
+}

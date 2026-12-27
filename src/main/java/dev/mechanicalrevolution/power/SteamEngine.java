@@ -42,7 +42,12 @@ public final class SteamEngine implements TorqueSource {
 
 	/** Torque in N·m at the current pressure with the valve wide open. */
 	public double fullTorque() {
-		return (boiler.pressure() - 1.0) * PASCAL_PER_BAR * displacement / (2.0 * Math.PI) * MECHANICAL_EFFICIENCY;
+		return torqueAt(boiler.pressure(), displacement);
+	}
+
+	/** Torque in N·m of an engine that uses the given volume of steam in m³ per revolution. */
+	public static double torqueAt(double pressure, double displacement) {
+		return (pressure - 1.0) * PASCAL_PER_BAR * displacement / (2.0 * Math.PI) * MECHANICAL_EFFICIENCY;
 	}
 
 	public SteamBoiler boiler() {

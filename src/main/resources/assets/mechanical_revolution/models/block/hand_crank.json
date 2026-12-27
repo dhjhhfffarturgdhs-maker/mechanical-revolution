@@ -1,0 +1,215 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "#planks",
+    "band": "mechanical_revolution:block/beam_carbon",
+    "planks": "mechanical_revolution:block/planks",
+    "timber_frame": "mechanical_revolution:block/timber_casing_frame"
+  },
+  "elements": [
+    {
+      "from": [
+        2,
+        2,
+        13
+      ],
+      "to": [
+        14,
+        14,
+        16
+      ],
+      "faces": {
+        "down": {
+          "texture": "#timber_frame",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#timber_frame",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "north": {
+          "texture": "#timber_frame",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#timber_frame",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#timber_frame",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#timber_frame",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        4.4,
+        4.4,
+        9
+      ],
+      "to": [
+        11.6,
+        11.6,
+        13
+      ],
+      "faces": {
+        "down": {
+          "texture": "#planks",
+          "uv": [
+            0,
+            0,
+            7.199999999999999,
+            4
+          ]
+        },
+        "up": {
+          "texture": "#planks",
+          "uv": [
+            0,
+            0,
+            7.199999999999999,
+            4
+          ]
+        },
+        "north": {
+          "texture": "#planks",
+          "uv": [
+            0,
+            0,
+            7.199999999999999,
+            7.199999999999999
+          ]
+        },
+        "south": {
+          "texture": "#planks",
+          "uv": [
+            0,
+            0,
+            7.199999999999999,
+            7.199999999999999
+          ]
+        },
+        "west": {
+          "texture": "#planks",
+          "uv": [
+            0,
+            0,
+            4,
+            7.199999999999999
+          ]
+        },
+        "east": {
+          "texture": "#planks",
+          "uv": [
+            0,
+            0,
+            4,
+            7.199999999999999
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        4,
+        9.6
+      ],
+      "to": [
+        12,
+        12,
+        10.8
+      ],
+      "faces": {
+        "down": {
+          "texture": "#band",
+          "uv": [
+            0,
+            0,
+            8,
+            1.200000000000001
+          ]
+        },
+        "up": {
+          "texture": "#band",
+          "uv": [
+            0,
+            0,
+            8,
+            1.200000000000001
+          ]
+        },
+        "north": {
+          "texture": "#band",
+          "uv": [
+            0,
+            0,
+            8,
+            8
+          ]
+        },
+        "south": {
+          "texture": "#band",
+          "uv": [
+            0,
+            0,
+            8,
+            8
+          ]
+        },
+        "west": {
+          "texture": "#band",
+          "uv": [
+            0,
+            0,
+            1.200000000000001,
+            8
+          ]
+        },
+        "east": {
+          "texture": "#band",
+          "uv": [
+            0,
+            0,
+            1.200000000000001,
+            8
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,14 +1,23 @@
 package dev.mechanicalrevolution.client;
 
+import net.minecraft.client.Minecraft;
+import net.minecraft.core.BlockPos;
+
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.loader.api.FabricLoader;
 
 import dev.mechanicalrevolution.MechanicalRevolution;
+import dev.mechanicalrevolution.client.gui.AdjustScreen;
 import dev.mechanicalrevolution.client.gui.ItemExplanations;
 import dev.mechanicalrevolution.client.gui.SettingsAccess;
+import dev.mechanicalrevolution.client.hud.EngineerHud;
+import dev.mechanicalrevolution.client.kinetic.ClientKinetics;
 import dev.mechanicalrevolution.client.render.BlockLayers;
+import dev.mechanicalrevolution.client.render.BlockRenderers;
+import dev.mechanicalrevolution.client.render.FluidRendering;
 import dev.mechanicalrevolution.config.ClientConfig;
 import dev.mechanicalrevolution.config.ConfigFile;
+import dev.mechanicalrevolution.network.ClientBridge;
 
 /** Entry point for everything a dedicated server does not need: graphics, texts and personal settings. */
 public final class MechanicalRevolutionClient implements ClientModInitializer {
@@ -24,8 +33,22 @@ public final class MechanicalRevolutionClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
 		BlockLayers.initialize();
+		FluidRendering.initialize();
 		ItemExplanations.initialize();
 		SettingsAccess.initialize();
+		ClientKinetics.initialize();
+		BlockRenderers.initialize();
+		EngineerHud.initialize();
+		ClientBridge.setHandlers(MechanicalRevolutionClient::openAdjustment, page -> {
+		});
+	}
+
+	private static void openAdjustment(BlockPos pos) {
+		Minecraft minecraft = Minecraft.getInstance();
+
+		if (minecraft.level != null) {
+			minecraft.setScreen(AdjustScreen.create(minecraft.level, pos));
+		}
 	}
 
 	public static ClientConfig config() {

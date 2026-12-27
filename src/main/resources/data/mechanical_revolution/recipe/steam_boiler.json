@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "P": "#c:plates/copper",
+    "B": "minecraft:brick",
+    "F": "minecraft:furnace"
+  },
+  "pattern": [
+    "PPP",
+    "P P",
+    "BFB"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mechanical_revolution:steam_boiler"
+  }
+}

@@ -4,24 +4,37 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.function.Function;
+import java.util.function.Supplier;
 
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 
 import dev.mechanicalrevolution.MechanicalRevolution;
 import dev.mechanicalrevolution.block.IndustrialLampBlock;
+import dev.mechanicalrevolution.block.MovingPartBlock;
+import dev.mechanicalrevolution.block.PowerCableBlock;
 import dev.mechanicalrevolution.block.SteelGrateBlock;
 import dev.mechanicalrevolution.block.SteelTrussBlock;
+import dev.mechanicalrevolution.block.kinetic.AngleGearboxBlock;
+import dev.mechanicalrevolution.block.kinetic.AxlePartBlock;
+import dev.mechanicalrevolution.block.kinetic.GearboxBlock;
+import dev.mechanicalrevolution.block.kinetic.KineticBlock;
+import dev.mechanicalrevolution.block.kinetic.MachineBlock;
+import dev.mechanicalrevolution.block.kinetic.RotationSensorBlock;
+import dev.mechanicalrevolution.block.kinetic.SwitchedAxleBlock;
+import dev.mechanicalrevolution.block.kinetic.WaterWheelBlock;
+import dev.mechanicalrevolution.kinetic.GearSize;
+import dev.mechanicalrevolution.mechanics.MechanicalSpec;
 
 /** All blocks together with their items. The order below is the order in the creative inventory. */
 public final class ModBlocks {
@@ -59,7 +72,94 @@ public final class ModBlocks {
 	public static final Block INDUSTRIAL_LAMP = register("industrial_lamp", IndustrialLampBlock::new,
 			sheet(MapColor.METAL).strength(1.0F, 3.0F).noOcclusion().lightLevel(IndustrialLampBlock::lightLevel));
 
+	// Rotation
+	private static final MechanicalSpec WOODEN = new MechanicalSpec(0.2, 0.4, 0.0, 256, 1500);
+
+	public static final Block WOODEN_SHAFT = axlePart("wooden_shaft", true, AxlePartBlock.Design.shaft(WOODEN));
+	public static final Block WOODEN_SMALL_COGWHEEL = gear("wooden_small_cogwheel", true, GearSize.SMALL);
+	public static final Block WOODEN_COGWHEEL = gear("wooden_cogwheel", true, GearSize.MEDIUM);
+	public static final Block WOODEN_LARGE_COGWHEEL = gear("wooden_large_cogwheel", true, GearSize.LARGE);
+	public static final Block STEEL_SHAFT = axlePart("steel_shaft", false,
+			AxlePartBlock.Design.shaft(KineticBlock.steel(0.4, 0.2)));
+	public static final Block STEEL_SMALL_COGWHEEL = gear("steel_small_cogwheel", false, GearSize.SMALL);
+	public static final Block STEEL_COGWHEEL = gear("steel_cogwheel", false, GearSize.MEDIUM);
+	public static final Block STEEL_LARGE_COGWHEEL = gear("steel_large_cogwheel", false, GearSize.LARGE);
+	public static final Block CHAIN_DRIVE = axlePart("chain_drive", false,
+			new AxlePartBlock.Design(KineticBlock.steel(0.8, 0.5), null, true, 8));
+	public static final Block FLYWHEEL = axlePart("flywheel", false,
+			new AxlePartBlock.Design(KineticBlock.steel(120, 0.8), null, false, 8));
+	public static final Block GEARBOX = register("gearbox",
+			properties -> new GearboxBlock(properties, () -> ModBlockEntities.AXLE_PART), machine());
+	public static final Block ANGLE_GEARBOX = register("angle_gearbox",
+			properties -> new AngleGearboxBlock(properties, () -> ModBlockEntities.AXLE_PART), machine());
+	public static final Block CLUTCH = switched("clutch", SwitchedAxleBlock.Kind.CLUTCH);
+	public static final Block REVERSER = switched("reverser", SwitchedAxleBlock.Kind.REVERSER);
+	public static final Block BRAKE = switched("brake", SwitchedAxleBlock.Kind.BRAKE);
+	public static final Block SPEED_CONTROLLER = machine("speed_controller", () -> ModBlockEntities.SPEED_CONTROLLER,
+			MachineBlock.Design.of(2.0, 1.5, MachineBlock.Axle.THROUGH));
+	public static final Block ROTATION_SENSOR = register("rotation_sensor", properties -> new RotationSensorBlock(properties,
+			() -> ModBlockEntities.ROTATION_SENSOR, MachineBlock.Design.of(0.5, 0.3, MachineBlock.Axle.THROUGH)), machine());
+
+	// Power
+	public static final Block HAND_CRANK = machine("hand_crank", () -> ModBlockEntities.HAND_CRANK,
+			MachineBlock.Design.of(0.5, 0.3, MachineBlock.Axle.BACK));
+	public static final Block WATER_WHEEL = register("water_wheel", properties -> new WaterWheelBlock(properties,
+			() -> ModBlockEntities.WATER_WHEEL), machine());
+	public static final Block WINDMILL = machine("windmill", () -> ModBlockEntities.WINDMILL,
+			MachineBlock.Design.of(60, 3.0, MachineBlock.Axle.BACK).upright());
+	public static final Block STEAM_BOILER = machine("steam_boiler", () -> ModBlockEntities.STEAM_BOILER,
+			MachineBlock.Design.of(1, 0, MachineBlock.Axle.NONE).upright());
+	public static final Block STEAM_ENGINE = machine("steam_engine", () -> ModBlockEntities.STEAM_ENGINE,
+			MachineBlock.Design.of(25, 4.0, MachineBlock.Axle.CROSS).upright());
+	public static final Block COMBUSTION_ENGINE = machine("combustion_engine", () -> ModBlockEntities.COMBUSTION_ENGINE,
+			MachineBlock.Design.of(3.0, 3.0, MachineBlock.Axle.FRONT));
+	public static final Block ELECTRIC_MOTOR = machine("electric_motor", () -> ModBlockEntities.ELECTRIC_MOTOR,
+			MachineBlock.Design.of(1.5, 0.5, MachineBlock.Axle.FRONT));
+	public static final Block GENERATOR = machine("generator", () -> ModBlockEntities.GENERATOR,
+			MachineBlock.Design.of(3.0, 1.0, MachineBlock.Axle.FRONT));
+	public static final Block ACCUMULATOR = machine("accumulator", () -> ModBlockEntities.ACCUMULATOR,
+			MachineBlock.Design.of(1, 0, MachineBlock.Axle.NONE).upright());
+	public static final Block POWER_CABLE = register("power_cable", PowerCableBlock::new,
+			sheet(MapColor.COLOR_BLACK).strength(0.6F, 3.0F).noOcclusion());
+	public static final Block CREATIVE_MOTOR = machine("creative_motor", () -> ModBlockEntities.CREATIVE_MOTOR,
+			MachineBlock.Design.of(1.0, 0.1, MachineBlock.Axle.THROUGH));
+
+	/** Holds the models of all moving parts. Has no item and never exists in a world. */
+	public static final Block MOVING_PART = registerWithoutItem("moving_part", MovingPartBlock::new,
+			BlockBehaviour.Properties.of().noOcclusion().noLootTable());
+
 	private ModBlocks() {
+	}
+
+	private static BlockBehaviour.Properties machine() {
+		return BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY).strength(3.0F, 6.0F).sound(SoundType.METAL)
+				.noOcclusion();
+	}
+
+	private static BlockBehaviour.Properties wooden() {
+		return BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(1.5F, 3.0F).sound(SoundType.WOOD).noOcclusion();
+	}
+
+	private static Block axlePart(String name, boolean wood, AxlePartBlock.Design design) {
+		return register(name, properties -> new AxlePartBlock(properties, () -> ModBlockEntities.AXLE_PART, design),
+				wood ? wooden() : machine());
+	}
+
+	private static Block gear(String name, boolean wood, GearSize size) {
+		// Bigger wheels are much heavier at the rim, so inertia grows with the fourth power of the radius.
+		double scale = Math.pow(size.radius() / 0.5, 3.5);
+		MechanicalSpec spec = wood ? new MechanicalSpec(0.3 * scale, 0.5 + 0.2 * size.radius(), 0.0, 256, 1500)
+				: KineticBlock.steel(0.6 * scale, 0.3 + 0.1 * size.radius());
+		return axlePart(name, wood, AxlePartBlock.Design.gear(spec, size));
+	}
+
+	private static Block switched(String name, SwitchedAxleBlock.Kind kind) {
+		return register(name, properties -> new SwitchedAxleBlock(properties, () -> ModBlockEntities.SWITCHED_AXLE, kind),
+				machine());
+	}
+
+	private static Block machine(String name, Supplier<BlockEntityType<?>> type, MachineBlock.Design design) {
+		return register(name, properties -> new MachineBlock(properties, type, design), machine());
 	}
 
 	private static BlockBehaviour.Properties ore(MapColor colour, SoundType sound, float hardness) {
@@ -86,11 +186,8 @@ public final class ModBlocks {
 
 	private static Block register(String name, Function<BlockBehaviour.Properties, Block> factory,
 			BlockBehaviour.Properties properties) {
-		Identifier id = MechanicalRevolution.id(name);
-		ResourceKey<Block> blockKey = ResourceKey.create(Registries.BLOCK, id);
-		Block block = Registry.register(BuiltInRegistries.BLOCK, blockKey, factory.apply(properties.setId(blockKey)));
-
-		ResourceKey<Item> itemKey = ResourceKey.create(Registries.ITEM, id);
+		Block block = registerWithoutItem(name, factory, properties);
+		ResourceKey<Item> itemKey = ResourceKey.create(Registries.ITEM, MechanicalRevolution.id(name));
 		Item.Properties itemProperties = new Item.Properties().setId(itemKey).useBlockDescriptionPrefix();
 		Registry.register(BuiltInRegistries.ITEM, itemKey, new BlockItem(block, itemProperties));
 
@@ -98,7 +195,13 @@ public final class ModBlocks {
 		return block;
 	}
 
-	/** All blocks of the mod. */
+	private static Block registerWithoutItem(String name, Function<BlockBehaviour.Properties, Block> factory,
+			BlockBehaviour.Properties properties) {
+		ResourceKey<Block> key = ResourceKey.create(Registries.BLOCK, MechanicalRevolution.id(name));
+		return Registry.register(BuiltInRegistries.BLOCK, key, factory.apply(properties.setId(key)));
+	}
+
+	/** All blocks of the mod that players can have as an item. */
 	public static List<Block> all() {
 		return Collections.unmodifiableList(ALL);
 	}

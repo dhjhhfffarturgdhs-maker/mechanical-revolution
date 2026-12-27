@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "P": "#c:plates/steel",
+    "I": "minecraft:piston",
+    "C": "mechanical_revolution:steel_casing",
+    "R": "mechanical_revolution:rivets",
+    "S": "mechanical_revolution:steel_shaft"
+  },
+  "pattern": [
+    "PIP",
+    "ICI",
+    "RSR"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mechanical_revolution:combustion_engine"
+  }
+}

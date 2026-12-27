@@ -1,5 +1,12 @@
 {
   "values": [
-    "mechanical_revolution:timber_casing"
+    "mechanical_revolution:timber_casing",
+    "mechanical_revolution:wooden_shaft",
+    "mechanical_revolution:wooden_small_cogwheel",
+    "mechanical_revolution:wooden_cogwheel",
+    "mechanical_revolution:wooden_large_cogwheel",
+    "mechanical_revolution:hand_crank",
+    "mechanical_revolution:water_wheel",
+    "mechanical_revolution:windmill"
   ]
 }

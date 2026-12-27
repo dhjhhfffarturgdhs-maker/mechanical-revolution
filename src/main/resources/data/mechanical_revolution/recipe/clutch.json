@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "R": "#c:dusts/redstone",
+    "S": "mechanical_revolution:steel_shaft",
+    "P": "mechanical_revolution:copper_coil",
+    "C": "mechanical_revolution:copper_casing"
+  },
+  "pattern": [
+    " R ",
+    "SCS",
+    " P "
+  ],
+  "result": {
+    "count": 1,
+    "id": "mechanical_revolution:clutch"
+  }
+}

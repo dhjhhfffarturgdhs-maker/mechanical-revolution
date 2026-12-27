@@ -193,6 +193,23 @@ public final class CombustionEngine implements TorqueSource {
 		return direction * available * Math.max(throttle, idleGovernor);
 	}
 
+	/** Torque in N·m with the throttle wide open, without looking at the direction. */
+	public double fullThrottleTorque(double omega) {
+		if (state != State.RUNNING) {
+			return 0.0;
+		}
+
+		double rpm = direction * RotationUnits.radPerSecondToRpm(omega);
+		return design.maxTorque() * design.fullThrottleShare(rpm) * airDensityRatio * conditionFactor();
+	}
+
+	/** Restores the state from a save file. */
+	public void restore(boolean running, double temperature, double health) {
+		this.temperature = Math.clamp(temperature, AMBIENT, SEIZING);
+		this.health = Math.clamp(health, 0.0, 1.0);
+		this.state = this.health <= 0.0 ? State.SEIZED : running ? State.RUNNING : State.OFF;
+	}
+
 	/** Damage and overheating both cost power. */
 	private double conditionFactor() {
 		double heat = Math.clamp((SEIZING - temperature) / (SEIZING - OVERHEATING), 0.0, 1.0);

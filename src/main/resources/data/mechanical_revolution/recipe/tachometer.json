@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "G": "#c:glass_panes",
+    "P": "#c:plates/brass",
+    "Q": "#c:gems/quartz",
+    "R": "#c:rods/wooden"
+  },
+  "pattern": [
+    " G ",
+    "PQP",
+    " R "
+  ],
+  "result": {
+    "count": 1,
+    "id": "mechanical_revolution:tachometer"
+  }
+}

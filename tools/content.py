@@ -3,7 +3,10 @@
 Every entry carries its Ukrainian and Russian texts, so nothing can be added without a translation.
 """
 
+import content_power
+
 NAMESPACE = "mechanical_revolution"
+PARTS = (content_power,)
 
 # id: (Ukrainian name, Russian name, Ukrainian explanation, Russian explanation)
 BLOCKS = {
@@ -158,6 +161,22 @@ INTERFACE = {
 }
 
 
+FLUIDS = {}
+CREATIVE_ONLY = set()
+USED_DIRECTLY = {"wrench"}
+SAME_IN_BOTH = {"Боксит", "Готово"}
+for part in PARTS:
+    USED_DIRECTLY |= getattr(part, "USED_DIRECTLY", set())
+    SAME_IN_BOTH |= getattr(part, "SAME_IN_BOTH", set())
+    FLUIDS |= getattr(part, "FLUIDS", {})
+    CREATIVE_ONLY |= getattr(part, "CREATIVE_ONLY", set())
+    BLOCKS |= part.BLOCKS
+    ITEMS |= part.ITEMS
+    for prefix, name in (("reading", "READINGS"), ("adjust", "ADJUST"), ("message", "MESSAGES"), ("subtitles", "SUBTITLES"),
+                         ("screen", "SCREENS")):
+        INTERFACE |= {f"{prefix}.{NAMESPACE}.{key}": texts for key, texts in getattr(part, name, {}).items()}
+
+
 def translations(language):
     """Complete language file. ``language`` is 0 for Ukrainian and 1 for Russian."""
     result = {}
@@ -165,6 +184,8 @@ def translations(language):
         for name, texts in entries.items():
             result[f"{kind}.{NAMESPACE}.{name}"] = texts[language]
             result[f"{kind}.{NAMESPACE}.{name}.description"] = texts[2 + language]
+    for name, texts in FLUIDS.items():
+        result[f"block.{NAMESPACE}.{name}"] = texts[language]
     for key, texts in INTERFACE.items():
         result[key] = texts[language]
     return result

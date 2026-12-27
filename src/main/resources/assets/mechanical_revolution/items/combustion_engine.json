@@ -1,0 +1,6 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "mechanical_revolution:block/combustion_engine_item"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "R": "#c:dusts/redstone",
+    "S": "mechanical_revolution:steel_shaft",
+    "Q": "#c:gems/quartz",
+    "C": "mechanical_revolution:steel_casing"
+  },
+  "pattern": [
+    " R ",
+    "SCS",
+    " Q "
+  ],
+  "result": {
+    "count": 1,
+    "id": "mechanical_revolution:rotation_sensor"
+  }
+}

@@ -51,6 +51,9 @@ public final class ModItems {
 	public static final Item STEEL_GEAR = register("steel_gear");
 	public static final Item COPPER_COIL = register("copper_coil");
 
+	public static final Item SAIL = register("sail");
+	public static final Item TACHOMETER = register("tachometer", Item::new, new Item.Properties().stacksTo(1));
+
 	private ModItems() {
 	}
 

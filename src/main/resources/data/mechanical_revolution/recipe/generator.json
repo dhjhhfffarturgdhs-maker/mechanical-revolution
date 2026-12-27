@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "K": "mechanical_revolution:copper_coil",
+    "B": "#c:plates/brass",
+    "C": "mechanical_revolution:steel_casing",
+    "S": "mechanical_revolution:steel_shaft"
+  },
+  "pattern": [
+    "KBK",
+    "KCK",
+    " S "
+  ],
+  "result": {
+    "count": 1,
+    "id": "mechanical_revolution:generator"
+  }
+}

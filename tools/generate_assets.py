@@ -8,13 +8,20 @@ content.py, pixelart.py or models.py.
 import json
 import pathlib
 import shutil
+import sys
 
 from PIL import Image
 
+import item_art
+import kinetic_models
+import machine_art
 import models
 import pixelart
-from content import BLOCKS, ITEMS, NAMESPACE, translations
+import recipes
+from content import BLOCKS, FLUIDS, ITEMS, NAMESPACE, translations
+from content import PARTS as CONTENT_PARTS
 
+PARTS = (kinetic_models,)
 RESOURCES = pathlib.Path(__file__).resolve().parent.parent / "src/main/resources"
 ASSETS = RESOURCES / "assets" / NAMESPACE
 DATA = RESOURCES / "data"
@@ -22,7 +29,9 @@ DATA = RESOURCES / "data"
 ORES = {"zinc_ore": ("stone", "zinc_ore", "raw_zinc"), "deepslate_zinc_ore": ("deepslate", "zinc_ore", "raw_zinc"),
         "bauxite_ore": ("stone", "bauxite_ore", "raw_bauxite")}
 CASINGS = ("timber", "copper", "steel", "brass")
-HANDHELD = ("forge_hammer", "wrench", "steel_rod")
+HANDHELD = ("forge_hammer", "wrench", "steel_rod", "tachometer")
+WOODEN = ("timber_casing", "wooden_shaft", "wooden_small_cogwheel", "wooden_cogwheel", "wooden_large_cogwheel", "hand_crank",
+          "water_wheel", "windmill")
 # metal name used by common tags -> our name
 METALS = {"zinc": "zinc", "brass": "brass", "steel": "steel", "duralumin": "duralumin", "aluminum": "aluminium"}
 
@@ -39,7 +48,7 @@ def write(path, content):
 # -------------------------------------------------------------------------------------------------- textures
 
 def write_textures():
-    for folder, sprites in (("block", pixelart.BLOCKS), ("item", pixelart.ITEMS)):
+    for folder, sprites in (("block", pixelart.BLOCKS | machine_art.BLOCKS), ("item", pixelart.ITEMS | item_art.ITEMS)):
         target = ASSETS / "textures" / folder
         target.mkdir(parents=True, exist_ok=True)
         for name, painter in sprites.items():
@@ -67,6 +76,8 @@ def block_models():
     result["steel_truss"] = models.truss(NAMESPACE)
     result["industrial_lamp_off"] = models.lamp(NAMESPACE, False)
     result["industrial_lamp_on"] = models.lamp(NAMESPACE, True)
+    for part in PARTS:
+        result |= part.block_models()
     return result
 
 
@@ -74,8 +85,33 @@ FACINGS = {"up": {}, "down": {"x": 180}, "north": {"x": 90}, "south": {"x": 90, 
            "east": {"x": 90, "y": 90}}
 
 
+# Models that look north, turned to every side.
+FRONTS = {"north": {}, "east": {"y": 90}, "south": {"y": 180}, "west": {"y": 270}, "up": {"x": 270}, "down": {"x": 90}}
+AXES = {"x": {"x": 90, "y": 90}, "y": {}, "z": {"x": 90}}
+
+
+def facing_state(models_by_property):
+    """Block state for a front in six directions. Keys are other properties such as ``powered=true``."""
+    variants = {}
+    for properties, name in models_by_property.items():
+        for front, turn in FRONTS.items():
+            key = ",".join(sorted(filter(None, (f"facing={front}", properties))))
+            variants[key] = {"model": own(f"block/{name}"), **turn}
+    return {"variants": variants}
+
+
+def cable_state(name):
+    core, arm = own(f"block/{name}_core"), own(f"block/{name}_arm")
+    return {"multipart": [{"apply": {"model": core}}] + [
+        {"when": {side: "true"}, "apply": {"model": arm, **turn}} for side, turn in FRONTS.items()]}
+
+
 def block_state(name):
     reference = own(f"block/{name}")
+    for part in PARTS:
+        state = part.block_state(name, facing_state, cable_state)
+        if state:
+            return state
     if name in ("steel_truss", "corrugated_steel"):
         return {"variants": {"axis=x": {"model": reference, "x": 90, "y": 90}, "axis=y": {"model": reference},
                              "axis=z": {"model": reference, "x": 90}}}
@@ -91,10 +127,17 @@ def write_models():
     for name, content in block_models().items():
         write(ASSETS / "models/block" / f"{name}.json", content)
     shown = {"steel_grate": "steel_grate_bottom", "industrial_lamp": "industrial_lamp_off"}
+    for part in PARTS:
+        shown |= part.ITEM_MODELS
+    write(ASSETS / "blockstates/moving_part.json", {"variants": {
+        f"part={name}": {"model": own(f"block/moving/{name}")} for part in PARTS for name in part.moving_parts()}})
     for name in BLOCKS:
         write(ASSETS / "blockstates" / f"{name}.json", block_state(name))
         write(ASSETS / "items" / f"{name}.json",
               {"model": {"type": "minecraft:model", "model": own(f"block/{shown.get(name, name)}")}})
+    for name in FLUIDS:
+        write(ASSETS / "models/block" / f"{name}.json", {"textures": {"particle": "minecraft:block/water_still"}})
+        write(ASSETS / "blockstates" / f"{name}.json", {"variants": {"": {"model": own(f"block/{name}")}}})
     for name in ITEMS:
         write(ASSETS / "models/item" / f"{name}.json",
               {"parent": f"minecraft:item/{'handheld' if name in HANDHELD else 'generated'}",
@@ -219,6 +262,7 @@ def define_recipes():
 
 def write_recipes():
     define_recipes()
+    recipes.power(sys.modules[__name__])
     for name, (recipe, unlocked_by) in RECIPES.items():
         write(DATA / NAMESPACE / "recipe" / f"{name}.json", recipe)
         write(DATA / NAMESPACE / "advancement/recipes" / f"{name}.json", {
@@ -238,9 +282,9 @@ def tag(kind, identifier, values):
 
 
 def write_tags():
-    pickaxe = [name for name in BLOCKS if name != "timber_casing"]
+    pickaxe = [name for name in BLOCKS if name not in WOODEN]
     tag("block", "minecraft:mineable/pickaxe", [own(name) for name in pickaxe])
-    tag("block", "minecraft:mineable/axe", [own("timber_casing")])
+    tag("block", "minecraft:mineable/axe", [own(name) for name in WOODEN])
     tag("block", "minecraft:needs_stone_tool", [own(name) for name in (
         *ORES, "raw_zinc_block", "raw_bauxite_block", "zinc_block", "brass_block", "duralumin_block")])
     tag("block", "minecraft:needs_iron_tool", [own("steel_block")])
@@ -254,7 +298,7 @@ def write_tags():
             "jack_o_lantern", "stonecutter", "loom", "repeater", "comparator"))])
     tag("block", own("wrench_pickup"), [own(name) for name in (
         *(f"{tier}_casing" for tier in CASINGS), "riveted_steel", "corrugated_steel", "hazard_block", "duralumin_panel",
-        "steel_grate", "steel_truss", "industrial_lamp")])
+        "steel_grate", "steel_truss", "industrial_lamp", *(name for part in CONTENT_PARTS for name in part.BLOCKS))])
 
     # Common tags let other mods use our materials and the other way round.
     for kind in ("block", "item"):

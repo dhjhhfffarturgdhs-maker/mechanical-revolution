@@ -9,7 +9,7 @@ import re
 import struct
 import sys
 
-from content import BLOCKS, INTERFACE, ITEMS, NAMESPACE
+from content import BLOCKS, CREATIVE_ONLY, FLUIDS, INTERFACE, ITEMS, NAMESPACE, SAME_IN_BOTH, USED_DIRECTLY
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 RESOURCES = ROOT / "src/main/resources"
@@ -19,9 +19,8 @@ JAVA = "\n".join(path.read_text(encoding="utf-8") for folder in ("src/main/java"
                  for path in sorted((ROOT / folder).rglob("*.java")))
 # Tags from Minecraft and the Fabric API that our recipes use.
 KNOWN_TAGS = {"minecraft:planks", "minecraft:logs", "minecraft:coals", "c:rods/wooden", "c:ingots/iron", "c:ingots/copper",
-              "c:dyes/yellow", "c:dyes/black", "c:glass_panes", "c:dusts/redstone"}
-# Words that really are the same in Ukrainian and Russian.
-SAME_IN_BOTH = {"Боксит", "Готово"}
+              "c:dyes/yellow", "c:dyes/black", "c:glass_panes", "c:dusts/redstone", "c:gems/quartz", "minecraft:wool",
+              "minecraft:wooden_slabs"}
 problems = []
 
 
@@ -45,10 +44,20 @@ def own(identifier):
 
 def check_registration():
     """Java code and content table have to agree."""
-    for name, table, file in (("blocks", BLOCKS, "ModBlocks"), ("items", ITEMS, "ModItems")):
-        source = (ROOT / f"src/main/java/dev/mechanicalrevolution/registry/{file}.java").read_text(encoding="utf-8")
-        registered = set(re.findall(r'= register(?:Forged)?\(\s*"(\w+)"', source))
-        check(registered == set(table), f"{name}: Java and content.py differ in {registered ^ set(table)}")
+    fluids = set(re.findall(r'= register\("(\w+)"\)', java("fluid/ModFluids")))
+    check(fluids == set(FLUIDS), f"liquids: Java and content.py differ in {fluids ^ set(FLUIDS)}")
+    buckets = {f"{name}_bucket" for name in FLUIDS}
+    for name, table, file in (("blocks", set(BLOCKS), "ModBlocks"), ("items", set(ITEMS) - buckets, "ModItems")):
+        # Every helper method takes the name of the block as its first argument.
+        registered = set(re.findall(r'public static final \w+ \w+ = \w+\(\s*"(\w+)"', java(f"registry/{file}"))) - {"moving_part"}
+        check(registered == table, f"{name}: Java and content.py differ in {registered ^ table}")
+    parts = {name.lower() for name in re.findall(r"\b[A-Z][A-Z_]+\b", re.search(r"enum Part[^{]*\{([^;]*);", java("block/MovingPartBlock"))[1])}
+    drawn = {path.stem for path in (ASSETS / "models/block/moving").glob("*.json")}
+    check(parts == drawn, f"moving parts: Java and models differ in {parts ^ drawn}")
+
+
+def java(name):
+    return (ROOT / f"src/main/java/dev/mechanicalrevolution/{name}.java").read_text(encoding="utf-8")
 
 
 def check_models():
@@ -80,13 +89,17 @@ def check_models():
         size = struct.unpack(">II", path.read_bytes()[16:24])
         check(size == (16, 16), f"texture {name} is {size}")
 
-    for name in BLOCKS:
+    shown = set()
+    for name in (*BLOCKS, *FLUIDS, "moving_part"):
         state = load(ASSETS / "blockstates" / f"{name}.json")
-        for variant in state.get("variants", {}).values():
+        for variant in (*state.get("variants", {}).values(), *(part["apply"] for part in state.get("multipart", []))):
             check(own(variant["model"]) in models, f"block state {name}: model {variant['model']} is missing")
+            shown.add(own(variant["model"]))
     for name in (*BLOCKS, *ITEMS):
         reference = load(ASSETS / "items" / f"{name}.json").get("model", {}).get("model", "")
         check(own(reference) in models, f"item {name}: model {reference} is missing")
+        shown.add(own(reference))
+    check(set(models) == shown, f"models that are never shown: {set(models) - shown}")
 
 
 def check_languages():
@@ -99,7 +112,7 @@ def check_languages():
             if key.startswith(names):
                 continue  # Languages are always shown in their own spelling.
             check(not set(text.lower()) & set(foreign), f"{code}: {key} contains letters of the other language: {text}")
-            check(not re.search(r"[A-Za-z]", text), f"{code}: {key} contains Latin letters: {text}")
+            check(not re.search(r"[A-Za-z]", re.sub(r"%(\d\$)?s", "", text)), f"{code}: {key} contains Latin letters: {text}")
 
     for key, text in ukrainian.items():
         # A copied line often has no telltale letters, but it is identical in both files.
@@ -109,7 +122,12 @@ def check_languages():
     for prefix in ("message", "itemGroup", "key"):
         for suffix in re.findall(rf'"{prefix}\." \+ MechanicalRevolution\.MOD_ID \+ "([\w.]+)"', JAVA):
             check(any(key.startswith(f"{prefix}.{NAMESPACE}{suffix}") for key in ukrainian), f"no text for {prefix}…{suffix}")
-    for suffix in re.findall(r'KEY \+ "([\w.]+)"', JAVA):
+    for prefix, pattern in (("reading", r'lines\.accept\("(\w+)"'), ("adjust", r'valueName\(\) \{\s*return "(\w+)"')):
+        for name in re.findall(pattern, JAVA):
+            check(any(key.startswith(f"{prefix}.{NAMESPACE}.{name}") for key in ukrainian), f"no text for {prefix} {name}")
+    for key, text in ukrainian.items():
+        check(text.count("%s") == russian.get(key, "").count("%s"), f"{key}: the languages use different placeholders")
+    for suffix in re.findall(r'KEY \+ "(\.[\w.]+)"', JAVA):
         check(any(key.startswith(f"screen.{NAMESPACE}.settings{suffix}") for key in ukrainian), f"no text for settings{suffix}")
     check(set(INTERFACE) <= set(ukrainian), "interface texts are missing, run generate_assets.py")
     for key in (*(f"block.{NAMESPACE}.{name}" for name in BLOCKS), *(f"item.{NAMESPACE}.{name}" for name in ITEMS)):
@@ -180,12 +198,13 @@ def check_recipes():
                     else ingredient in available or not own(ingredient) for ingredient in ingredients):
                 available.add(result)
                 changed = True
-    check(available == everything, f"impossible to obtain: {everything - available}")
+    impossible = everything - available - {f"{NAMESPACE}:{name}" for name in CREATIVE_ONLY}
+    check(not impossible, f"impossible to obtain: {impossible}")
 
     # Parts nobody needs are clutter.
     needed = {item for ingredients, _ in recipes for ingredient in ingredients
               for item in (members(ingredient[1:]) if ingredient.startswith("#") else {ingredient})}
-    unused = {f"{NAMESPACE}:{name}" for name in ITEMS} - needed - {f"{NAMESPACE}:wrench"}
+    unused = {f"{NAMESPACE}:{name}" for name in ITEMS} - needed - {f"{NAMESPACE}:{name}" for name in USED_DIRECTLY}
     check(not unused, f"items without any use: {unused}")
 
 

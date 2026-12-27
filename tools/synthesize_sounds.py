@@ -62,7 +62,115 @@ def clang(seed):
     return result
 
 
-SOUNDS = {"item.wrench.use": ("item/wrench", ratchet, 3), "item.forge_hammer.strike": ("item/forge_hammer", clang, 3)}
+def band(length, low, high, random):
+    """Noise that only contains frequencies between two limits."""
+    size = int(RATE * length)
+    spectrum = np.fft.rfft(random.normal(0, 1, size))
+    frequency = np.fft.rfftfreq(size, 1 / RATE)
+    spectrum *= np.exp(-(np.maximum(0, low - frequency) / (0.25 * low + 1)) ** 2 - (np.maximum(0, frequency - high) / (0.25 * high)) ** 2)
+    sound = np.fft.irfft(spectrum, size)
+    return sound / np.abs(sound).max()
+
+
+def swell(size, attack, release):
+    """Volume curve that fades in and out."""
+    curve = np.ones(size)
+    up, down = int(attack * RATE), int(release * RATE)
+    curve[:up] = np.linspace(0, 1, up) ** 1.5
+    curve[-down:] = np.linspace(1, 0, down) ** 1.5
+    return curve
+
+
+def snap(seed):
+    random = np.random.default_rng(200 + seed)
+    result = np.zeros(int(RATE * 0.6))
+    mix(result, knock(0.08, 0.008, random), 0.0, 1.0)
+    mix(result, ring(0.5, [(870, 0.4, 0.09), (1430, 0.3, 0.06), (2750, 0.2, 0.03)], random), 0.004, 0.7)
+    for _ in range(5):
+        mix(result, ring(0.08, [(random.uniform(1500, 4200), 0.4, 0.012)], random), random.uniform(0.08, 0.4), random.uniform(0.2, 0.6))
+    return result
+
+
+def overload(seed):
+    random = np.random.default_rng(300 + seed)
+    time = np.arange(int(RATE * 0.9)) / RATE
+    pitch = 210 * np.exp(-time * 1.7) + 45
+    phase = 2 * np.pi * np.cumsum(pitch) / RATE
+    result = (np.sin(phase) + 0.5 * np.sin(2.02 * phase) + 0.3 * np.sign(np.sin(phase * 0.5))) * np.exp(-time / 0.45) * 0.5
+    mix(result, ring(0.3, [(180, 0.8, 0.05), (420, 0.4, 0.04)], random), 0.0, 1.0)
+    mix(result, knock(0.05, 0.01, random, smooth=4), 0.0, 0.7)
+    return result
+
+
+def steam(seed):
+    random = np.random.default_rng(400 + seed)
+    sound = band(1.1, 1800, 9000, random)
+    return sound * swell(sound.size, 0.08, 0.7)
+
+
+def chuff(seed):
+    random = np.random.default_rng(500 + seed)
+    sound = band(0.32, 180, 2600, random)
+    time = np.arange(sound.size) / RATE
+    result = sound * np.exp(-time / 0.07) * swell(sound.size, 0.012, 0.1)
+    mix(result, ring(0.2, [(75, 0.7, 0.05)], random), 0.0, 0.6)
+    return result
+
+
+def engine(seed):
+    random = np.random.default_rng(600 + seed)
+    result = np.zeros(int(RATE * 0.36))
+    for stroke in range(6):
+        start = stroke * 0.05 + random.uniform(0, 0.003)
+        mix(result, ring(0.07, [(82, 0.9, 0.018), (164, 0.5, 0.012), (331, 0.25, 0.008)], random), start, random.uniform(0.8, 1.0))
+        mix(result, band(0.04, 200, 1800, random) * np.exp(-np.arange(int(RATE * 0.04)) / RATE / 0.01), start, 0.35)
+    return result * swell(result.size, 0.01, 0.05)
+
+
+def strike(seed):
+    random = np.random.default_rng(700 + seed)
+    result = np.zeros(int(RATE * 0.7))
+    mix(result, ring(0.5, [(62, 1.0, 0.09), (118, 0.6, 0.06), (247, 0.35, 0.05)], random), 0.0, 1.2)
+    mix(result, ring(0.6, [(690, 0.25, 0.10), (1330, 0.16, 0.07), (2210, 0.1, 0.04)], random), 0.004, 0.6)
+    mix(result, knock(0.05, 0.007, random, smooth=5), 0.0, 0.7)
+    return result
+
+
+def grind(seed):
+    random = np.random.default_rng(800 + seed)
+    sound = band(0.8, 90, 900, random) + 0.4 * band(0.8, 1500, 3200, random)
+    time = np.arange(sound.size) / RATE
+    rumble = 0.65 + 0.35 * np.sin(2 * np.pi * 17 * time + seed)
+    result = sound * rumble
+    for _ in range(9):
+        mix(result, knock(0.03, 0.004, random, smooth=6), random.uniform(0, 0.7), random.uniform(0.2, 0.5))
+    return result * swell(result.size, 0.1, 0.2)
+
+
+def saw(seed):
+    random = np.random.default_rng(900 + seed)
+    sound = band(0.7, 900, 5200, random)
+    time = np.arange(sound.size) / RATE
+    teeth = 0.55 + 0.45 * np.sign(np.sin(2 * np.pi * (118 + 9 * seed) * time))
+    whine = 0.3 * np.sin(2 * np.pi * 1180 * time) + 0.2 * np.sin(2 * np.pi * 2350 * time)
+    return (sound * teeth + whine) * swell(sound.size, 0.06, 0.15)
+
+
+def clunk(seed):
+    random = np.random.default_rng(1000 + seed)
+    result = np.zeros(int(RATE * 0.3))
+    mix(result, ring(0.2, [(210, 0.8, 0.025), (540, 0.4, 0.02), (1180, 0.2, 0.012)], random), 0.0)
+    mix(result, knock(0.02, 0.003, random, smooth=3), 0.0, 0.5)
+    mix(result, ring(0.1, [(330, 0.4, 0.015), (890, 0.2, 0.01)], random), 0.09, 0.5)
+    return result
+
+
+SOUNDS = {"item.wrench.use": ("item/wrench", ratchet, 3), "item.forge_hammer.strike": ("item/forge_hammer", clang, 3),
+          "block.part.break": ("block/part_break", snap, 2), "block.network.overload": ("block/overload", overload, 1),
+          "block.boiler.steam": ("block/steam", steam, 2), "block.steam_engine.stroke": ("block/chuff", chuff, 3),
+          "block.engine.run": ("block/engine", engine, 3), "block.press.strike": ("block/press", strike, 3),
+          "block.machine.grind": ("block/grind", grind, 3), "block.saw.cut": ("block/saw", saw, 3),
+          "block.machine.clunk": ("block/clunk", clunk, 3)}
 
 
 def main():

@@ -17,8 +17,10 @@ import java.util.Objects;
  * @param target   id of the neighbour
  * @param coupling how the rotation is passed on
  * @param gain     connection speed per unit of the part's own speed; negative when the part reverses it
+ * @param kind     what this side offers, for example a gear of a certain size and axis
+ * @param partner  the kind the other side has to offer
  */
-public record MechanicalPort(long target, Coupling coupling, double gain) {
+public record MechanicalPort(long target, Coupling coupling, double gain, int kind, int partner) {
 	public MechanicalPort {
 		Objects.requireNonNull(coupling, "coupling");
 
@@ -27,18 +29,23 @@ public record MechanicalPort(long target, Coupling coupling, double gain) {
 		}
 	}
 
+	/** Whether two ports that point at each other can be joined. */
+	public boolean fits(MechanicalPort other) {
+		return coupling == other.coupling && kind == other.partner && partner == other.kind;
+	}
+
 	/** An axle connection that turns at the part's own speed. */
 	public static MechanicalPort shaft(long target) {
-		return new MechanicalPort(target, Coupling.SHAFT, 1.0);
+		return new MechanicalPort(target, Coupling.SHAFT, 1.0, 0, 0);
 	}
 
 	/** An axle connection behind a gear stage. */
 	public static MechanicalPort shaft(long target, double ratio) {
-		return new MechanicalPort(target, Coupling.SHAFT, ratio);
+		return new MechanicalPort(target, Coupling.SHAFT, ratio, 0, 0);
 	}
 
 	/** Meshing teeth on a gear with the given pitch radius in blocks. */
 	public static MechanicalPort mesh(long target, double pitchRadius) {
-		return new MechanicalPort(target, Coupling.MESH, pitchRadius);
+		return new MechanicalPort(target, Coupling.MESH, pitchRadius, 0, 0);
 	}
 }

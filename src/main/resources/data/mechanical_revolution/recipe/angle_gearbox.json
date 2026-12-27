@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "G": "mechanical_revolution:steel_gear",
+    "S": "mechanical_revolution:steel_shaft",
+    "C": "mechanical_revolution:copper_casing"
+  },
+  "pattern": [
+    "GSG",
+    "SCS",
+    "GSG"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mechanical_revolution:angle_gearbox"
+  }
+}

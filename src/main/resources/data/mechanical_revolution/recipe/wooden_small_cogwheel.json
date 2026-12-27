@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "mechanical_revolution:wooden_gear",
+    "mechanical_revolution:wooden_shaft"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mechanical_revolution:wooden_small_cogwheel"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "N": "#c:nuggets/steel",
+    "C": "mechanical_revolution:steel_small_cogwheel"
+  },
+  "pattern": [
+    "NNN",
+    "NCN",
+    "NNN"
+  ],
+  "result": {
+    "count": 2,
+    "id": "mechanical_revolution:chain_drive"
+  }
+}

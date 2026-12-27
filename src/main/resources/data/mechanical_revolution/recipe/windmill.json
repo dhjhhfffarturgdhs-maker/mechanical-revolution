@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "G": "mechanical_revolution:wooden_gear",
+    "P": "#minecraft:planks",
+    "C": "mechanical_revolution:timber_casing",
+    "S": "mechanical_revolution:wooden_shaft"
+  },
+  "pattern": [
+    " G ",
+    "PCP",
+    "PSP"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mechanical_revolution:windmill"
+  }
+}
