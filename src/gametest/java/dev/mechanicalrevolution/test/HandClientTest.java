@@ -30,6 +30,9 @@ public class HandClientTest implements FabricClientGameTest {
 		try (TestSingleplayerContext world = context.worldBuilder().create()) {
 			world.getClientWorld().waitForChunksRender();
 			Stage.prepare(context, world.getServer(), "creative");
+			// Close enough to reach the ground in front of him, but not in the way of a block.
+			world.getServer().runCommand("tp @a 0.5 -60 0.5 0 -60");
+			context.waitTicks(10);
 			useItems(context, world.getServer());
 			setUpBlocks(context, world.getServer());
 		}
@@ -43,8 +46,6 @@ public class HandClientTest implements FabricClientGameTest {
 	/** Uses every item in the air and on the ground and presses all buttons of the windows that open. */
 	private static void useItems(ClientGameTestContext context, TestServerContext server) {
 		List<String> opened = new ArrayList<>();
-		context.runOnClient(minecraft -> minecraft.player.setXRot(-60));
-
 		for (Item item : ModItems.all()) {
 			String name = BuiltInRegistries.ITEM.getKey(item).getPath();
 			hold(context, server, item);
@@ -95,7 +96,6 @@ public class HandClientTest implements FabricClientGameTest {
 			Stage.check(server.computeOnServer(running -> running.overworld().getBlockState(place).isAir()), name + " cannot be broken");
 		}
 
-		System.out.println("Blocks that do not stand on the ground: " + refused);
 		Stage.check(refused.isEmpty(), "these blocks could not be set up: " + refused);
 	}
 }
