@@ -20,6 +20,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Property;
 
@@ -54,7 +55,8 @@ public class GuideGameTest {
 
 			for (JsonElement element : scenes.getAsJsonObject(name).getAsJsonArray("blocks")) {
 				JsonArray entry = element.getAsJsonArray();
-				Block block = BuiltInRegistries.BLOCK.getValue(Identifier.parse(entry.get(3).getAsString()));
+				String kind = entry.get(3).getAsString();
+				Block block = kind.equals("~water") ? Blocks.WATER : BuiltInRegistries.BLOCK.getValue(Identifier.parse(kind));
 				// The test has no power station, but the creative motor turns the same way.
 				BlockState state = (block == ModBlocks.ELECTRIC_MOTOR ? ModBlocks.CREATIVE_MOTOR : block).defaultBlockState();
 

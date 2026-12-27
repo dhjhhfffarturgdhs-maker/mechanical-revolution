@@ -20,6 +20,7 @@ import net.fabricmc.fabric.api.transfer.v1.item.ItemStorage;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
 import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
 import net.fabricmc.fabric.api.transfer.v1.storage.StorageUtil;
+import net.fabricmc.fabric.api.transfer.v1.storage.StorageView;
 import net.fabricmc.fabric.api.transfer.v1.transaction.Transaction;
 
 import dev.mechanicalrevolution.blockentity.ClientTicking;
@@ -191,9 +192,25 @@ public class ArmBlockEntity extends KineticBlockEntity
 			} else {
 				Storage<ItemVariant> storage = storage(level, point);
 
-				if (storage != null && StorageUtil.findExtractableResource(storage, item -> hasTargetFor(level, item.toStack()), null) != null) {
+				if (storage != null && findGoods(level, storage) != null) {
 					return point;
 				}
+			}
+		}
+
+		return null;
+	}
+
+	/**
+	 * The first thing in a storage that can be taken out and that a target wants. Fabric has a helper for this, but it keeps a
+	 * transaction open while it asks, and then the targets could not be tried out.
+	 */
+	private @Nullable ItemVariant findGoods(ServerLevel level, Storage<ItemVariant> storage) {
+		for (StorageView<ItemVariant> slot : storage.nonEmptyViews()) {
+			ItemVariant item = slot.getResource();
+
+			if (hasTargetFor(level, item.toStack()) && StorageUtil.simulateExtract(slot, item, 1, null) > 0) {
+				return item;
 			}
 		}
 
@@ -227,7 +244,7 @@ public class ArmBlockEntity extends KineticBlockEntity
 			return ItemStack.EMPTY;
 		}
 
-		ItemVariant item = StorageUtil.findExtractableResource(storage, candidate -> hasTargetFor(level, candidate.toStack()), null);
+		ItemVariant item = findGoods(level, storage);
 
 		if (item == null) {
 			return ItemStack.EMPTY;
