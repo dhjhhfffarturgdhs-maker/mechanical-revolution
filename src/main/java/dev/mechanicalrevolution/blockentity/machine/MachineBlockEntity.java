@@ -71,7 +71,7 @@ public abstract class MachineBlockEntity extends KineticBlockEntity
 		@Override
 		public int get(int index) {
 			return switch (index) {
-				case 0 -> (int) Math.round(1000 * Math.clamp(progress, 0.0, 1.0));
+				case 0 -> (int) Math.round(1000 * Math.clamp(shownProgress(), 0.0, 1.0));
 				case 1 -> busy ? 1 : 0;
 				case 2 -> mode;
 				default -> (int) Math.round(1000 * fuelLeft());
@@ -114,6 +114,11 @@ public abstract class MachineBlockEntity extends KineticBlockEntity
 	/** Torque in N·m that is needed while there is work. */
 	protected double workingTorque() {
 		return kind.torque();
+	}
+
+	/** What the arrow in the window shows, from 0 to 1. */
+	protected double shownProgress() {
+		return progress;
 	}
 
 	protected double fuelLeft() {
@@ -178,6 +183,7 @@ public abstract class MachineBlockEntity extends KineticBlockEntity
 			case CRUSHER -> new ItemStack(Items.RAW_IRON);
 			case GRINDER -> new ItemStack(Items.IRON_SWORD);
 			case DEPLOYER -> new ItemStack(Items.STONE);
+			case FILLER -> new ItemStack(Items.BUCKET);
 			default -> ItemStack.EMPTY;
 		};
 

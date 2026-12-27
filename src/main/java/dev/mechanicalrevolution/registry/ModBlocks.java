@@ -48,6 +48,7 @@ import dev.mechanicalrevolution.block.kinetic.GearboxBlock;
 import dev.mechanicalrevolution.block.kinetic.KineticBlock;
 import dev.mechanicalrevolution.block.kinetic.MachineBlock;
 import dev.mechanicalrevolution.block.kinetic.RotationSensorBlock;
+import dev.mechanicalrevolution.block.kinetic.SequencerBlock;
 import dev.mechanicalrevolution.block.kinetic.SwitchedAxleBlock;
 import dev.mechanicalrevolution.block.kinetic.WaterWheelBlock;
 import dev.mechanicalrevolution.block.logistics.ChuteBlock;
@@ -59,6 +60,7 @@ import dev.mechanicalrevolution.block.logistics.TransferBlock;
 import dev.mechanicalrevolution.block.motion.LiftCallerBlock;
 import dev.mechanicalrevolution.block.motion.MoverBlock;
 import dev.mechanicalrevolution.block.rail.StationBlock;
+import dev.mechanicalrevolution.block.redstone.ContentSensorBlock;
 import dev.mechanicalrevolution.block.redstone.DisplayBoardBlock;
 import dev.mechanicalrevolution.block.redstone.RadioLinkBlock;
 import dev.mechanicalrevolution.block.redstone.SmoothLeverBlock;
@@ -129,6 +131,8 @@ public final class ModBlocks {
 	public static final Block BRAKE = switched("brake", SwitchedAxleBlock.Kind.BRAKE);
 	public static final Block SPEED_CONTROLLER = machine("speed_controller", () -> ModBlockEntities.SPEED_CONTROLLER,
 			MachineBlock.Design.of(2.0, 1.5, MachineBlock.Axle.THROUGH));
+	public static final Block SEQUENCER = register("sequencer", properties -> new SequencerBlock(properties, () -> ModBlockEntities.SEQUENCER,
+			MachineBlock.Design.of(1.5, 0.6, MachineBlock.Axle.THROUGH)), machine());
 	public static final Block ROTATION_SENSOR = register("rotation_sensor", properties -> new RotationSensorBlock(properties,
 			() -> ModBlockEntities.ROTATION_SENSOR, MachineBlock.Design.of(0.5, 0.3, MachineBlock.Axle.THROUGH)), machine());
 
@@ -166,6 +170,7 @@ public final class ModBlocks {
 	public static final Block CENTRIFUGE = crossMachine("centrifuge", () -> ModBlockEntities.CENTRIFUGE);
 	public static final Block METAL_FORMER = crossMachine("metal_former", () -> ModBlockEntities.METAL_FORMER);
 	public static final Block INDUSTRIAL_GRINDER = crossMachine("industrial_grinder", () -> ModBlockEntities.INDUSTRIAL_GRINDER);
+	public static final Block FILLER = crossMachine("filler", () -> ModBlockEntities.FILLER);
 	public static final Block MECHANICAL_CRAFTER = crossMachine("mechanical_crafter", () -> ModBlockEntities.MECHANICAL_CRAFTER);
 	public static final Block DRILL = machine("drill", () -> ModBlockEntities.DRILL,
 			MachineBlock.Design.of(3, 1.0, MachineBlock.Axle.BACK));
@@ -173,6 +178,8 @@ public final class ModBlocks {
 			MachineBlock.Design.of(4, 1.0, MachineBlock.Axle.CROSS).upright());
 	public static final Block DEPLOYER = machine("deployer", () -> ModBlockEntities.DEPLOYER,
 			MachineBlock.Design.of(2, 0.8, MachineBlock.Axle.BACK));
+	public static final Block BUILDER = machine("builder", () -> ModBlockEntities.BUILDER,
+			MachineBlock.Design.of(3, 1.0, MachineBlock.Axle.CROSS).upright().withAnimation());
 	public static final Block FAN = machine("fan", () -> ModBlockEntities.FAN,
 			MachineBlock.Design.of(4, 0.5, MachineBlock.Axle.BACK).withAnimation());
 
@@ -181,6 +188,7 @@ public final class ModBlocks {
 			() -> ModBlockEntities.RADIO_LINK), device());
 	public static final Block TIMER_RELAY = register("timer_relay", TimerRelayBlock::new, device());
 	public static final Block TOGGLE_LATCH = register("toggle_latch", ToggleLatchBlock::new, device());
+	public static final Block CONTENT_SENSOR = register("content_sensor", ContentSensorBlock::new, device());
 	public static final Block SMOOTH_LEVER = register("smooth_lever", properties -> new SmoothLeverBlock(properties,
 			() -> ModBlockEntities.SHOWN), device());
 	public static final Block DISPLAY_BOARD = register("display_board", properties -> new DisplayBoardBlock(properties,

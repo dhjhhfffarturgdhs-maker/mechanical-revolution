@@ -6,6 +6,7 @@ import java.util.function.Supplier;
 import java.util.function.ToDoubleFunction;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.InteractionHand;
 
 import dev.mechanicalrevolution.blockentity.KineticBlockEntity;
 
@@ -19,6 +20,8 @@ public final class ClientBridge {
 	private static ToDoubleFunction<KineticBlockEntity> speed = block -> 0.0;
 
 	private static BooleanSupplier welding = () -> false;
+	private static Consumer<InteractionHand> timetable = hand -> {
+	};
 
 	/**
 	 * How much a player wants to hear and see of machines, from 0 to 1.
@@ -63,6 +66,15 @@ public final class ClientBridge {
 	/** Whether the outlines of welds have to be shown. */
 	public static boolean isWelding() {
 		return welding.getAsBoolean();
+	}
+
+	/** Tells common code how to show the timetable in a hand. */
+	public static void setTimetableHandler(Consumer<InteractionHand> open) {
+		timetable = open;
+	}
+
+	public static void openTimetable(InteractionHand hand) {
+		timetable.accept(hand);
 	}
 
 	public static void openAdjustment(BlockPos pos) {

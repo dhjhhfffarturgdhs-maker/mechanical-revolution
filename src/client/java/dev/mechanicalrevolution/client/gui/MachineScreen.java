@@ -12,12 +12,14 @@ import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.item.ItemStack;
 
 import net.fabricmc.fabric.api.transfer.v1.client.fluid.FluidVariantRendering;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidConstants;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariantAttributes;
 
 import dev.mechanicalrevolution.MechanicalRevolution;
+import dev.mechanicalrevolution.blockentity.machine.BuilderBlockEntity;
 import dev.mechanicalrevolution.blockentity.machine.FluidTank;
 import dev.mechanicalrevolution.blockentity.machine.MachineBlockEntity;
 import dev.mechanicalrevolution.client.kinetic.ClientKinetics;
@@ -36,6 +38,10 @@ public final class MachineScreen extends AbstractContainerScreen<MachineMenu> {
 	private static final int TANK_Y = 20;
 	private static final int STATUS_Y = 82;
 	private static final int GLOWING = 0xFFD4651A;
+	/** The building machine has room for its readings on the right. */
+	private static final int BUILDER_X = 102;
+	private static final int BUILDER_WIDTH = 66;
+	private static final int LACKING_Y = 38;
 
 	private final Inventory inventory;
 	private @Nullable Button modeButton;
@@ -55,13 +61,16 @@ public final class MachineScreen extends AbstractContainerScreen<MachineMenu> {
 		modeButton = null;
 
 		if (menu.kind().hasModes()) {
+			boolean builder = menu.kind() == MachineKind.BUILDER;
 			modeButton = addRenderableWidget(Button.builder(modeName(), button -> minecraft.gameMode.handleInventoryButtonClick(
-					menu.containerId, MachineMenu.SWITCH_MODE)).bounds(leftPos + 122, topPos + 38, 48, 18).build());
+					menu.containerId, MachineMenu.SWITCH_MODE)).bounds(leftPos + (builder ? BUILDER_X : 122), topPos + (builder ? 58 : 38), builder ? BUILDER_WIDTH : 48,
+					builder ? 16 : 18).build());
 		}
 	}
 
 	private Component modeName() {
-		return Component.translatable(KEY + (menu.mode() == 0 ? "mode_use" : "mode_hit"));
+		boolean first = menu.mode() == 0;
+		return Component.translatable(KEY + (menu.kind() == MachineKind.BUILDER ? first ? "mode_shown" : "mode_hidden" : first ? "mode_use" : "mode_hit"));
 	}
 
 	private void sprite(GuiGraphics graphics, int x, int y, int u, int v, int width, int height) {
@@ -89,12 +98,17 @@ public final class MachineScreen extends AbstractContainerScreen<MachineMenu> {
 	private void renderProgress(GuiGraphics graphics) {
 		MachineKind kind = menu.kind();
 
+		if (kind == MachineKind.BUILDER) {
+			Panels.bar(graphics, leftPos + BUILDER_X, topPos + 31, BUILDER_WIDTH, 3, menu.progress(), Panels.BRASS);
+			return;
+		}
+
 		if (kind == MachineKind.FAN || kind == MachineKind.PUMP) {
 			return;
 		}
 
-		int x = leftPos + (kind == MachineKind.CRAFTER ? 123 : kind.recipeType() != null ? 84 : 26);
-		int y = topPos + (kind.fuelSlot() >= 0 ? 22 : kind.recipeType() != null || kind == MachineKind.CRAFTER ? 39 : 60);
+		int x = leftPos + (kind == MachineKind.CRAFTER ? 123 : kind.hasPath() ? 84 : 26);
+		int y = topPos + (kind.fuelSlot() >= 0 ? 22 : kind.hasPath() ? 39 : 60);
 		sprite(graphics, x, y, 104, SLOT_V, ARROW_WIDTH, 16);
 		sprite(graphics, x, y, 128, SLOT_V, (int) Math.round(ARROW_WIDTH * menu.progress()), 16);
 	}
@@ -143,7 +157,22 @@ public final class MachineScreen extends AbstractContainerScreen<MachineMenu> {
 		Component torque = Component.translatable(KEY + "torque", String.format(Locale.ROOT, "%.0f", menu.kind().torque()));
 		graphics.drawString(font, torque, 164 - font.width(torque), STATUS_Y + 4, Panels.WHITE);
 		String state = rpm < 8 ? "too_slow" : menu.isBusy() ? "busy" : "idle";
-		graphics.drawString(font, Component.translatable(KEY + state), 12, STATUS_Y + 15, Panels.GREY);
+		Component text = Component.translatable(KEY + state);
+
+		if (machine instanceof BuilderBlockEntity builder) {
+			graphics.drawString(font, builder.built() + " / " + builder.total(), BUILDER_X, 20, Panels.WHITE);
+			text = rpm < 8 ? text : Component.translatable("reading." + MechanicalRevolution.MOD_ID + "." + builder.status().key());
+			int x = BUILDER_X;
+
+			for (BuilderBlockEntity.Lack lack : builder.lacking()) {
+				ItemStack stack = new ItemStack(lack.item());
+				graphics.renderItem(stack, x, LACKING_Y);
+				graphics.renderItemDecorations(font, stack, x, LACKING_Y, Integer.toString(lack.amount()));
+				x += 20;
+			}
+		}
+
+		graphics.drawString(font, text, 12, STATUS_Y + 15, Panels.GREY);
 		Panels.bar(graphics, 12, STATUS_Y + 27, 152, 3, stress, Panels.loadColor(stress));
 	}
 
@@ -164,6 +193,16 @@ public final class MachineScreen extends AbstractContainerScreen<MachineMenu> {
 				Component amount = Component.translatable(KEY + "buckets",
 						String.format(Locale.ROOT, "%.2f", (double) tank.amount / FluidConstants.BUCKET));
 				graphics.setComponentTooltipForNextFrame(font, List.of(name, amount), mouseX, mouseY);
+			}
+		}
+
+		if (menu.machine(inventory.player) instanceof BuilderBlockEntity builder && mouseY >= topPos + LACKING_Y && mouseY < topPos + LACKING_Y + 16) {
+			int index = Math.floorDiv(mouseX - leftPos - BUILDER_X, 20);
+
+			if (index >= 0 && index < builder.lacking().size()) {
+				BuilderBlockEntity.Lack lack = builder.lacking().get(index);
+				graphics.setComponentTooltipForNextFrame(font, List.of(Component.translatable(KEY + "lacking", new ItemStack(lack.item()).getHoverName(),
+						lack.amount())), mouseX, mouseY);
 			}
 		}
 

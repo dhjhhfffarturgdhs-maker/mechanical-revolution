@@ -25,6 +25,9 @@ public final class BlockRenderers {
 		movingParts(ModBlockEntities.SWITCHED_AXLE);
 		movingParts(ModBlockEntities.SPEED_CONTROLLER);
 		movingParts(ModBlockEntities.ROTATION_SENSOR);
+		movingParts(ModBlockEntities.SEQUENCER);
+		movingParts(ModBlockEntities.FILLER);
+		largeParts(ModBlockEntities.BUILDER);
 		movingParts(ModBlockEntities.HAND_CRANK);
 		largeParts(ModBlockEntities.WATER_WHEEL);
 		largeParts(ModBlockEntities.WINDMILL);

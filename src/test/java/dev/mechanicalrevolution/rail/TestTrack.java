@@ -1,14 +1,18 @@
 package dev.mechanicalrevolution.rail;
 
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 
 import dev.mechanicalrevolution.rail.Rail.Cell;
 import dev.mechanicalrevolution.rail.Rail.End;
 
 /** Track drawn with letters, seen from above with north at the top. */
-final class TestTrack implements Track {
+final class TestTrack implements Navigator.Yard {
 	private final Map<Cell, Rail> rails = new HashMap<>();
+	/** Rails that cannot be bent, like powered ones. */
+	private final Set<Cell> stiff = new HashSet<>();
 
 	/**
 	 * Lays rails: {@code -} and {@code |} are straight, {@code L J 7 F} are curves shaped like the letters, {@code > < ^ v} climb
@@ -42,6 +46,19 @@ final class TestTrack implements Track {
 			case 'v' -> new Rail(cell, End.NORTH, End.SOUTH.up());
 			default -> throw new IllegalArgumentException("unknown rail " + letter);
 		});
+	}
+
+	void bend(Rail rail) {
+		rails.put(rail.cell(), rail);
+	}
+
+	void stiffen(Cell cell) {
+		stiff.add(cell);
+	}
+
+	@Override
+	public boolean isFlexible(Cell cell) {
+		return !stiff.contains(cell);
 	}
 
 	void remove(Cell cell) {

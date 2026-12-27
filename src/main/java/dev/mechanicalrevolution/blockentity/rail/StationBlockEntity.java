@@ -1,6 +1,9 @@
 package dev.mechanicalrevolution.blockentity.rail;
 
+import java.util.UUID;
 import java.util.function.BiConsumer;
+
+import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -19,13 +22,15 @@ import dev.mechanicalrevolution.block.SimpleEntityBlock;
 import dev.mechanicalrevolution.block.rail.StationBlock;
 import dev.mechanicalrevolution.blockentity.Adjustable;
 import dev.mechanicalrevolution.blockentity.Inspectable;
+import dev.mechanicalrevolution.blockentity.Named;
 import dev.mechanicalrevolution.blockentity.ServerTicking;
 import dev.mechanicalrevolution.blockentity.SyncedBlockEntity;
 import dev.mechanicalrevolution.entity.TrainEntity;
+import dev.mechanicalrevolution.rail.Timetable;
 import dev.mechanicalrevolution.registry.ModBlockEntities;
 
 /** Waiting time and cargo of a station. */
-public class StationBlockEntity extends SyncedBlockEntity implements ServerTicking, Adjustable, Inspectable, SimpleEntityBlock.FillLevel {
+public class StationBlockEntity extends SyncedBlockEntity implements ServerTicking, Adjustable, Named, Inspectable, SimpleEntityBlock.FillLevel {
 	private static final int INTERVAL = 4;
 	private static final int ITEMS_PER_MOVE = 16;
 	/** After this time without news the train has left. */
@@ -33,10 +38,34 @@ public class StationBlockEntity extends SyncedBlockEntity implements ServerTicki
 	private static final Direction[] NEIGHBOURS = {Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST, Direction.DOWN};
 
 	private int seconds = 10;
+	private String name;
 	private long lastTrain = Long.MIN_VALUE;
+	private @Nullable UUID lastTrainId;
 
 	public StationBlockEntity(BlockPos pos, BlockState state) {
 		super(ModBlockEntities.TRAIN_STATION, pos, state);
+		name = pos.getX() + " " + pos.getZ();
+	}
+
+	/** Name on timetables. A new station is called after its place. */
+	@Override
+	public String givenName() {
+		return name;
+	}
+
+	@Override
+	public void setGivenName(String wanted) {
+		String clean = Timetable.cleanName(wanted);
+
+		if (!clean.isEmpty() && !clean.equals(name)) {
+			name = clean;
+			sync();
+		}
+	}
+
+	/** Whether a train would find this station empty. */
+	public boolean isFreeFor(TrainEntity train) {
+		return level == null || level.getGameTime() - lastTrain >= MEMORY || lastTrain == Long.MIN_VALUE || train.getUUID().equals(lastTrainId);
 	}
 
 	public int waitTicks() {
@@ -51,6 +80,7 @@ public class StationBlockEntity extends SyncedBlockEntity implements ServerTicki
 	/** Called in every tick in which a train stands above the station. */
 	public void serve(ServerLevel level, TrainEntity train) {
 		lastTrain = level.getGameTime();
+		lastTrainId = train.getUUID();
 		StationBlock.Mode mode = getBlockState().getValue(StationBlock.MODE);
 
 		if (mode == StationBlock.Mode.STOP || (level.getGameTime() + worldPosition.asLong()) % INTERVAL != 0) {
@@ -95,6 +125,7 @@ public class StationBlockEntity extends SyncedBlockEntity implements ServerTicki
 
 	@Override
 	public void inspect(BiConsumer<String, String> lines) {
+		lines.accept("station_name", name);
 		lines.accept("station_" + getBlockState().getValue(StationBlock.MODE).getSerializedName(), "");
 		lines.accept("seconds", Integer.toString(seconds));
 		lines.accept(getBlockState().getValue(StationBlock.LIT) ? "train_here" : "train_away", "");
@@ -135,11 +166,13 @@ public class StationBlockEntity extends SyncedBlockEntity implements ServerTicki
 	protected void saveAdditional(ValueOutput output) {
 		super.saveAdditional(output);
 		output.putInt("Seconds", seconds);
+		output.putString("Name", name);
 	}
 
 	@Override
 	protected void loadAdditional(ValueInput input) {
 		super.loadAdditional(input);
 		seconds = input.getIntOr("Seconds", 10);
+		name = input.getStringOr("Name", name);
 	}
 }

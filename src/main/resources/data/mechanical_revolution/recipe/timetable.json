@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "minecraft:paper",
+    "minecraft:clock",
+    "mechanical_revolution:steel_rod"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mechanical_revolution:timetable"
+  }
+}

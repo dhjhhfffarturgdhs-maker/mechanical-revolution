@@ -1,6 +1,6 @@
 """Collects the pages of the encyclopedia and its texts (Phase 7)."""
 from content_decor import COLOURS, PANES
-from guide import aviation, extras, machines, materials, mechanics, power, transport, tutorials
+from guide import aviation, extras, machines, materials, mechanics, power, transport, tutorials, works
 from guide.page import SECTIONS
 from guide.scenes import SCENES
 
@@ -14,15 +14,15 @@ USED_DIRECTLY = {"guide_book"}
 
 # id: (icon, Ukrainian, Russian, pages)
 CATEGORIES_OF_GUIDE = {
-    "lessons": ("guide_book", "Уроки", "Уроки", [*tutorials.PAGES[:-1], *extras.LESSONS, tutorials.PAGES[-1]]),
-    "mechanics": ("steel_cogwheel", "Механічні деталі", "Механические детали", [*mechanics.PAGES, *extras.EQUIPMENT]),
+    "lessons": ("guide_book", "Уроки", "Уроки", [*tutorials.PAGES[:-1], *extras.LESSONS, *works.LESSONS, tutorials.PAGES[-1]]),
+    "mechanics": ("steel_cogwheel", "Механічні деталі", "Механические детали", [*mechanics.PAGES, *works.MECHANICS, *extras.EQUIPMENT]),
     "power": ("water_wheel", "Джерела енергії", "Источники энергии", power.PAGES),
-    "machines": ("press", "Промислові машини", "Промышленные машины", machines.PAGES),
+    "machines": ("press", "Промислові машини", "Промышленные машины", [*machines.PAGES, *works.MACHINES]),
     "transport": ("conveyor", "Транспорт", "Транспорт", transport.TRANSPORT),
-    "automation": ("mechanical_arm", "Автоматизація", "Автоматизация", [*transport.AUTOMATION, *extras.LOGISTICS]),
-    "signals": ("radio_link", "Сигнали", "Сигналы", extras.SIGNALS),
+    "automation": ("mechanical_arm", "Автоматизація", "Автоматизация", [*transport.AUTOMATION, *extras.LOGISTICS, *works.AUTOMATION]),
+    "signals": ("radio_link", "Сигнали", "Сигналы", [*extras.SIGNALS, *works.SIGNALS]),
     "fluids": ("fluid_tank", "Рідини", "Жидкости", transport.FLUIDS),
-    "vehicles": ("rail_bogie", "Авто та залізниця", "Авто и железная дорога", extras.VEHICLES),
+    "vehicles": ("rail_bogie", "Авто та залізниця", "Авто и железная дорога", [*extras.VEHICLES, *works.VEHICLES]),
     "aviation": ("propeller", "Авіація", "Авиация", aviation.PAGES),
     "decoration": ("industrial_lamp", "Декор", "Декор", [*materials.DECORATION, *extras.decoration(COLOURS)]),
     "materials": ("brass_ingot", "Матеріали", "Материалы", materials.MATERIALS),

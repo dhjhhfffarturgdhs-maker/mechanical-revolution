@@ -185,6 +185,15 @@
     },
     "part=rail_wheels": {
       "model": "mechanical_revolution:block/moving/rail_wheels"
+    },
+    "part=program_drum": {
+      "model": "mechanical_revolution:block/moving/program_drum"
+    },
+    "part=nozzle": {
+      "model": "mechanical_revolution:block/moving/nozzle"
+    },
+    "part=builder_head": {
+      "model": "mechanical_revolution:block/moving/builder_head"
     }
   }
 }

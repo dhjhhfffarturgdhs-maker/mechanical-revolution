@@ -31,6 +31,7 @@ import dev.mechanicalrevolution.block.redstone.RadioLinkBlock;
 import dev.mechanicalrevolution.blockentity.logistics.CatapultBlockEntity;
 import dev.mechanicalrevolution.blockentity.logistics.ContainerBlockEntity;
 import dev.mechanicalrevolution.blockentity.power.CreativeMotorBlockEntity;
+import dev.mechanicalrevolution.blockentity.redstone.ContentSensorBlockEntity;
 import dev.mechanicalrevolution.blockentity.redstone.RadioLinkBlockEntity;
 import dev.mechanicalrevolution.blockentity.redstone.TimerRelayBlockEntity;
 import dev.mechanicalrevolution.item.RadioRemoteItem;
@@ -227,6 +228,31 @@ public class DeviceGameTest {
 			List<ItemEntity> found = helper.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(helper.absolutePos(fan.south(3))).inflate(1.5),
 					entity -> entity.getItem().is(Items.COOKED_BEEF));
 			helper.assertTrue(found.stream().mapToInt(entity -> entity.getItem().getCount()).sum() == 8, "the meat is still raw");
+		});
+	}
+
+	@GameTest
+	public void sensorWatchesTheChest(GameTestHelper helper) {
+		helper.setBlock(POS, Blocks.CHEST);
+		helper.setBlock(POS.south(), directed(ModBlocks.CONTENT_SENSOR));
+		ChestBlockEntity chest = helper.getBlockEntity(POS, ChestBlockEntity.class);
+		helper.getBlockEntity(POS.south(), ContentSensorBlockEntity.class).setValue(50);
+
+		for (int slot = 0; slot < 14; slot++) {
+			chest.setItem(slot, new ItemStack(Items.STONE, 64));
+		}
+
+		helper.runAfterDelay(10, () -> {
+			helper.assertBlockProperty(POS.south(), BlockStateProperties.LIT, true);
+			chest.setItem(0, ItemStack.EMPTY);
+		});
+		helper.runAfterDelay(20, () -> {
+			helper.assertBlockProperty(POS.south(), BlockStateProperties.LIT, false);
+			click(helper, POS.south(), new ItemStack(ModItems.WRENCH));
+		});
+		helper.runAfterDelay(30, () -> {
+			helper.assertBlockProperty(POS.south(), BlockStateProperties.LIT, true);
+			helper.succeed();
 		});
 	}
 }

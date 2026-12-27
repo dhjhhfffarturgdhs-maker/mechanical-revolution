@@ -203,7 +203,7 @@ def check_languages():
     check(findings <= written, f"pre-flight check: no text for {findings - written}")
     check(written <= set(re.findall(r'"([a-z_]+)"', java("aviation/PreflightCheck"))), f"pre-flight check: texts without use {written}")
     for source in ("Aircraft", "Vehicle", "Train"):
-        for name in re.findall(r'(?:tell\(player, [^"]*|refuse\(player, |failed\()"(\w+)"', java(f"entity/{source}Entity")):
+        for name in re.findall(r'(?:tell\(player, [^";]*|tellEveryone\(|refuse\(player, |failed\()"(\w+)"', java(f"entity/{source}Entity")):
             check(f"message.{NAMESPACE}.aircraft.{name}" in ukrainian, f"no text for the vehicle message {name}")
     check(set(INTERFACE) <= set(ukrainian), "interface texts are missing, run generate_assets.py")
     for key in (*(f"block.{NAMESPACE}.{name}" for name in BLOCKS), *(f"item.{NAMESPACE}.{name}" for name in ITEMS)):

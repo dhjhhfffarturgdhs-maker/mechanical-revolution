@@ -89,6 +89,48 @@ public final class MechanicalGraph {
 		}
 	}
 
+	/**
+	 * Slows down everything on one side of a part at once, as strong brake pads would do. Does nothing when that side is slower
+	 * already, so it never creates energy. Takes effect when it is called between a change of the part and the next tick.
+	 *
+	 * @param id     the part whose speed is given
+	 * @param except neighbour on the side that keeps its speed
+	 * @param omega  new speed of the part in rad/s
+	 */
+	public void brake(long id, long except, double omega) {
+		MechanicalNode start = nodes.get(id);
+
+		if (start == null || start.network != null || Math.abs(omega) >= Math.abs(start.looseOmega)) {
+			return;
+		}
+
+		List<MechanicalNode> open = new ArrayList<>(List.of(start));
+		LongLinkedOpenHashSet seen = new LongLinkedOpenHashSet();
+		seen.add(id);
+		seen.add(except);
+		start.looseOmega = omega;
+
+		for (int index = 0; index < open.size(); index++) {
+			MechanicalNode node = open.get(index);
+
+			for (MechanicalPort port : node.ports) {
+				MechanicalNode other = nodes.get(port.target());
+
+				if (other == null || seen.contains(other.id())) {
+					continue;
+				}
+
+				for (MechanicalPort reply : other.ports) {
+					if (reply.target() == node.id() && reply.fits(port) && seen.add(other.id())) {
+						invalidate(other);
+						other.looseOmega = node.looseOmega * port.coupling().sign() * port.gain() / reply.gain();
+						open.add(other);
+					}
+				}
+			}
+		}
+	}
+
 	public void remove(long id) {
 		MechanicalNode node = nodes.get(id);
 

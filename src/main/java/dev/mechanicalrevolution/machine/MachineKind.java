@@ -24,12 +24,14 @@ public enum MachineKind {
 	DRILL("drill", null, 0, 9, 80),
 	HARVESTER("harvester", null, 0, 9, 35),
 	DEPLOYER("deployer", null, 1, 9, 20, Extra.MODE),
+	FILLER("filler", null, 1, 2, 20, Extra.FLUID_IN, Extra.FLUID_OUT),
 	FAN("fan", null, 0, 0, 25),
+	BUILDER("builder", null, 10, 0, 45, Extra.PLAN, Extra.MODE),
 	PUMP("mechanical_pump", null, 0, 0, 30);
 
 	/** Special equipment of a machine. */
 	private enum Extra {
-		FLUID_IN, FLUID_OUT, FUEL, TEMPLATE, MODE
+		FLUID_IN, FLUID_OUT, FUEL, TEMPLATE, MODE, PLAN
 	}
 
 	/** What a slot is for. */
@@ -112,6 +114,11 @@ public enum MachineKind {
 		return extras.contains(Extra.FLUID_OUT);
 	}
 
+	/** Whether the window shows an arrow from the input to the output. Other machines work on the world around them. */
+	public boolean hasPath() {
+		return inputs > 0 && !hasModes();
+	}
+
 	/** Whether the player can switch between two ways of working. */
 	public boolean hasModes() {
 		return extras.contains(Extra.MODE);
@@ -129,6 +136,12 @@ public enum MachineKind {
 			grid(result, inputs, 68, 20, 3, Role.INPUT);
 			grid(result, outputs, 146, 20, 1, Role.OUTPUT);
 			grid(result, 9, 8, 20, 3, Role.TEMPLATE);
+			return result;
+		}
+
+		if (extras.contains(Extra.PLAN)) {
+			grid(result, 1, 12, 38, 1, Role.INPUT);
+			grid(result, inputs - 1, 40, 20, 3, Role.INPUT);
 			return result;
 		}
 

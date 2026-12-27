@@ -21,6 +21,7 @@ import dev.mechanicalrevolution.MechanicalRevolution;
 import dev.mechanicalrevolution.blockentity.KineticBlockEntity;
 import dev.mechanicalrevolution.blockentity.kinetic.BrakeBlockEntity;
 import dev.mechanicalrevolution.blockentity.kinetic.RotationSensorBlockEntity;
+import dev.mechanicalrevolution.blockentity.kinetic.SequencerBlockEntity;
 import dev.mechanicalrevolution.blockentity.kinetic.SpeedControllerBlockEntity;
 import dev.mechanicalrevolution.blockentity.aviation.AircraftPartBlockEntity;
 import dev.mechanicalrevolution.blockentity.fluid.PipeBlockEntity;
@@ -35,10 +36,12 @@ import dev.mechanicalrevolution.blockentity.logistics.ConveyorStorage;
 import dev.mechanicalrevolution.blockentity.logistics.CrateBlockEntity;
 import dev.mechanicalrevolution.blockentity.logistics.JunctionBlockEntity;
 import dev.mechanicalrevolution.blockentity.logistics.TransferBlockEntity;
+import dev.mechanicalrevolution.blockentity.machine.BuilderBlockEntity;
 import dev.mechanicalrevolution.blockentity.machine.CrafterBlockEntity;
 import dev.mechanicalrevolution.blockentity.machine.DeployerBlockEntity;
 import dev.mechanicalrevolution.blockentity.machine.DrillBlockEntity;
 import dev.mechanicalrevolution.blockentity.machine.FanBlockEntity;
+import dev.mechanicalrevolution.blockentity.machine.FillerBlockEntity;
 import dev.mechanicalrevolution.blockentity.machine.FurnaceBlockEntity;
 import dev.mechanicalrevolution.blockentity.machine.HarvesterBlockEntity;
 import dev.mechanicalrevolution.blockentity.machine.ProcessingBlockEntity;
@@ -56,6 +59,7 @@ import dev.mechanicalrevolution.blockentity.power.SteamEngineBlockEntity;
 import dev.mechanicalrevolution.blockentity.power.WaterWheelBlockEntity;
 import dev.mechanicalrevolution.blockentity.power.WindmillBlockEntity;
 import dev.mechanicalrevolution.blockentity.rail.StationBlockEntity;
+import dev.mechanicalrevolution.blockentity.redstone.ContentSensorBlockEntity;
 import dev.mechanicalrevolution.blockentity.redstone.RadioLinkBlockEntity;
 import dev.mechanicalrevolution.blockentity.redstone.ShownBlockEntity;
 import dev.mechanicalrevolution.blockentity.redstone.TimerRelayBlockEntity;
@@ -73,6 +77,7 @@ public final class ModBlockEntities {
 			ModBlocks.CLUTCH, ModBlocks.REVERSER, ModBlocks.BRAKE);
 	public static final BlockEntityType<SpeedControllerBlockEntity> SPEED_CONTROLLER = register("speed_controller",
 			SpeedControllerBlockEntity::new, ModBlocks.SPEED_CONTROLLER);
+	public static final BlockEntityType<SequencerBlockEntity> SEQUENCER = register("sequencer", SequencerBlockEntity::new, ModBlocks.SEQUENCER);
 	public static final BlockEntityType<RotationSensorBlockEntity> ROTATION_SENSOR = register("rotation_sensor",
 			RotationSensorBlockEntity::new, ModBlocks.ROTATION_SENSOR);
 
@@ -113,11 +118,13 @@ public final class ModBlockEntities {
 			ModBlocks.INDUSTRIAL_GRINDER);
 	public static final BlockEntityType<CrafterBlockEntity> MECHANICAL_CRAFTER = register("mechanical_crafter",
 			CrafterBlockEntity::new, ModBlocks.MECHANICAL_CRAFTER);
+	public static final BlockEntityType<FillerBlockEntity> FILLER = register("filler", FillerBlockEntity::new, ModBlocks.FILLER);
 	public static final BlockEntityType<DrillBlockEntity> DRILL = register("drill", DrillBlockEntity::new, ModBlocks.DRILL);
 	public static final BlockEntityType<HarvesterBlockEntity> HARVESTER = register("harvester", HarvesterBlockEntity::new,
 			ModBlocks.HARVESTER);
 	public static final BlockEntityType<DeployerBlockEntity> DEPLOYER = register("deployer", DeployerBlockEntity::new,
 			ModBlocks.DEPLOYER);
+	public static final BlockEntityType<BuilderBlockEntity> BUILDER = register("builder", BuilderBlockEntity::new, ModBlocks.BUILDER);
 	public static final BlockEntityType<FanBlockEntity> FAN = register("fan", FanBlockEntity::new, ModBlocks.FAN);
 
 	public static final BlockEntityType<ConveyorBlockEntity> CONVEYOR = register("conveyor",
@@ -149,6 +156,8 @@ public final class ModBlockEntities {
 			ModBlocks.RADIO_LINK);
 	public static final BlockEntityType<TimerRelayBlockEntity> TIMER_RELAY = register("timer_relay", TimerRelayBlockEntity::new,
 			ModBlocks.TIMER_RELAY);
+	public static final BlockEntityType<ContentSensorBlockEntity> CONTENT_SENSOR = register("content_sensor", ContentSensorBlockEntity::new,
+			ModBlocks.CONTENT_SENSOR);
 	/** Levers and display boards, which only need something drawn on them. */
 	public static final BlockEntityType<ShownBlockEntity> SHOWN = register("shown", ShownBlockEntity::new, ModBlocks.SMOOTH_LEVER,
 			ModBlocks.DISPLAY_BOARD);
@@ -187,6 +196,7 @@ public final class ModBlockEntities {
 		FluidStorage.SIDED.registerForBlockEntity((machine, side) -> machine.fluidStorage(), MIXER);
 		FluidStorage.SIDED.registerForBlockEntity((machine, side) -> machine.fluidStorage(), WASHING_MACHINE);
 		FluidStorage.SIDED.registerForBlockEntity((machine, side) -> machine.fluidStorage(), CENTRIFUGE);
+		FluidStorage.SIDED.registerForBlockEntity((machine, side) -> machine.fluidStorage(), FILLER);
 		FluidStorage.SIDED.registerForBlockEntity((tank, side) -> tank.tank(), TANK);
 		ItemStorage.SIDED.registerForBlockEntity((crate, side) -> crate.content(), CRATE);
 		ItemStorage.SIDED.registerForBlockEntity((chute, side) -> chute.content(), CHUTE);

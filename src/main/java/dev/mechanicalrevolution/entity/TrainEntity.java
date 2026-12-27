@@ -9,15 +9,20 @@ import java.util.Set;
 
 import org.jetbrains.annotations.Nullable;
 
+import com.mojang.serialization.Codec;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Container;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -40,6 +45,7 @@ import dev.mechanicalrevolution.blockentity.KineticBlockEntity;
 import dev.mechanicalrevolution.blockentity.aviation.AircraftPartBlockEntity;
 import dev.mechanicalrevolution.blockentity.rail.StationBlockEntity;
 import dev.mechanicalrevolution.config.ServerConfig;
+import dev.mechanicalrevolution.item.TimetableItem;
 import dev.mechanicalrevolution.motion.MovingFrame;
 import dev.mechanicalrevolution.motion.MovingStructure;
 import dev.mechanicalrevolution.motion.StructureAssembler;
@@ -54,9 +60,13 @@ import dev.mechanicalrevolution.physics.Vector3;
 import dev.mechanicalrevolution.power.CombustionEngine;
 import dev.mechanicalrevolution.rail.Autopilot;
 import dev.mechanicalrevolution.rail.LevelTrack;
+import dev.mechanicalrevolution.rail.Navigator;
 import dev.mechanicalrevolution.rail.Rail;
 import dev.mechanicalrevolution.rail.RailRoute;
+import dev.mechanicalrevolution.rail.SwitchYard;
+import dev.mechanicalrevolution.rail.Timetable;
 import dev.mechanicalrevolution.registry.ModEntities;
+import dev.mechanicalrevolution.registry.ModItems;
 import dev.mechanicalrevolution.registry.ModSounds;
 
 /**
@@ -71,6 +81,11 @@ public class TrainEntity extends VehicleEntity {
 	private static final double CURVE_SPEED = 8;
 	private static final double WHEEL_RADIUS = 5.0 / 16;
 	private static final int HORN_PAUSE = 30;
+	/** Ticks between two attempts to find the next station. */
+	private static final int PLAN_PAUSE = 60;
+	private static final int MOST_RAILS = 6000;
+	/** Room in metres a waiting train leaves before a switch. */
+	private static final double NOSE = 3;
 
 	/** Cars of a train that is about to be put together. */
 	private record Consist(RailRoute route, List<TrainCar> cars, List<BlockPos> origins, List<CombustionEngine.Design> engines, int tanks, double fuel,
@@ -96,6 +111,13 @@ public class TrainEntity extends VehicleEntity {
 	private double reference;
 	private boolean automatic;
 	private int hornPause;
+	private final Timetable timetable = new Timetable();
+	/** How the autopilot gets to the next station of its timetable, or null while it does not know. */
+	private Navigator.@Nullable Way way;
+	/** Place on the route from which the way is counted, and its direction. */
+	private double wayStart;
+	private boolean wayForward;
+	private int planPause;
 
 	// Players
 	private double untilClack;
@@ -412,8 +434,17 @@ public class TrainEntity extends VehicleEntity {
 				}
 			}
 			case ASSIST -> {
+				for (InteractionHand hand : InteractionHand.values()) {
+					takeTimetable(player.getItemInHand(hand));
+				}
+
 				setAutomatic(!automatic);
-				tell(player, automatic ? "autopilot_on" : "autopilot_off");
+
+				if (automatic && !timetable.isEmpty()) {
+					tell(player, "autopilot_to", timetable.goal());
+				} else {
+					tell(player, automatic ? "autopilot_on" : "autopilot_off");
+				}
 			}
 			case CHECK -> ServerPlayNetworking.send(player, new AircraftPayloads.Report(blockPosition(), getId(), PreflightCheck.ofTrain(motion.mass(),
 					engines(), cars.size() - 1, tanks(), motion.fuel())));
@@ -426,6 +457,39 @@ public class TrainEntity extends VehicleEntity {
 	/** Hands the train over to its autopilot or takes it back. */
 	public void setAutomatic(boolean wanted) {
 		automatic = wanted && motion != null && motion.hasEngines();
+		forgetWay();
+	}
+
+	/** Gives the autopilot the stations it has to serve. Without any it stops at every station it finds. */
+	public void setTimetable(List<String> stops) {
+		timetable.setStops(stops);
+		forgetWay();
+	}
+
+	private boolean takeTimetable(ItemStack stack) {
+		if (!stack.is(ModItems.TIMETABLE)) {
+			return false;
+		}
+
+		setTimetable(TimetableItem.stops(stack));
+		return true;
+	}
+
+	/** A click with a timetable on any seat gives it to the driver. */
+	@Override
+	InteractionResult useOnSeat(Player player, InteractionHand hand, SeatEntity seat) {
+		ItemStack stack = player.getItemInHand(hand);
+
+		if (!stack.is(ModItems.TIMETABLE)) {
+			return super.useOnSeat(player, hand, seat);
+		}
+
+		if (!level().isClientSide()) {
+			leader().takeTimetable(stack);
+			tell(player, leader().timetable.isEmpty() ? "timetable_removed" : "timetable_taken", leader().timetable.stops().size());
+		}
+
+		return InteractionResult.SUCCESS;
 	}
 
 	private List<CombustionEngine.Design> engines() {
@@ -565,6 +629,11 @@ public class TrainEntity extends VehicleEntity {
 		// The train rolls on when nobody accelerates, but it never rolls away.
 		double brake = driven == null || pressed.isDown(PilotKeys.Key.BRAKE) || wish == 0 && Math.abs(motion.speed()) < 1 ? 1 : 0;
 		double top = ServerConfig.get().get(ServerConfig.Option.TRAIN_SPEED);
+
+		if (automatic && !timetable.isEmpty() && !autopilot.isWaiting()) {
+			top = Math.min(top, navigate(level, track));
+		}
+
 		boolean forward = motion.speed() != 0 ? motion.speed() > 0 : automatic ? autopilot.direction() > 0 : wish >= 0;
 		Outlook outlook = look(level, track, forward);
 
@@ -577,7 +646,12 @@ public class TrainEntity extends VehicleEntity {
 			top = Math.min(top, order.limit());
 
 			if (waited && !autopilot.isWaiting()) {
+				depart(outlook);
 				horn(level);
+				wish = 0; // The next look decides where to go.
+				brake = 1;
+			} else if (!waited && autopilot.isWaiting()) {
+				forgetWay();
 			}
 		}
 
@@ -624,6 +698,110 @@ public class TrainEntity extends VehicleEntity {
 		if (tickCount % 20 == 0) {
 			broadcastAll();
 		}
+	}
+
+	// Finding the way
+
+	private void forgetWay() {
+		way = null;
+		planPause = 0;
+	}
+
+	private void depart(Outlook outlook) {
+		if (outlook.stop != null && outlook.station < 1 && !timetable.isEmpty()) {
+			timetable.depart();
+			tellEveryone("next_stop", timetable.goal());
+		}
+
+		forgetWay();
+	}
+
+	private void tellEveryone(String message, Object... values) {
+		for (TrainCar car : cars) {
+			if (car.entity() != null) {
+				car.entity().seats().stream().map(SeatEntity::getFirstPassenger).forEach(passenger -> {
+					if (passenger instanceof Player player) {
+						tell(player, message, values);
+					}
+				});
+			}
+		}
+	}
+
+	/**
+	 * Keeps the switches ahead in the position the way to the next station needs.
+	 *
+	 * @return highest speed in m/s that still allows the train to stop before a switch somebody else is using
+	 */
+	private double navigate(ServerLevel level, LevelTrack track) {
+		if (way == null && --planPause <= 0) {
+			planPause = PLAN_PAUSE;
+			plan(level, track);
+		}
+
+		if (way == null) {
+			return Double.POSITIVE_INFINITY;
+		}
+
+		double wheels = reference + (wayForward ? frontmost() : rearmost());
+		double travelled = wayForward ? wheels - wayStart : wayStart - wheels;
+		double speed = motion.speed();
+		double reach = 24 + 0.8 * speed * speed / Autopilot.BRAKING;
+
+		for (Navigator.Turnout turnout : way.turnouts()) {
+			double ahead = turnout.distance() - travelled;
+			BlockPos pos = LevelTrack.pos(turnout.rail().cell());
+
+			if (ahead > reach) {
+				break;
+			}
+
+			if (ahead < 0) {
+				continue; // The train is on it or has passed it.
+			}
+
+			if (!SwitchYard.of(level).claim(pos, getUUID(), level.getGameTime())) {
+				return Autopilot.safeSpeed(ahead - NOSE);
+			}
+
+			track.bend(turnout.rail());
+		}
+
+		return Double.POSITIVE_INFINITY;
+	}
+
+	/** Looks for the next station of the timetable. A standing train may leave in both directions. */
+	private void plan(ServerLevel level, LevelTrack track) {
+		boolean ahead = autopilot.direction() > 0;
+		Navigator.Way first = search(level, track, ahead);
+		Navigator.Way second = Math.abs(motion.speed()) < 0.1 ? search(level, track, !ahead) : null;
+
+		if (second != null && (first == null || second.length() < first.length())) {
+			autopilot.turn();
+			ahead = !ahead;
+			first = second;
+		}
+
+		way = first;
+		wayForward = ahead;
+		wayStart = ahead ? route.end() : route.start();
+	}
+
+	/** Prefers platforms on which no other train stands. */
+	private Navigator.@Nullable Way search(ServerLevel level, LevelTrack track, boolean forward) {
+		RailRoute.Piece last = forward ? route.pieces().getLast() : route.pieces().getFirst();
+		Rail.End exit = forward ? last.to() : last.from();
+		Navigator.Way free = Navigator.find(track, last.rail(), exit, cell -> isGoal(level, cell) && stationAt(level, cell).isFreeFor(this), MOST_RAILS);
+		return free != null ? free : Navigator.find(track, last.rail(), exit, cell -> isGoal(level, cell), MOST_RAILS);
+	}
+
+	private boolean isGoal(ServerLevel level, Rail.Cell cell) {
+		StationBlockEntity station = stationAt(level, cell);
+		return station != null && timetable.stopsAt(station.givenName());
+	}
+
+	private static @Nullable StationBlockEntity stationAt(ServerLevel level, Rail.Cell cell) {
+		return level.getBlockEntity(LevelTrack.pos(cell).below()) instanceof StationBlockEntity station ? station : null;
 	}
 
 	private void move(LevelTrack track, double way) {
@@ -688,7 +866,8 @@ public class TrainEntity extends VehicleEntity {
 				limit = Math.min(limit, Math.hypot(CURVE_SPEED, Autopilot.safeSpeed(ahead.distance())));
 			}
 
-			if (ahead.middle() > -0.3 && stop == null && level.getBlockEntity(pos.below()) instanceof StationBlockEntity found) {
+			if (ahead.middle() > -0.3 && stop == null && level.getBlockEntity(pos.below()) instanceof StationBlockEntity found
+					&& (!automatic || timetable.stopsAt(found.givenName()))) {
 				stop = found;
 				station = Math.max(0, ahead.middle());
 			}
@@ -871,6 +1050,8 @@ public class TrainEntity extends VehicleEntity {
 		output.putInt("Direction", autopilot.direction());
 		output.putBoolean("Waiting", autopilot.isWaiting());
 		output.putInt("WaitingTicks", autopilot.left());
+		output.store("Stops", Codec.STRING.listOf(), timetable.stops());
+		output.putInt("NextStop", timetable.next());
 	}
 
 	@Override
@@ -907,6 +1088,7 @@ public class TrainEntity extends VehicleEntity {
 
 		automatic = input.getBooleanOr("Automatic", false);
 		autopilot.restore(input.getIntOr("Direction", 1), input.getBooleanOr("Waiting", false), input.getIntOr("WaitingTicks", 0));
+		timetable.restore(input.read("Stops", Codec.STRING.listOf()).orElse(List.of()), input.getIntOr("NextStop", 0));
 		setStructure(cars.getFirst().structure());
 		cars.getFirst().show(this);
 		place(frameOf(cars.getFirst(), 0));

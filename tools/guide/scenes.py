@@ -696,3 +696,77 @@ scene("factory_2", ("Подрібнений метал миється й пла�
 4 1 0 fluid_pipe
 4 2 0 fluid_tank
 """)
+
+# ------------------------------------------------------------------------------------ programs, plans, timetables
+
+scene("sequencer_line", ("Редуктор повертає ворота рівно на чверть оберту", "Редуктор поворачивает ворота ровно на четверть оборота"), """
+0 0 0 electric_motor facing=east
+1 0 0 steel_shaft axis=x
+2 0 0 sequencer facing=east,lit=true
+2 -1 0 minecraft:redstone_block
+3 0 0 steel_shaft axis=x
+4 0 0 rotary_bearing facing=east
+5 0 0 steel_truss axis=y
+5 1 0 steel_truss axis=y
+5 2 0 steel_truss axis=y
+5 -1 0 steel_truss axis=y
+""")
+scene("filler_line", ("Порожні відра їдуть із ящика й повертаються повними", "Пустые вёдра едут из ящика и возвращаются полными"), """
+-3 0 0 crate facing=south
+-2 0 0 loader facing=east
+-1 0 0 conveyor facing=east,shape=straight
+0 0 0 filler facing=east
+0 1 0 fluid_pipe
+0 2 0 fluid_tank
+0 0 -1 steel_shaft axis=z
+0 0 -2 electric_motor facing=south
+1 0 0 conveyor facing=east,shape=straight
+2 0 0 crate facing=south
+""")
+scene("sensor_scene", ("Датчик стежить за баком і вмикає лампу", "Датчик следит за баком и включает лампу"), """
+0 0 0 fluid_tank
+0 1 0 fluid_tank
+1 0 0 content_sensor facing=east,inverted=false,lit=true
+2 0 0 industrial_lamp facing=up,lit=true
+1 -1 0 concrete_panel
+2 -1 0 concrete_panel
+0 -1 0 concrete_panel
+""")
+scene("builder_scene", ("Машина зводить стіну, матеріал бере з контейнера", "Машина возводит стену, материал берёт из контейнера"), """
+0 0 0 builder facing=south
+0 0 -1 steel_container facing=south
+-1 0 0 steel_shaft axis=x
+-2 0 0 electric_motor facing=east
+3 0 0 industrial_bricks
+4 0 0 industrial_bricks
+5 0 0 industrial_bricks
+6 0 0 industrial_bricks
+3 1 0 industrial_bricks
+4 1 0 industrial_glass
+5 1 0 industrial_glass
+6 1 0 industrial_bricks
+3 2 0 industrial_bricks
+4 2 0 industrial_bricks
+""")
+scene("switch_scene", ("Стрілка веде поїзд на вільну колію станції", "Стрелка ведёт поезд на свободный путь станции"), """
+-4 0 0 minecraft:rail shape=east_west
+-3 0 0 minecraft:rail shape=south_west
+-2 0 0 minecraft:rail shape=east_west
+-1 0 0 minecraft:rail shape=east_west
+0 0 0 minecraft:rail shape=east_west
+1 0 0 minecraft:rail shape=east_west
+2 0 0 minecraft:rail shape=east_west
+3 0 0 minecraft:rail shape=east_west
+4 0 0 minecraft:rail shape=east_west
+-3 0 1 minecraft:rail shape=north_south
+-3 0 2 minecraft:rail shape=north_east
+-2 0 2 minecraft:rail shape=east_west
+-1 0 2 minecraft:rail shape=east_west
+0 0 2 minecraft:rail shape=east_west
+1 0 2 minecraft:rail shape=east_west
+2 0 2 minecraft:rail shape=east_west
+3 0 2 minecraft:rail shape=east_west
+4 0 2 minecraft:rail shape=east_west
+0 -1 0 train_station lit=true,mode=unload
+0 -1 2 train_station lit=false,mode=load
+""")

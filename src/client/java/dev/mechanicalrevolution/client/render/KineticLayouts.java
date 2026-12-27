@@ -14,6 +14,7 @@ import dev.mechanicalrevolution.block.kinetic.GearboxBlock;
 import dev.mechanicalrevolution.block.kinetic.MachineBlock;
 import dev.mechanicalrevolution.block.kinetic.SwitchedAxleBlock;
 import dev.mechanicalrevolution.blockentity.KineticBlockEntity;
+import dev.mechanicalrevolution.blockentity.kinetic.SequencerBlockEntity;
 import dev.mechanicalrevolution.blockentity.kinetic.SpeedControllerBlockEntity;
 import dev.mechanicalrevolution.blockentity.power.WindmillBlockEntity;
 import dev.mechanicalrevolution.client.kinetic.ClientKinetics;
@@ -44,6 +45,7 @@ final class KineticLayouts {
 				GearboxBlock.ratio(block.getBlockState())), ModBlocks.GEARBOX);
 		MovingPartRenderer.<SpeedControllerBlockEntity>setLayout((block, partial, parts) -> throughAxle(block, partial, parts,
 				block.ratio()), ModBlocks.SPEED_CONTROLLER);
+		MovingPartRenderer.setLayout(KineticLayouts::sequencer, ModBlocks.SEQUENCER);
 		MovingPartRenderer.<KineticBlockEntity>setLayout((block, partial, parts) -> throughAxle(block, partial, parts,
 				SwitchedAxleBlock.frontRatio(block.getBlockState())), ModBlocks.CLUTCH, ModBlocks.REVERSER, ModBlocks.BRAKE);
 		MovingPartRenderer.setLayout(KineticLayouts::angleGearbox, ModBlocks.ANGLE_GEARBOX);
@@ -150,6 +152,19 @@ final class KineticLayouts {
 		double angle = ClientKinetics.angle(block, partial);
 		parts.spin(Part.HALF_SHAFT, front.getOpposite(), angle);
 		parts.spin(Part.HALF_SHAFT, front, angle * ratio);
+	}
+
+	/** The shaft end at the back follows the drive even while it is not connected. */
+	private static void sequencer(SequencerBlockEntity block, float partial, PartCollector parts) {
+		Direction front = front(block);
+		Direction side = front.getAxis().isVertical() ? Direction.EAST : front.getClockWise();
+		double angle = ClientKinetics.angle(block, partial);
+		boolean separate = block.ratio() == 0 && block.getLevel() != null
+				&& block.getLevel().getBlockEntity(block.getBlockPos().relative(front.getOpposite())) instanceof KineticBlockEntity;
+		parts.spin(Part.HALF_SHAFT, front, angle);
+		parts.spin(Part.HALF_SHAFT, front.getOpposite(), separate ? ClientKinetics.angle((KineticBlockEntity) block.getLevel().getBlockEntity(
+				block.getBlockPos().relative(front.getOpposite())), partial) : angle * Math.signum(block.ratio() == 0 ? 1 : block.ratio()));
+		parts.spin(Part.PROGRAM_DRUM, side, 2 * Math.PI * block.glideDrum());
 	}
 
 	private static void angleGearbox(KineticBlockEntity block, float partial, PartCollector parts) {

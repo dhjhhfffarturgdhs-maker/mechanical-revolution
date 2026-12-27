@@ -1,18 +1,26 @@
 package dev.mechanicalrevolution.client.render;
 
+import java.util.List;
+
 import org.joml.Matrix4f;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.RenderShape;
 
 import dev.mechanicalrevolution.block.MovingPartBlock.Part;
+import dev.mechanicalrevolution.blockentity.machine.BuilderBlockEntity;
 import dev.mechanicalrevolution.blockentity.machine.MachineBlockEntity;
 import dev.mechanicalrevolution.client.kinetic.ClientKinetics;
+import dev.mechanicalrevolution.construction.BuildingBlocks;
+import dev.mechanicalrevolution.construction.Plan;
 import dev.mechanicalrevolution.registry.ModBlocks;
 
 /** Moving parts of the machines and the items lying inside them. */
 final class MachineLayouts {
 	private static final float PIXEL = 1.0F / 16;
+	private static final float PREVIEW_SIZE = 0.55F;
 
 	private MachineLayouts() {
 	}
@@ -68,8 +76,15 @@ final class MachineLayouts {
 			part(parts, Part.CRAFTING_HAND, base, 0, (float) (-2.8 * stroke), 0);
 			lyingItem(parts, machine.shownItem(), base, 2.2F);
 		}, ModBlocks.MECHANICAL_CRAFTER);
+		layout((machine, angle, base, parts) -> {
+			double stroke = machine.isBusy() ? 0.5 - 0.5 * Math.cos(angle * 0.7) : 0;
+			part(parts, Part.NOZZLE, base, 0, (float) (-2.4 * stroke), 0);
+			standingItem(parts, machine.shownItem(), at(base, 0, -2.4F, 0), 0.42F);
+		}, ModBlocks.FILLER);
 		layout((machine, angle, base, parts) -> parts.add(Part.REEL, PartCollector.uncentred(at(base, 0, 0, 6.5F)
 				.rotateX((float) wrap(angle)).rotateZ((float) (-Math.PI / 2)))), ModBlocks.HARVESTER);
+
+		MovingPartRenderer.setLayout(MachineLayouts::builder, ModBlocks.BUILDER);
 
 		// These work on whatever is in front of them. Their shaft comes in from the back.
 		MovingPartRenderer.<MachineBlockEntity>setLayout((machine, partial, parts) -> {
@@ -90,6 +105,28 @@ final class MachineLayouts {
 			parts.add(Part.HAND, PartCollector.uncentred(at(base, 0, 0, reach).rotateX((float) (Math.PI / 2))));
 			standingItem(parts, machine.shownItem(), at(base, 0, 0, reach + 9.5F), 0.4F);
 		}, ModBlocks.DEPLOYER);
+	}
+
+	/** The head of the building machine looks at the next block. Everything that is missing floats at its place, only smaller. */
+	private static void builder(BuilderBlockEntity machine, float partial, PartCollector parts) {
+		Direction axle = KineticLayouts.front(machine).getClockWise();
+		double angle = ClientKinetics.angle(machine, partial);
+		parts.spin(Part.SHAFT_STUB, axle, angle);
+		parts.spin(Part.SHAFT_STUB, axle.getOpposite(), angle);
+		List<Plan.Entry> missing = machine.preview();
+		Matrix4f head = new Matrix4f().translation(0.5F, 1.0F, 0.5F).rotate(machine.aim(missing.isEmpty() ? null : machine.offset(missing.getFirst())));
+		parts.add(Part.BUILDER_HEAD, PartCollector.uncentred(head));
+
+		for (Plan.Entry entry : missing) {
+			BlockPos place = machine.offset(entry);
+			Matrix4f pose = new Matrix4f().translation(place.getX() + 0.5F, place.getY() + 0.5F, place.getZ() + 0.5F).scale(PREVIEW_SIZE);
+
+			if (entry.state().getRenderShape() == RenderShape.INVISIBLE) {
+				parts.addItem(BuildingBlocks.cost(entry.state()), pose);
+			} else {
+				parts.add(entry.state(), PartCollector.uncentred(pose));
+			}
+		}
 	}
 
 	private static void layout(Inside inside, net.minecraft.world.level.block.Block block) {

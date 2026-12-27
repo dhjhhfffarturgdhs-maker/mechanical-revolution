@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "B": "#c:plates/brass",
+    "U": "mechanical_revolution:control_unit",
+    "S": "mechanical_revolution:steel_shaft",
+    "M": "mechanical_revolution:precision_mechanism",
+    "C": "mechanical_revolution:brass_casing"
+  },
+  "pattern": [
+    "BUB",
+    "SMS",
+    "BCB"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mechanical_revolution:sequencer"
+  }
+}

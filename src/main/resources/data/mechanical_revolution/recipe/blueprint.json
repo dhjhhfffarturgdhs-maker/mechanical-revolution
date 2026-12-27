@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "minecraft:paper",
+    "minecraft:paper",
+    "#c:dyes/blue",
+    "minecraft:feather"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mechanical_revolution:blueprint"
+  }
+}

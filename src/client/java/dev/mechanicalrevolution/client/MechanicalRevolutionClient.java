@@ -11,6 +11,7 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.loader.api.FabricLoader;
 
 import dev.mechanicalrevolution.MechanicalRevolution;
+import dev.mechanicalrevolution.blockentity.kinetic.SequencerBlockEntity;
 import dev.mechanicalrevolution.client.effect.EffectPlayer;
 import dev.mechanicalrevolution.client.flight.FlightCamera;
 import dev.mechanicalrevolution.client.flight.PilotInput;
@@ -19,8 +20,11 @@ import dev.mechanicalrevolution.client.gui.AircraftScreen;
 import dev.mechanicalrevolution.client.gui.FilterScreen;
 import dev.mechanicalrevolution.client.gui.ItemExplanations;
 import dev.mechanicalrevolution.client.gui.MachineScreen;
+import dev.mechanicalrevolution.client.gui.SequencerScreen;
 import dev.mechanicalrevolution.client.gui.SettingsAccess;
+import dev.mechanicalrevolution.client.gui.TimetableScreen;
 import dev.mechanicalrevolution.client.guide.GuideScreen;
+import dev.mechanicalrevolution.client.hud.BlueprintOutline;
 import dev.mechanicalrevolution.client.hud.EngineerHud;
 import dev.mechanicalrevolution.client.hud.FlightHud;
 import dev.mechanicalrevolution.client.kinetic.ClientKinetics;
@@ -58,6 +62,7 @@ public final class MechanicalRevolutionClient implements ClientModInitializer {
 		EngineerHud.initialize();
 		PilotInput.initialize();
 		FlightHud.initialize();
+		BlueprintOutline.initialize();
 		GuideScreen.initialize();
 		ClientTickEvents.END_CLIENT_TICK.register(minecraft -> {
 			FlightCamera.tick();
@@ -75,6 +80,7 @@ public final class MechanicalRevolutionClient implements ClientModInitializer {
 		ClientBridge.setSpeedSource(ClientKinetics::omega);
 		ClientBridge.setWeldingCheck(MechanicalRevolutionClient::isWelding);
 		ClientBridge.setHandlers(MechanicalRevolutionClient::openAdjustment, GuideScreen::open);
+		ClientBridge.setTimetableHandler(hand -> Minecraft.getInstance().setScreen(new TimetableScreen(hand)));
 	}
 
 	private static boolean isWelding() {
@@ -86,7 +92,8 @@ public final class MechanicalRevolutionClient implements ClientModInitializer {
 		Minecraft minecraft = Minecraft.getInstance();
 
 		if (minecraft.level != null) {
-			minecraft.setScreen(AdjustScreen.create(minecraft.level, pos));
+			minecraft.setScreen(minecraft.level.getBlockEntity(pos) instanceof SequencerBlockEntity sequencer ? new SequencerScreen(sequencer)
+					: AdjustScreen.create(minecraft.level, pos));
 		}
 	}
 

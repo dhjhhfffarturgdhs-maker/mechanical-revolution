@@ -11,9 +11,10 @@ import content_logistics
 import content_machines
 import content_motion
 import content_power
+import content_works
 
 NAMESPACE = "mechanical_revolution"
-PARTS = (content_power, content_machines, content_logistics, content_motion, content_aviation, content_extras, content_decor, content_guide)
+PARTS = (content_power, content_machines, content_logistics, content_motion, content_aviation, content_extras, content_works, content_decor, content_guide)
 
 # id: (Ukrainian name, Russian name, Ukrainian explanation, Russian explanation)
 BLOCKS = {

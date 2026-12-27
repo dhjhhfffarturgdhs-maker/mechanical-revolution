@@ -31,10 +31,12 @@ import models
 import motion_models
 import pixelart
 import recipes
+import works_art
+import works_models
 from content import BLOCKS, FLUIDS, ITEMS, NAMESPACE, translations
 from content import PARTS as CONTENT_PARTS
 
-PARTS = (kinetic_models, machine_models, logistics_models, motion_models, aviation_models, extras_models, decor_models)
+PARTS = (kinetic_models, machine_models, logistics_models, motion_models, aviation_models, extras_models, works_models, decor_models)
 RESOURCES = pathlib.Path(__file__).resolve().parent.parent / "src/main/resources"
 ASSETS = RESOURCES / "assets" / NAMESPACE
 DATA = RESOURCES / "data"
@@ -61,8 +63,8 @@ def write(path, content):
 # -------------------------------------------------------------------------------------------------- textures
 
 def write_textures():
-    for folder, sprites in (("block", pixelart.BLOCKS | machine_art.BLOCKS | aviation_art.BLOCKS | extras_art.BLOCKS | decor_art.TEXTURES),
-                            ("item", pixelart.ITEMS | item_art.ITEMS | extras_art.ITEMS), ("entity/equipment/humanoid", extras_art.EQUIPMENT)):
+    for folder, sprites in (("block", pixelart.BLOCKS | machine_art.BLOCKS | aviation_art.BLOCKS | extras_art.BLOCKS | works_art.BLOCKS | decor_art.TEXTURES),
+                            ("item", pixelart.ITEMS | item_art.ITEMS | extras_art.ITEMS | works_art.ITEMS), ("entity/equipment/humanoid", extras_art.EQUIPMENT)):
         target = ASSETS / "textures" / folder
         target.mkdir(parents=True, exist_ok=True)
         for name, painter in sprites.items():
@@ -329,7 +331,7 @@ def define_recipes():
 
 def write_recipes():
     define_recipes()
-    for chapter in (recipes.power, recipes.machines, recipes.logistics, recipes.motion, recipes.aviation, recipes.extras, decor_models.recipes, recipes.guide):
+    for chapter in (recipes.power, recipes.machines, recipes.logistics, recipes.motion, recipes.aviation, recipes.extras, recipes.works, decor_models.recipes, recipes.guide):
         chapter(sys.modules[__name__])
     for name, (recipe, unlocked_by) in RECIPES.items():
         write(DATA / NAMESPACE / "recipe" / f"{name}.json", recipe)

@@ -141,6 +141,16 @@ public final class KineticWorld {
 		}
 	}
 
+	/**
+	 * Slows down everything on one side of a block at once. Call right after its connections have changed.
+	 *
+	 * @param except neighbour on the side that keeps its speed
+	 * @param omega  new speed of the block in rad/s
+	 */
+	public void brake(BlockPos pos, BlockPos except, double omega) {
+		graph.brake(pos.asLong(), except.asLong(), omega);
+	}
+
 	/** Simulation data of a block, or null while it is not loaded. */
 	public MechanicalNode node(BlockPos pos) {
 		return graph.node(pos.asLong());

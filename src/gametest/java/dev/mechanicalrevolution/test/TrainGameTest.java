@@ -1,5 +1,7 @@
 package dev.mechanicalrevolution.test;
 
+import java.util.List;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -86,5 +88,31 @@ public class TrainGameTest {
 		helper.assertTrue(TrainEntity.assemble(helper.getLevel(), helper.absolutePos(COCKPIT), null) == null, "a train without rails");
 		helper.assertBlockPresent(ModBlocks.COCKPIT, COCKPIT);
 		helper.succeed();
+	}
+
+	@GameTest(maxTicks = 600)
+	public void timetablesThrowSwitches(GameTestHelper helper) {
+		layTrack(helper);
+		BlockPos goal = new BlockPos(6, 0, 5);
+
+		for (int x = 4; x < 8; x++) {
+			helper.setBlock(new BlockPos(x, 0, 5), Blocks.STONE);
+			helper.setBlock(new BlockPos(x, 1, 5), Blocks.RAIL.defaultBlockState().setValue(RailBlock.SHAPE, RailShape.EAST_WEST));
+		}
+
+		// The switch leads straight on to a station that is not on the timetable.
+		helper.setBlock(new BlockPos(3, 1, 5), Blocks.RAIL.defaultBlockState().setValue(RailBlock.SHAPE, RailShape.NORTH_SOUTH));
+		helper.setBlock(new BlockPos(3, 0, 7), ModBlocks.TRAIN_STATION);
+		helper.setBlock(goal, ModBlocks.TRAIN_STATION);
+		helper.getBlockEntity(goal, StationBlockEntity.class).setGivenName("Порт");
+		buildLocomotive(helper);
+		TrainEntity train = TrainEntity.assemble(helper.getLevel(), helper.absolutePos(COCKPIT), null);
+		helper.assertTrue(train != null, "the blocks do not form a train");
+		train.setTimetable(List.of("Порт"));
+		train.setAutomatic(true);
+		helper.succeedWhen(() -> {
+			helper.assertBlockProperty(new BlockPos(3, 1, 5), RailBlock.SHAPE, RailShape.NORTH_EAST);
+			helper.assertBlockProperty(goal, StationBlock.LIT, true);
+		});
 	}
 }

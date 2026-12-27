@@ -12,7 +12,10 @@ import net.minecraft.network.codec.ByteBufCodecs;
 
 import dev.mechanicalrevolution.MechanicalRevolution;
 import dev.mechanicalrevolution.blockentity.fluid.StoredFluid;
+import dev.mechanicalrevolution.construction.Plan;
+import dev.mechanicalrevolution.construction.Site;
 import dev.mechanicalrevolution.logistics.ArmPoint;
+import dev.mechanicalrevolution.rail.Timetable;
 
 /** Data that items of the mod carry with them. */
 public final class ModComponents {
@@ -35,6 +38,21 @@ public final class ModComponents {
 	public static final DataComponentType<Integer> CHANNEL = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE,
 			MechanicalRevolution.id("channel"), DataComponentType.<Integer>builder().persistent(Codec.INT)
 					.networkSynchronized(ByteBufCodecs.VAR_INT).build());
+
+	/** The building on a blueprint. */
+	public static final DataComponentType<Plan> PLAN = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE,
+			MechanicalRevolution.id("plan"), DataComponentType.<Plan>builder().persistent(Plan.CODEC)
+					.networkSynchronized(ByteBufCodecs.fromCodec(Plan.CODEC)).build());
+
+	/** Where the building on a blueprint has to go. */
+	public static final DataComponentType<Site> SITE = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE,
+			MechanicalRevolution.id("site"), DataComponentType.<Site>builder().persistent(Site.CODEC)
+					.networkSynchronized(ByteBufCodecs.fromCodec(Site.CODEC)).build());
+
+	/** Names of the stations on a timetable. */
+	public static final DataComponentType<List<String>> STOPS = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE,
+			MechanicalRevolution.id("stops"), DataComponentType.<List<String>>builder().persistent(Codec.STRING.listOf())
+					.networkSynchronized(ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list(Timetable.MOST_STOPS))).build());
 
 	private ModComponents() {
 	}

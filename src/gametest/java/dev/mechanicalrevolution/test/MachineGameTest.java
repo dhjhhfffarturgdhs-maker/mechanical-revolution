@@ -186,4 +186,24 @@ public class MachineGameTest {
 		machine.setItem(0, new ItemStack(Items.COBBLESTONE, 4));
 		helper.succeedWhen(() -> helper.assertBlockPresent(Blocks.COBBLESTONE, MACHINE.south()));
 	}
+
+	@GameTest(maxTicks = 300)
+	public void fillerPoursInAndOut(GameTestHelper helper) {
+		MachineBlockEntity machine = machine(helper, ModBlocks.FILLER, false);
+		machine.tanks().getFirst().add(FluidVariant.of(Fluids.WATER), 2 * FluidConstants.BUCKET);
+		machine.setItem(0, new ItemStack(Items.BUCKET, 2));
+		helper.assertFalse(machine.canPlaceItem(0, new ItemStack(Items.STICK)), "sticks hold no water");
+		helper.runAfterDelay(100, () -> {
+			helper.assertValueEqual(count(machine, stack -> stack.is(Items.WATER_BUCKET)), 2, "filled buckets");
+			helper.assertTrue(machine.tanks().getFirst().amount == 0, "water was left");
+			machine.setItem(1, ItemStack.EMPTY);
+			machine.setItem(2, ItemStack.EMPTY);
+			machine.setItem(0, new ItemStack(Items.LAVA_BUCKET));
+		});
+		helper.runAfterDelay(200, () -> {
+			helper.assertValueEqual(count(machine, stack -> stack.is(Items.BUCKET)), 1, "empty buckets");
+			helper.assertTrue(machine.tanks().get(1).variant.isOf(Fluids.LAVA) && machine.tanks().get(1).amount == FluidConstants.BUCKET, "the lava is gone");
+			helper.succeed();
+		});
+	}
 }

@@ -6,6 +6,7 @@ import net.minecraft.world.item.context.UseOnContext;
 
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 
+import dev.mechanicalrevolution.registry.ModBlocks;
 import dev.mechanicalrevolution.registry.ModItems;
 
 /**
@@ -31,6 +32,7 @@ public final class ToolClicks {
 
 	private static boolean goesFirst(ItemStack stack, UseOnContext context) {
 		return stack.is(ModItems.WRENCH) || stack.is(ModItems.WELDER) || stack.is(ModItems.GUIDE_BOOK) || stack.is(ModItems.RADIO_REMOTE)
+				|| stack.is(ModItems.TIMETABLE) || stack.is(ModItems.BLUEPRINT) && !context.getLevel().getBlockState(context.getClickedPos()).is(ModBlocks.BUILDER)
 				|| stack.getItem() instanceof ArmItem && ArmItem.isPlace(context);
 	}
 }

@@ -1,5 +1,7 @@
 package dev.mechanicalrevolution.test;
 
+import java.util.List;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -15,9 +17,11 @@ import dev.mechanicalrevolution.block.kinetic.FacingKineticBlock;
 import dev.mechanicalrevolution.block.kinetic.GearboxBlock;
 import dev.mechanicalrevolution.blockentity.KineticBlockEntity;
 import dev.mechanicalrevolution.blockentity.kinetic.RotationSensorBlockEntity;
+import dev.mechanicalrevolution.blockentity.kinetic.SequencerBlockEntity;
 import dev.mechanicalrevolution.blockentity.kinetic.SpeedControllerBlockEntity;
 import dev.mechanicalrevolution.blockentity.power.AccumulatorBlockEntity;
 import dev.mechanicalrevolution.blockentity.power.CreativeMotorBlockEntity;
+import dev.mechanicalrevolution.mechanics.TurnProgram;
 import dev.mechanicalrevolution.registry.ModBlocks;
 
 /** Builds small machines in the real game and measures their speed. The creative motor turns at 64 RPM. */
@@ -145,6 +149,28 @@ public class KineticGameTest {
 		helper.succeedWhen(() -> {
 			helper.assertTrue(helper.getBlockEntity(battery, AccumulatorBlockEntity.class).energy() > 1000, "battery stays empty");
 			helper.assertTrue(Math.abs(rpm(helper, motor.south())) > 100, "electric motor does not turn");
+		});
+	}
+
+	@GameTest(maxTicks = 200)
+	public void sequencerTurnsByExactAngles(GameTestHelper helper) {
+		motor(helper, Direction.EAST);
+		helper.setBlock(MOTOR.east(), facing(ModBlocks.SEQUENCER, Direction.EAST));
+		helper.setBlock(MOTOR.east(2), facing(ModBlocks.ROTARY_BEARING, Direction.EAST));
+		SequencerBlockEntity sequencer = helper.getBlockEntity(MOTOR.east(), SequencerBlockEntity.class);
+		sequencer.setProgram(List.of(new TurnProgram.Step(TurnProgram.Action.FORWARD, 270), new TurnProgram.Step(TurnProgram.Action.PAUSE, 10),
+				new TurnProgram.Step(TurnProgram.Action.BACKWARD, 90)));
+		double[] angle = {0};
+		boolean[] started = {false};
+		helper.onEachTick(() -> angle[0] += 0.3 * rpm(helper, MOTOR.east(2)));
+		helper.runAfterDelay(20, () -> {
+			helper.assertTrue(angle[0] == 0, "the output moves without a program");
+			started[0] = true;
+			sequencer.toggle();
+		});
+		helper.succeedWhen(() -> {
+			helper.assertTrue(started[0] && sequencer.step() < 0 && rpm(helper, MOTOR.east(2)) == 0, "still working");
+			helper.assertTrue(Math.abs(angle[0] - 180) < 2, "the shaft stands at " + angle[0]);
 		});
 	}
 }

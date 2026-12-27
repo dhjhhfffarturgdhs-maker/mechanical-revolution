@@ -88,6 +88,21 @@ def extras(g):
     g.shaped("reach_extender", 1, [" BG", " RB", "R  "], {"B": brass, "G": own("brass_gear"), "R": rod}, "equipment", unlocked_by=own("brass_gear"))
 
 
+def works(g):
+    """Programs, plans and timetables."""
+    own = g.own
+    plate, rod, shaft, unit, brass = "#c:plates/steel", own("steel_rod"), own("steel_shaft"), own("control_unit"), "#c:plates/brass"
+    g.shaped("sequencer", 1, ["BUB", "SMS", "BCB"], {"B": brass, "U": unit, "S": shaft, "M": own("precision_mechanism"), "C": own("brass_casing")}, "redstone",
+             unlocked_by=own("precision_mechanism"))
+    g.shaped("filler", 1, ["PTP", "SCS", "PBP"], {"P": "#c:plates/copper", "T": own("steel_pipe"), "S": shaft, "C": own("copper_casing"), "B": "minecraft:bucket"},
+             unlocked_by=own("copper_casing"))
+    g.shaped("content_sensor", 1, [" L ", "DUD", "PPP"], {"L": "#c:glass_panes", "D": "#c:dusts/redstone", "U": unit, "P": plate}, "redstone", unlocked_by=unit)
+    g.shaped("builder", 1, [" MR", "SCS", "PUP"], {"M": own("precision_mechanism"), "R": rod, "S": shaft, "C": own("brass_casing"), "P": plate, "U": unit},
+             unlocked_by=own("precision_mechanism"))
+    g.shapeless("blueprint", 1, ["minecraft:paper", "minecraft:paper", "#c:dyes/blue", "minecraft:feather"], "equipment", unlocked_by="minecraft:paper")
+    g.shapeless("timetable", 1, ["minecraft:paper", "minecraft:clock", rod], "equipment", unlocked_by="minecraft:clock")
+
+
 def guide(g):
     g.shapeless("guide_book", 1, ["minecraft:book", "#c:ingots/copper"], "equipment", unlocked_by="#c:ingots/copper")
 

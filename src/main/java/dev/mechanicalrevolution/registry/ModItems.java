@@ -20,10 +20,12 @@ import net.minecraft.world.item.equipment.EquipmentAssets;
 import net.minecraft.world.item.equipment.Equippable;
 
 import dev.mechanicalrevolution.MechanicalRevolution;
+import dev.mechanicalrevolution.item.BlueprintItem;
 import dev.mechanicalrevolution.item.ForgeHammerItem;
 import dev.mechanicalrevolution.item.ForgedItem;
 import dev.mechanicalrevolution.item.GuideBookItem;
 import dev.mechanicalrevolution.item.RadioRemoteItem;
+import dev.mechanicalrevolution.item.TimetableItem;
 import dev.mechanicalrevolution.item.WelderItem;
 import dev.mechanicalrevolution.item.WrenchItem;
 
@@ -93,6 +95,8 @@ public final class ModItems {
 
 	public static final Item GUIDE_BOOK = register("guide_book", GuideBookItem::new, new Item.Properties().stacksTo(1));
 	public static final Item WELDER = register("welder", WelderItem::new, new Item.Properties().stacksTo(1));
+	public static final Item TIMETABLE = register("timetable", TimetableItem::new, new Item.Properties().stacksTo(1));
+	public static final Item BLUEPRINT = register("blueprint", BlueprintItem::new, new Item.Properties().stacksTo(1));
 
 	private ModItems() {
 	}

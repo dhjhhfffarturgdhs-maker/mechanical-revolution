@@ -19,7 +19,7 @@ public final class BlockLayers {
 				ModBlocks.BAUXITE_ORE, ModBlocks.FLUID_TANK, ModBlocks.AIRCRAFT_WINDOW, ModBlocks.COCKPIT);
 		// Dials are round, the corners of their textures are empty.
 		BlockRenderLayerMap.putBlocks(ChunkSectionLayer.CUTOUT, ModBlocks.ROTATION_SENSOR, ModBlocks.SPEED_CONTROLLER, ModBlocks.STEAM_BOILER,
-				ModBlocks.CENTRIFUGE);
+				ModBlocks.CENTRIFUGE, ModBlocks.FILLER);
 		BlockRenderLayerMap.putBlocks(ChunkSectionLayer.CUTOUT, DecorBlocks.seeThrough().toArray(Block[]::new));
 	}
 }

@@ -41,6 +41,12 @@ public final class Autopilot {
 		return direction;
 	}
 
+	/** Lets the train leave in the other direction. */
+	public void turn() {
+		direction = -direction;
+		leaving = false;
+	}
+
 	public boolean isWaiting() {
 		return waiting;
 	}

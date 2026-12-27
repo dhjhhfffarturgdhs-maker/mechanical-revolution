@@ -25,7 +25,7 @@ You need Java 21 and an internet connection. The first build downloads Minecraft
 ./gradlew build          (Windows: gradlew.bat build)
 ```
 
-The finished mod is `build/libs/mechanical-revolution-0.2.0.jar`. Put it into the `mods` folder together with
+The finished mod is `build/libs/mechanical-revolution-0.3.0.jar`. Put it into the `mods` folder together with
 Fabric API. The file ending in `-sources.jar` is only for developers.
 
 No computer at hand? Push the project to a GitHub repository. The workflow in `.github/workflows/build.yml` builds the
