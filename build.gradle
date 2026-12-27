@@ -28,6 +28,12 @@ fabricApi {
 	}
 }
 
+loom.runs.named('clientGameTest') {
+	// Otherwise the server waits for each picture before it loads chunks, and then has no time left for them if the pictures
+	// are drawn slowly, as on a computer without a graphics card. Worlds would never open.
+	vmArg '-Dfabric.client.gametest.disableNetworkSynchronizer=true'
+}
+
 dependencies {
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
 	mappings loom.officialMojangMappings()

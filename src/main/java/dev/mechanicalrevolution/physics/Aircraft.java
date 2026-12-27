@@ -49,6 +49,8 @@ public final class Aircraft {
 	private static final double GRIP_SPEED = 0.25;
 	/** Share of its speed a vehicle keeps when it bounces off a wall. */
 	private static final double BOUNCE = 0.15;
+	/** Whatever is deeper than this in something solid does not look for a way out below. */
+	private static final double THICKEST_ROOF = 3.0;
 	/** Airships compress part of their gas to become heavier. This much of the lift always remains. */
 	private static final double LEAST_GAS = 0.2;
 	private static final double GAS_CHANGE_PER_SECOND = 0.3;
@@ -330,7 +332,7 @@ public final class Aircraft {
 		double addedMass = addGas(forces, rotation, density);
 		loadFactor = forces.force.y() / (body.mass() * Atmosphere.GRAVITY);
 		strikes.clear();
-		addGround(forces, controls, rotation, terrain);
+		addGround(forces, controls, rotation, terrain, dt);
 		addWater(forces, controls, rotation, terrain);
 		forces.add(rotation.toBody(Vector3.UP.times(-body.mass() * settings.gravity())));
 
@@ -340,7 +342,7 @@ public final class Aircraft {
 			Vector3 way = Vector3.ZERO;
 
 			for (Vector3 strike : strikes) {
-				Vector3 out = bounceOff(strike, terrain);
+				Vector3 out = bounceOff(strike, terrain, dt);
 				way = new Vector3(larger(way.x(), out.x()), larger(way.y(), out.y()), larger(way.z(), out.z()));
 			}
 
@@ -535,7 +537,7 @@ public final class Aircraft {
 		return addedMass;
 	}
 
-	private void addGround(Forces total, FlightControls controls, Rotation rotation, Terrain terrain) {
+	private void addGround(Forces total, FlightControls controls, Rotation rotation, Terrain terrain, double dt) {
 		onGround = false;
 		int index = 0;
 		List<AircraftDesign.Wheel> wheels = design.wheels();
@@ -549,7 +551,7 @@ public final class Aircraft {
 				double brake = wheel.steered() ? 0.0 : controls.brake() * BRAKE_GRIP;
 				touchGround(total, index++, wheel.position(), wheel.travel(), 0.3 * wheel.travel(), wheels.size(), heading,
 						Math.min(TYRE_GRIP, wheel.rolling() + brake), Math.max(TYRE_GRIP, wheel.rolling()),
-						SAFE_WHEEL_IMPACT_SPEED, rotation, terrain);
+						SAFE_WHEEL_IMPACT_SPEED, rotation, terrain, dt);
 			}
 		}
 
@@ -557,7 +559,7 @@ public final class Aircraft {
 
 		for (Vector3 contact : design.hull().contacts()) {
 			touchGround(total, index++, contact, 0.5, 0.05, 4, forward, HULL_GRIP, HULL_GRIP, SAFE_IMPACT_SPEED,
-					rotation, terrain);
+					rotation, terrain, dt);
 		}
 	}
 
@@ -828,16 +830,17 @@ public final class Aircraft {
 	}
 
 	/**
-	 * Stops the vehicle where it has run into something steep, such as a wall or a cliff.
+	 * Stops the vehicle where it has run into something steep, such as a wall or a cliff, or into a roof.
 	 *
-	 * @return how far the vehicle has to move to get out of the wall
+	 * @return how far the vehicle has to move to get out of it
 	 */
-	private Vector3 bounceOff(Vector3 offset, Terrain terrain) {
+	private Vector3 bounceOff(Vector3 offset, Terrain terrain, double dt) {
 		Vector3 world = body.toWorldPoint(offset);
 		Vector3 velocity = body.velocityAt(offset);
 		Vector3 normal = Vector3.UP;
 		double depth = 0.1;
-		boolean found = false;
+		double risen = world.y() - terrain.underside(world.x(), world.y(), world.z());
+		boolean found = risen <= 0.1 + Math.max(0.0, velocity.y()) * dt;
 
 		// The way out is the side it came from, unless another one is much closer.
 		for (double distance = 0.1; distance < 2.0 && !found; distance += 0.3) {
@@ -849,6 +852,11 @@ public final class Aircraft {
 					break;
 				}
 			}
+		}
+
+		if (normal == Vector3.UP && risen < THICKEST_ROOF) {
+			normal = Vector3.UP.negated();
+			depth = Math.max(risen, 0.0);
 		}
 
 		double into = -velocity.dot(normal);
@@ -879,8 +887,11 @@ public final class Aircraft {
 		return Math.abs(first) > Math.abs(second) ? first : second;
 	}
 
+	/** Whether there is nothing at a place, or only a step that is low enough to get over it. */
 	private static boolean isOpen(Terrain terrain, double x, double y, double z) {
-		return terrain.surfaceHeight(x, y + 1.0, z) <= y + 1.0;
+		double underside = terrain.underside(x, y, z);
+		double step = terrain.surfaceHeight(x, y + 1.0, z) - y;
+		return underside == Double.POSITIVE_INFINITY || step <= 1.0 && step < y - underside;
 	}
 
 	/** A tail wheel has to turn the other way than a nose wheel. */
@@ -895,7 +906,7 @@ public final class Aircraft {
 	 * @param sharing number of points that usually carry the weight together
 	 */
 	private void touchGround(Forces total, int index, Vector3 point, double travel, double sag, int sharing,
-			Vector3 heading, double gripAlong, double gripAcross, double safeSpeed, Rotation rotation, Terrain terrain) {
+			Vector3 heading, double gripAlong, double gripAcross, double safeSpeed, Rotation rotation, Terrain terrain, double dt) {
 		Vector3 offset = point.minus(centre);
 		Vector3 world = body.toWorldPoint(offset);
 		double depth = terrain.surfaceHeight(world.x(), world.y() + travel + 0.5, world.z()) - world.y();
@@ -905,12 +916,20 @@ public final class Aircraft {
 			return;
 		}
 
-		if (depth > travel + 0.5) {
+		Vector3 velocity = body.velocityAt(offset);
+		double risen = world.y() - terrain.underside(world.x(), world.y(), world.z());
+
+		if (!(risen > 0.0)) {
+			// That was a roof above it.
+			touching[index] = false;
+			return;
+		}
+
+		if (depth > travel + 0.5 || !touching[index] && cameFromBelow(risen, depth, velocity.y() * dt)) {
 			strikes.add(offset);
 			return;
 		}
 
-		Vector3 velocity = body.velocityAt(offset);
 		double sinking = -velocity.y();
 		double carried = body.mass() / sharing;
 		double weight = carried * Atmosphere.GRAVITY;
@@ -939,6 +958,21 @@ public final class Aircraft {
 				.plus(along, -force * gripAlong * fadeIn(velocity.dot(along)))
 				.plus(across, -force * gripAcross * fadeIn(velocity.dot(across)));
 		total.addAt(offset, rotation.toBody(push));
+	}
+
+	/**
+	 * Whether a point has got into a roof from below instead of into a floor from above.
+	 *
+	 * @param risen how far it is above the lower side
+	 * @param depth how far it is below the upper side
+	 * @param way   how far it moves up in one step
+	 */
+	private static boolean cameFromBelow(double risen, double depth, double way) {
+		if (way < 0.0 && depth <= 0.05 - way) {
+			return false;
+		}
+
+		return risen < depth || risen <= 0.05 + way;
 	}
 
 	private static double fadeIn(double speed) {

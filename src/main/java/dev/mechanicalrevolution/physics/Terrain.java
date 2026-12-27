@@ -12,6 +12,14 @@ public interface Terrain {
 	 */
 	double surfaceHeight(double x, double y, double z);
 
+	/**
+	 * Lower side of the solid thing a point is in, for example of a ceiling. Returns positive infinity when the point is in the
+	 * open, and negative infinity when the solid ground goes on below.
+	 */
+	default double underside(double x, double y, double z) {
+		return y < surfaceHeight(x, y, z) ? Double.NEGATIVE_INFINITY : Double.POSITIVE_INFINITY;
+	}
+
 	/** Height of the water surface when a point is under water, otherwise negative infinity. */
 	default double waterHeight(double x, double y, double z) {
 		return Double.NEGATIVE_INFINITY;

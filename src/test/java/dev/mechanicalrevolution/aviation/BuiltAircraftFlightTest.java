@@ -185,6 +185,60 @@ class BuiltAircraftFlightTest {
 		hoverAndLand("Tandem", BuiltAircraft.tandem());
 	}
 
+	/** Level ground under a roof. */
+	private static Terrain roofed(double underside, double thickness) {
+		return new Terrain() {
+			@Override
+			public double surfaceHeight(double x, double y, double z) {
+				return y >= underside ? underside + thickness : GROUND;
+			}
+
+			@Override
+			public double underside(double x, double y, double z) {
+				return y < GROUND ? Double.NEGATIVE_INFINITY : y >= underside && y < underside + thickness ? underside : Double.POSITIVE_INFINITY;
+			}
+		};
+	}
+
+	/** Height of the highest corner of the hull. */
+	private static double top(Aircraft aircraft) {
+		return aircraft.design().hull().contacts().stream()
+				.mapToDouble(contact -> aircraft.origin().plus(aircraft.body().rotation().toWorld(contact)).y()).max().orElseThrow();
+	}
+
+	@Test
+	void roofsStopHelicopters() {
+		for (double thickness : new double[] {0.5, 1, 8}) {
+			double roof = GROUND + 14;
+			Flight flight = new Flight(BuiltAircraft.helicopter(), roofed(roof, thickness), 0);
+			double highest = 0;
+
+			for (int tick = 0; tick < 20 * 20; tick++) {
+				flight.fly(DT, telemetry -> Keys.POWER);
+				highest = Math.max(highest, top(flight.aircraft));
+			}
+
+			assertTrue(highest > roof - 0.5, "it reaches the roof, got " + (highest - roof));
+			assertTrue(highest < roof + 0.3, "a roof of " + thickness + " m is not a door, got " + (highest - roof));
+			assertTrue(flight.now().condition() > 0.9, "only scratches, got " + flight.now().condition());
+			flight.until(60, FlightTelemetry::onGround, telemetry -> Keys.LESS);
+			assertTrue(flight.now().onGround() && flight.now().altitude() < roof, "comes down inside, still at " + flight.now().altitude());
+		}
+	}
+
+	@Test
+	void lowHangarsDoNotLiftParkedAircraft() {
+		for (BuiltAircraft built : new BuiltAircraft[] {BuiltAircraft.helicopter(), BuiltAircraft.trainer(), BuiltAircraft.car()}) {
+			Flight parked = new Flight(built, Terrain.flat(GROUND), 0);
+			parked.fly(5, telemetry -> Keys.NONE.braking());
+			double height = parked.now().altitude();
+			Flight hangar = new Flight(built, roofed(top(parked.aircraft) + 0.3, 1), 0);
+			hangar.fly(5, telemetry -> Keys.NONE.braking());
+			assertEquals(height, hangar.now().altitude(), 0.05, "a roof close above it changes nothing");
+			assertEquals(1.0, hangar.now().condition(), 1e-9);
+		}
+	}
+
 	@Test
 	void theAirshipTravels() {
 		Flight flight = new Flight(BuiltAircraft.airship(), Terrain.flat(GROUND), 0);

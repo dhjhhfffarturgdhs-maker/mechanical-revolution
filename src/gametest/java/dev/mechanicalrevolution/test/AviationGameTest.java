@@ -28,21 +28,24 @@ import dev.mechanicalrevolution.registry.ModBlocks;
 
 /** Builds aircraft from blocks in the real game, flies them and puts them back. */
 public class AviationGameTest {
+	/** The usual place for a test has walls and a roof. This one is larger and open to the sky. */
+	private static final String AIRFIELD = "mechanical_revolution_test:airfield";
 	private static final BlockPos COCKPIT = new BlockPos(3, 2, 4);
+	private static final BlockPos RUNWAY = new BlockPos(12, 2, 12);
 
 	private static BlockState towards(Block block, Direction front) {
 		return block.defaultBlockState().setValue(DirectedPartBlock.FACING, front);
 	}
 
 	/** A small helicopter with two rotors on one mast, looking south. */
-	private static void buildHelicopter(GameTestHelper helper, double fuel) {
-		helper.setBlock(COCKPIT, towards(ModBlocks.COCKPIT, Direction.SOUTH));
+	private static void buildHelicopter(GameTestHelper helper, BlockPos cockpit, double fuel) {
+		helper.setBlock(cockpit, towards(ModBlocks.COCKPIT, Direction.SOUTH));
 
-		for (BlockPos pos : BlockPos.betweenClosed(new BlockPos(0, 0, 0), new BlockPos(7, 0, 7))) {
+		for (BlockPos pos : BlockPos.betweenClosed(BlockPos.ZERO, new BlockPos(cockpit.getX() * 2 - 1, 0, cockpit.getZ() * 2 - 1))) {
 			helper.setBlock(pos.immutable(), Blocks.STONE);
 		}
 
-		BlockPos middle = COCKPIT.north();
+		BlockPos middle = cockpit.north();
 
 		for (int side = -1; side <= 1; side++) {
 			helper.setBlock(middle.east(side), ModBlocks.AIRFRAME);
@@ -54,43 +57,40 @@ public class AviationGameTest {
 		helper.setBlock(middle.above(), ModBlocks.TURBINE_ENGINE.defaultBlockState().setValue(EngineBlock.FACING, Direction.UP));
 		helper.setBlock(middle.above(2), ModBlocks.MAIN_ROTOR.defaultBlockState().setValue(EngineBlock.FACING, Direction.UP));
 		helper.setBlock(middle.above(3), ModBlocks.MAIN_ROTOR.defaultBlockState().setValue(EngineBlock.FACING, Direction.UP));
-		helper.setBlock(COCKPIT.below(), towards(ModBlocks.LANDING_SKID, Direction.SOUTH));
+		helper.setBlock(cockpit.below(), towards(ModBlocks.LANDING_SKID, Direction.SOUTH));
 		helper.setBlock(middle.north().below().east(), towards(ModBlocks.LANDING_SKID, Direction.SOUTH));
 		helper.setBlock(middle.north().below().west(), towards(ModBlocks.LANDING_SKID, Direction.SOUTH));
 	}
 
-	private static AircraftEntity assemble(GameTestHelper helper) {
-		AircraftEntity aircraft = AircraftEntity.assemble(helper.getLevel(), helper.absolutePos(COCKPIT));
+	private static AircraftEntity assemble(GameTestHelper helper, BlockPos cockpit) {
+		AircraftEntity aircraft = AircraftEntity.assemble(helper.getLevel(), helper.absolutePos(cockpit));
 		helper.assertTrue(aircraft != null, "the blocks do not form an aircraft");
 		return aircraft;
 	}
 
-	@GameTest(maxTicks = 600)
+	@GameTest(maxTicks = 600, structure = AIRFIELD, skyAccess = true)
 	public void helicopterFliesAndReturns(GameTestHelper helper) {
-		buildHelicopter(helper, 1);
-		AircraftEntity aircraft = assemble(helper);
-		helper.assertBlockPresent(Blocks.AIR, COCKPIT);
+		buildHelicopter(helper, RUNWAY, 1);
+		AircraftEntity aircraft = assemble(helper, RUNWAY);
+		helper.assertBlockPresent(Blocks.AIR, RUNWAY);
 		AircraftPlan plan = AircraftPlan.of(aircraft.structure());
 		PreflightCheck check = PreflightCheck.of(plan.blueprint(), 1);
 		helper.assertTrue(check.type() == PreflightCheck.Type.HELICOPTER && check.isReady(), "the check finds " + check.lines());
-		Pig pilot = helper.spawnWithNoFreeWill(EntityType.PIG, COCKPIT);
-		SeatEntity seat = aircraft.seat(BlockPos.ZERO);
-		helper.assertTrue(seat != null && pilot.startRiding(seat), "nobody can sit in the cockpit");
+		Pig pilot = board(helper, aircraft, RUNWAY);
 		double start = aircraft.getY();
 		double[] highest = {start};
 		aircraft.setKeys(new PilotKeys(PilotKeys.Key.POWER.bit()));
 		helper.onEachTick(() -> {
 			highest[0] = Math.max(highest[0], aircraft.getY());
 
-			// Not much higher, because a longer flight would lead away from this small place.
-			if (aircraft.getY() > start + 4) {
+			if (aircraft.getY() > start + 10) {
 				aircraft.setKeys(new PilotKeys(PilotKeys.Key.LESS_POWER.bit()));
 			}
 		});
 		helper.runAfterDelay(500, () -> {
-			helper.assertTrue(highest[0] > start + 4, "climbed only " + (highest[0] - start));
+			helper.assertTrue(highest[0] > start + 10, "climbed only " + (highest[0] - start));
 			helper.assertTrue(Math.abs(pilot.getY() - aircraft.getY()) < 2, "the pilot has fallen out");
-			helper.assertTrue(aircraft.getY() < start + 0.5, "still " + (aircraft.getY() - start) + " blocks high");
+			helper.assertTrue(aircraft.getY() < start + 0.5, "still " + (aircraft.getY() - start) + " blocks high: " + aircraft.describeSituation());
 			BlockPos down = aircraft.blockPosition();
 			helper.assertTrue(aircraft.park(null), "cannot be parked: " + aircraft.describeSituation());
 			helper.assertTrue(aircraft.isRemoved(), "the entity is still there");
@@ -100,10 +100,36 @@ public class AviationGameTest {
 		});
 	}
 
+	private static Pig board(GameTestHelper helper, AircraftEntity aircraft, BlockPos cockpit) {
+		Pig pilot = helper.spawnWithNoFreeWill(EntityType.PIG, cockpit);
+		SeatEntity seat = aircraft.seat(BlockPos.ZERO);
+		helper.assertTrue(seat != null && pilot.startRiding(seat), "nobody can sit in the cockpit");
+		return pilot;
+	}
+
+	@GameTest(maxTicks = 400)
+	public void roofsStopHelicopters(GameTestHelper helper) {
+		buildHelicopter(helper, COCKPIT, 1);
+		AircraftEntity aircraft = assemble(helper, COCKPIT);
+		board(helper, aircraft, COCKPIT);
+		double start = aircraft.getY();
+		double[] highest = {start};
+		aircraft.setKeys(new PilotKeys(PilotKeys.Key.POWER.bit()));
+		// The place of this test has a roof of invisible blocks two blocks above the rotor.
+		helper.onEachTick(() -> {
+			highest[0] = Math.max(highest[0], aircraft.getY());
+			helper.assertTrue(aircraft.getY() < start + 4, "it has got through the roof");
+		});
+		helper.runAfterDelay(300, () -> {
+			helper.assertTrue(highest[0] > start + 1, "climbed only " + (highest[0] - start));
+			helper.succeed();
+		});
+	}
+
 	@GameTest(maxTicks = 100)
 	public void parkingGivesBackBlocksAndFuel(GameTestHelper helper) {
-		buildHelicopter(helper, 0.5);
-		AircraftEntity aircraft = assemble(helper);
+		buildHelicopter(helper, COCKPIT, 0.5);
+		AircraftEntity aircraft = assemble(helper, COCKPIT);
 		helper.runAfterDelay(40, () -> {
 			helper.assertTrue(aircraft.park(null), "cannot be parked");
 			helper.assertBlockPresent(ModBlocks.COCKPIT, COCKPIT);

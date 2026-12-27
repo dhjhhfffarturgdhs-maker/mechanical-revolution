@@ -1,11 +1,14 @@
 package dev.mechanicalrevolution.aviation;
 
+import java.util.List;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 import dev.mechanicalrevolution.physics.Terrain;
@@ -28,32 +31,66 @@ public final class LevelTerrain implements Terrain {
 		return (int) Math.floor(value);
 	}
 
-	/** Top of the solid part of a block at a point, or negative infinity if there is nothing solid. */
-	private double top(double x, int y, double z) {
+	/** The solid parts of a block above and below a point. */
+	private List<AABB> parts(double x, int y, double z) {
 		pos.set(floor(x), y, floor(z));
 		BlockState state = level.getBlockState(pos);
-
-		if (state.isAir()) {
-			return Double.NEGATIVE_INFINITY;
-		}
-
-		VoxelShape shape = state.getCollisionShape(level, pos);
+		VoxelShape shape = state.isAir() ? Shapes.empty() : state.getCollisionShape(level, pos);
 
 		if (shape.isEmpty()) {
-			return Double.NEGATIVE_INFINITY;
+			return List.of();
 		}
 
 		double inX = x - pos.getX();
 		double inZ = z - pos.getZ();
+		List<AABB> boxes = shape.toAabbs();
+		return boxes.stream().allMatch(box -> isAbove(box, inX, inZ)) ? boxes : boxes.stream().filter(box -> isAbove(box, inX, inZ)).toList();
+	}
+
+	private static boolean isAbove(AABB box, double x, double z) {
+		return x >= box.minX && x <= box.maxX && z >= box.minZ && z <= box.maxZ;
+	}
+
+	/** Top of the solid part of a block at a point, or negative infinity if there is nothing solid. */
+	private double top(double x, int y, double z) {
 		double highest = Double.NEGATIVE_INFINITY;
 
-		for (AABB box : shape.toAabbs()) {
-			if (inX >= box.minX && inX <= box.maxX && inZ >= box.minZ && inZ <= box.maxZ) {
-				highest = Math.max(highest, y + box.maxY);
-			}
+		for (AABB box : parts(x, y, z)) {
+			highest = Math.max(highest, y + box.maxY);
 		}
 
 		return highest;
+	}
+
+	/** Lower side of the solid part of a block that contains a point, or positive infinity if the point is outside. */
+	private double bottom(double x, int block, double y, double z) {
+		double lowest = Double.POSITIVE_INFINITY;
+
+		for (AABB box : parts(x, block, z)) {
+			if (y >= block + box.minY && y <= block + box.maxY) {
+				lowest = Math.min(lowest, block + box.minY);
+			}
+		}
+
+		return lowest;
+	}
+
+	@Override
+	public double underside(double x, double y, double z) {
+		int start = floor(y);
+
+		if (!level.isLoaded(pos.set(floor(x), start, floor(z)))) {
+			return Double.POSITIVE_INFINITY;
+		}
+
+		double lowest = bottom(x, start, y, z);
+
+		// Fences reach into the block above them.
+		for (int block = start - 1; block >= start - HIGHEST_STEP && (lowest == block + 1 || block == start - 1); block--) {
+			lowest = Math.min(lowest, bottom(x, block, Math.min(lowest, y), z));
+		}
+
+		return lowest <= start - HIGHEST_STEP ? Double.NEGATIVE_INFINITY : lowest;
 	}
 
 	@Override
