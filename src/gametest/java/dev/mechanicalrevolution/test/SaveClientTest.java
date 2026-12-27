@@ -17,6 +17,32 @@ import dev.mechanicalrevolution.client.flight.PilotInput;
 /** Leaves a world full of machines at the wheel of a car, comes back and finds everything as it was. */
 @SuppressWarnings("UnstableApiUsage")
 public class SaveClientTest implements FabricClientGameTest {
+	/** Tells what everybody is waiting for if a world does not open. */
+	private static Thread watch() {
+		Thread watcher = new Thread(() -> {
+			try {
+				for (int seconds = 20; seconds <= 40; seconds += 20) {
+					Thread.sleep(20_000);
+					System.out.println("The world is still not open after " + seconds + " seconds.");
+					Thread.getAllStackTraces().forEach((thread, trace) -> {
+						if (trace.length > 0 && thread.getName().matches("(Server|Render|Worker|IO-Worker).*")) {
+							System.out.println(thread.getName() + ": " + thread.getState());
+
+							for (int line = 0; line < Math.min(40, trace.length); line++) {
+								System.out.println("    " + trace[line]);
+							}
+						}
+					});
+				}
+			} catch (InterruptedException exception) {
+				// The world is open.
+			}
+		}, "Watcher");
+		watcher.setDaemon(true);
+		watcher.start();
+		return watcher;
+	}
+
 	@Override
 	public void runTest(ClientGameTestContext context) {
 		TestWorldSave save;
@@ -34,7 +60,10 @@ public class SaveClientTest implements FabricClientGameTest {
 			save = world.getWorldSave();
 		}
 
+		Thread watcher = watch();
+
 		try (TestSingleplayerContext world = save.open()) {
+			watcher.interrupt();
 			world.getClientWorld().waitForChunksRender();
 			context.waitTicks(60);
 			context.takeScreenshot("save-after");

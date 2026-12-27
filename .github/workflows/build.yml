@@ -40,6 +40,9 @@ jobs:
           base64 -w 4000 "$jar"
           echo "=== end"
 
+      - name: Unit tests, which also bring everything the next jobs need into the cache
+        run: ./gradlew test gametestClasses
+
   tests:
     needs: jar
     runs-on: ubuntu-24.04
