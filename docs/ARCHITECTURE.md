@@ -50,10 +50,20 @@ who stand on them. `ContraptionEntity` is moved by a bearing or an actuator, `Ve
   contributes a force where it is mounted. Cars and boats use the same simulation. About 0.01 ms per vehicle and tick.
 - `TrainEntity` only has one speed for the whole train. A `RailRoute` holds the rails below it and looks up those ahead in
   every tick, `CarPose` puts every car onto its first and last bogie. The locomotive saves all cars; wagons are made again
-  after loading, just like seats. With a timetable the `Navigator` searches the shortest way to the next station, and a
+  after loading, and so are empty seats. With a timetable the `Navigator` searches the shortest way to the next station, and a
   `SwitchYard` makes sure that only one train at a time throws a switch.
 
-The server sends position, speed and turning rate. Clients move their copy on and pull it gently towards the truth.
+The server sends position, speed and turning rate. Clients move their copy on and pull it gently towards the truth. Positions that
+the game itself sends for these entities are ignored (`IgnoredPositions`), otherwise two truths would pull at them.
+
+Things that need care at the edges:
+
+- **Coming to rest.** When a structure becomes blocks again, creatures on it could end up inside them. `Footing` lifts them by up
+  to 0.7 blocks. The blocks reach a player a few ticks after the structure has gone, so `Landing` holds him meanwhile.
+- **Saving at the wheel.** A `SeatEntity` with somebody in it is saved together with him and remembers its place and its vehicle.
+  After loading it waits until the vehicle is there and hands him over to the new seat.
+- **Roofs.** The simulation asks a `Terrain` for the ground below a point and for the lower side of whatever the point is in.
+  So a roof pushes a vehicle down and not through.
 
 ## Warehouses and assembly lines
 

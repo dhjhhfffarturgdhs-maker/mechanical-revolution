@@ -2,23 +2,20 @@
 
 Status words mean exactly this:
 
-- **tested**: compiled and covered by tests that ran successfully
-- **written**: the code exists, was compiled against stand-ins that carry the names and signatures of Minecraft 1.21.11, and its
-  data was checked by `tools/validate.py`. It has **not** been compiled against the real game and nobody has seen it run
-- **open**: does not exist yet
+- **tested**: covered by tests that run on GitHub after every change, in Minecraft 1.21.11 where the table says so
+- **open**: does not exist yet, or has not been checked
 
-The reason is simple: the place where this was written had no access to the servers of Mojang and Fabric. The first real
-build will tell which signatures the stand-ins got wrong. Expect some errors there, and some in the first launch.
+A program has tested all this. Nobody has played through the mod from the first shaft to the first flight yet.
 
 ## Without Minecraft: tested
 
-404 unit tests, all successful.
+406 unit tests, all successful.
 
 | Part | What the tests show |
 |---|---|
 | Rotation networks | speeds, torque, gear ratios, overload, jams; fast updates agree with a full search |
 | Power sources | hand crank, water, wind, steam, combustion, electricity |
-| Flight | take-off, circuit and landing, helicopters, airships, damage, no energy out of nothing |
+| Flight | take-off, circuit and landing, helicopters, airships, damage, roofs, no energy out of nothing |
 | Cars and boats | acceleration, brakes, curves, stairs, hills, getting up after a fall |
 | Trains | rails, slopes, curves, crossings, brakes, autopilot between stations, the way over switches, timetables |
 | Electricity | the way of the sun, yield of fixed and turning panels, accumulators that fill together without losses, hanging wires |
@@ -30,7 +27,13 @@ build will tell which signatures the stand-ins got wrong. Expect some errors the
 | Settings, languages | broken files, choice of language |
 | Encyclopedia | the vehicles in its pictures drive, float and fly |
 
-## In Minecraft: written
+## In Minecraft: tested
+
+111 tests on a real server build machines and vehicles out of blocks, let them work and look at the result. One of them sets up all
+83 pictures of the encyclopedia block by block, and 16 more check that the drives in such pictures turn exactly as painted. In a real
+game window a program walks through the settings and the encyclopedia, looks at every block, drives a car, flies a helicopter,
+rides a lift, watches cameras on a wall of monitors, opens all 42 windows and presses every button in them, saves the world at the
+wheel of a car and comes back. [TESTING.md](TESTING.md) says how to repeat it.
 
 | Phase | Content |
 |---|---|
@@ -50,8 +53,8 @@ build will tell which signatures the stand-ins got wrong. Expect some errors the
 
 ## Open
 
-- The first build against the real game, and everything it brings to light
-- Tests with several players and with large factories on a real server
+- A server of its own with several players, and very large factories
+- Airplanes, airships, trains and boats have been tested on the server and without Minecraft, but not from behind the wheel
 - Balancing after somebody has really played it
 - Trains only run where the world is loaded; they do not load it themselves
 - Two trains that meet on a single track both stop. They need a place to pass each other

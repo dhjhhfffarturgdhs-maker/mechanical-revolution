@@ -5,11 +5,31 @@
 | Command | What it checks | Needs |
 |---|---|---|
 | `python3 tools/validate.py` | assets, recipes, assembly lines, achievements, translations, loot, render layers, renderers, sockets for cables, encyclopedia, whether every item can be obtained | Python 3 |
-| `./gradlew test` | everything that works without Minecraft: networks, engines, vehicles, trains, pictures of cameras, settings | Java 21 |
-| `./gradlew runGameTest` | blocks, machines, assembly line, conveyors, warehouses, electricity, cameras, liquids, devices, moving structures, aircraft and trains on a real server | Java 21 |
-| `./gradlew runClientGameTest` | language switch, settings, encyclopedia and screenshots of all blocks in a real client | Java 21 and a display |
+| `./gradlew test` | everything that works without Minecraft: networks, engines, vehicles, trains, pictures of cameras, settings | Java 25 |
+| `./gradlew runGameTest` | blocks, machines, assembly line, conveyors, warehouses, electricity, cameras, liquids, devices, moving structures, aircraft and trains on a real server | Java 25 |
+| `./gradlew runClientGameTest` | what a player sees and does in a real game window, with screenshots | Java 25 and a display |
 
-`./gradlew build` includes the unit tests and the server tests.
+`./gradlew build` includes the unit tests and the server tests. On a computer without a display the last command works with
+`xvfb-run -a -s "-screen 0 1280x720x24"` in front of it.
+
+The tests in the game window, in this order:
+
+- *Settings* and *Guide*: both languages, the settings, pages and pictures of the encyclopedia
+- *Showroom*: all blocks side by side and the finished machines and vehicles
+- *Camera*: a wall of monitors, the window, the full screen, night vision
+- *Vehicle*: the check before the start, a car and a helicopter with the keys of a player
+- *Lift*: rides up, down and up again; the player must not fall or get stuck
+- *Save*: leaves a world with every block and a warehouse at the wheel of a car, comes back and compares
+- *Window*: clicks every block, takes a picture of each window and presses every button in it
+- *Server*: the windows, cameras and a car on a server of its own. It only runs with `-Pminecraft_eula=true`, because
+  starting such a server means agreeing to the [EULA of Minecraft](https://aka.ms/MinecraftEULA)
+
+Fabric can keep the messages of server and client in step during these tests. That is switched off in `build.gradle`: the server
+would wait for every picture before it loads chunks and then have no time left for them. Where pictures are drawn slowly, without
+a graphics card, worlds would never open. So tests have to wait a few ticks for an answer from the other side.
+
+On GitHub the job *jar* runs first and also prints the finished file as text into its log, *tests* and *pictures* follow. The
+pictures are printed in the same way. This helps where the logs can be read but the files cannot be downloaded.
 
 Unit tests worth knowing about:
 
@@ -25,6 +45,7 @@ Unit tests worth knowing about:
 - *directionsAlongAxesAndCornersAreSafe* sends rays through the edges of a closed room; none may escape.
 - *picturesShowVehiclesThatWork* reads the vehicles out of the pictures of the encyclopedia and sends them through the
   pre-flight check.
+- *roofsStopHelicopters* climbs into roofs of different thickness and has to stay below them.
 
 ## By hand
 

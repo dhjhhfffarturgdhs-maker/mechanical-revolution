@@ -15,12 +15,14 @@ built from blocks. All code, textures, models and sounds are original.
 | Languages in the game | Ukrainian, Russian |
 | Content | 234 blocks, 56 items, 451 recipes, 144 encyclopedia pages, 40 achievements |
 
-**State:** the source is complete for all planned phases, but it has never been compiled against the real game. Everything
-that can be checked without Minecraft has been checked. Read [docs/ROADMAP.md](docs/ROADMAP.md) before relying on it.
+**State:** the mod is complete for all planned phases, compiled against the real game and tested in it by a program: every
+block, every window, vehicles, factories, cameras, saving and loading. Nobody has played through it yet, so make a copy of
+your worlds first. Read [docs/ROADMAP.md](docs/ROADMAP.md) for what has been checked and what has not.
 
 ## Building
 
-You need Java 21 and an internet connection. The first build downloads Minecraft, Fabric and Gradle.
+You need Java 25 for the build itself and an internet connection. The first build downloads Minecraft, Fabric, Gradle and, if it
+is missing, Java 21, with which the mod is compiled. To play you only need Java 21, which Minecraft brings along.
 
 ```
 ./gradlew build          (Windows: gradlew.bat build)
@@ -29,9 +31,9 @@ You need Java 21 and an internet connection. The first build downloads Minecraft
 The finished mod is `build/libs/mechanical-revolution-0.5.0.jar`. Put it into the `mods` folder together with
 Fabric API. The file ending in `-sources.jar` is only for developers.
 
-No computer at hand? Push the project to a GitHub repository. The workflow in `.github/workflows/build.yml` builds the
-JAR there; download it from the latest run on the *Actions* page. The same run also starts the game, runs all tests and
-stores screenshots.
+No computer at hand? Every push to GitHub starts the workflow in `.github/workflows/build.yml`. It builds the JAR; sign in and
+download it from the latest run on the *Actions* page. The same run also starts the game, runs all tests and stores
+screenshots.
 
 ## First steps in the game
 
