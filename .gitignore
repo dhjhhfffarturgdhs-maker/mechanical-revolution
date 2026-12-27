@@ -11,3 +11,4 @@ run/
 .settings/
 .DS_Store
 __pycache__/
+javac.*.args
