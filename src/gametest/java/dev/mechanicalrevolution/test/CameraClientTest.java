@@ -7,6 +7,7 @@ import net.minecraft.world.level.block.Block;
 
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 
 import dev.mechanicalrevolution.block.electric.CameraBlock;
@@ -29,37 +30,43 @@ public class CameraClientTest implements FabricClientGameTest {
 	@Override
 	public void runTest(ClientGameTestContext context) {
 		try (TestSingleplayerContext world = context.worldBuilder().create()) {
-			ShowroomClientTest.prepare(context, world, "creative");
-			ShowroomClientTest.build(world, "car", new BlockPos(-5, -60, 9));
-			ShowroomClientTest.build(world, "bricks_scene", new BlockPos(4, -60, 13));
-			ShowroomClientTest.build(world, "solar_field", new BlockPos(-6, -60, 17));
-			world.getServer().runCommand("summon minecraft:cow 1.5 -60 9.5 {NoAI:1b,Rotation:[60f,0f]}");
-			world.getServer().runCommand("summon minecraft:villager 4.5 -60 8.5 {NoAI:1b,Rotation:[160f,0f]}");
-			world.getServer().runCommand("summon minecraft:creeper 7.5 -60 11.5 {NoAI:1b,Rotation:[140f,0f]}");
-			world.getServer().runOnServer(server -> screens(server.overworld()));
-			world.getServer().runCommand("tp @a 2.5 -60 4.2 180 0");
-			context.waitTicks(120);
-			context.takeScreenshot("camera-wall");
-			WindowClientTest.click(context, BATTERY.offset(2, 0, 0));
-			context.waitTicks(40);
-			check(context.computeOnClient(minecraft -> minecraft.screen instanceof MonitorScreen), "the monitor has no window");
-			check(context.computeOnClient(minecraft -> CameraStudio.lastPicture(CAMERA) != null), "the camera has taken no picture");
-			context.takeScreenshot("camera-window");
-			context.clickScreenButton("screen.mechanical_revolution.monitor.large");
-			context.waitTicks(10);
-			check(context.computeOnClient(minecraft -> minecraft.screen instanceof CameraViewScreen), "the picture does not fill the screen");
-			context.takeScreenshot("camera-full");
-			WindowClientTest.close(context);
-			WindowClientTest.close(context);
-			check(context.computeOnClient(minecraft -> minecraft.screen == null && minecraft.getCameraEntity() == minecraft.player
-					&& !minecraft.options.hideGui), "the player does not look through his own eyes again");
-			context.takeScreenshot("camera-after");
-			world.getServer().runCommand("time set midnight");
-			WindowClientTest.click(context, BATTERY.offset(1, 1, 0));
-			context.waitTicks(120);
-			context.takeScreenshot("camera-night");
-			WindowClientTest.close(context);
+			world.getClientWorld().waitForChunksRender();
+			Stage.prepare(context, world.getServer(), "creative");
+			look(context, world.getServer(), "");
 		}
+	}
+
+	static void look(ClientGameTestContext context, TestServerContext world, String prefix) {
+		Stage.build(world, "car", new BlockPos(-5, -60, 9));
+		Stage.build(world, "bricks_scene", new BlockPos(4, -60, 13));
+		Stage.build(world, "solar_field", new BlockPos(-6, -60, 17));
+		world.runCommand("summon minecraft:cow 1.5 -60 9.5 {NoAI:1b,Rotation:[60f,0f]}");
+		world.runCommand("summon minecraft:villager 4.5 -60 8.5 {NoAI:1b,Rotation:[160f,0f]}");
+		world.runCommand("summon minecraft:creeper 7.5 -60 11.5 {NoAI:1b,Rotation:[140f,0f]}");
+		world.runOnServer(server -> screens(server.overworld()));
+		world.runCommand("tp @a 2.5 -60 4.2 180 0");
+		context.waitTicks(120);
+		context.takeScreenshot(prefix + "camera-wall");
+		Stage.click(context, BATTERY.offset(2, 0, 0));
+		context.waitTicks(40);
+		Stage.check(context.computeOnClient(minecraft -> minecraft.screen instanceof MonitorScreen), "the monitor has no window");
+		Stage.check(context.computeOnClient(minecraft -> CameraStudio.lastPicture(CAMERA) != null), "the camera has taken no picture");
+		context.takeScreenshot(prefix + "camera-window");
+		context.clickScreenButton("screen.mechanical_revolution.monitor.large");
+		context.waitTicks(10);
+		Stage.check(context.computeOnClient(minecraft -> minecraft.screen instanceof CameraViewScreen), "the picture does not fill the screen");
+		context.takeScreenshot(prefix + "camera-full");
+		Stage.close(context);
+		Stage.close(context);
+		Stage.check(context.computeOnClient(minecraft -> minecraft.screen == null && minecraft.getCameraEntity() == minecraft.player
+				&& !minecraft.options.hideGui), "the player does not look through his own eyes again");
+		context.takeScreenshot(prefix + "camera-after");
+		world.runCommand("time set midnight");
+		Stage.click(context, BATTERY.offset(1, 1, 0));
+		context.waitTicks(120);
+		context.takeScreenshot(prefix + "camera-night");
+		Stage.close(context);
+		world.runCommand("time set noon");
 	}
 
 	/** Six monitors with a camera on top and an accumulator next to them. */
@@ -80,12 +87,6 @@ public class CameraClientTest implements FabricClientGameTest {
 
 		if (level.getBlockEntity(CAMERA) instanceof CameraBlockEntity camera) {
 			camera.setUp("Двір", new CameraPose(0, 12, 0), false, Watch.NOBODY);
-		}
-	}
-
-	private static void check(boolean condition, String message) {
-		if (!condition) {
-			throw new AssertionError(message);
 		}
 	}
 }

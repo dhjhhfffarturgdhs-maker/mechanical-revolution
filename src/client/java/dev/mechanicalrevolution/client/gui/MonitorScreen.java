@@ -46,6 +46,8 @@ public final class MonitorScreen extends Screen {
 	private static final int CONTROLS_Y = 174;
 	private static final int MOUSE_LEFT = 0;
 	private static final int BLACK = 0xFF0C0E11;
+	/** Whoever has turned a camera with the mouse once does not need the hint any more, and it would cover the picture. */
+	private static boolean knowsTheMouse;
 
 	/** The block that was clicked: a monitor or a camera. */
 	private final BlockPos via;
@@ -270,6 +272,7 @@ public final class MonitorScreen extends Screen {
 
 		double degrees = new CameraPose(0, 0, 0).width() / PICTURE_WIDTH;
 		CameraRemote.turn(via, camera(), -dragX * degrees, -dragY * degrees);
+		knowsTheMouse = true;
 		return true;
 	}
 
@@ -283,6 +286,7 @@ public final class MonitorScreen extends Screen {
 	public boolean mouseScrolled(double mouseX, double mouseY, double sideways, double amount) {
 		if (isOnPicture(mouseX, mouseY)) {
 			CameraRemote.zoom(via, camera(), (int) Math.signum(amount));
+			knowsTheMouse = true;
 		} else {
 			scroll = Math.clamp(scroll - (int) Math.signum(amount), 0, Math.max(0, feeds().size() - ROWS));
 		}
@@ -317,7 +321,7 @@ public final class MonitorScreen extends Screen {
 		list(graphics, mouseX, mouseY);
 		picture(graphics, camera);
 
-		if (isOnPicture(mouseX, mouseY) && camera != null && camera.isRunning() && !dragging) {
+		if (!knowsTheMouse && isOnPicture(mouseX, mouseY) && camera != null && camera.isRunning() && !dragging) {
 			graphics.setComponentTooltipForNextFrame(font, List.of(Component.translatable(KEY + "turn_hint")), mouseX, mouseY);
 		}
 	}

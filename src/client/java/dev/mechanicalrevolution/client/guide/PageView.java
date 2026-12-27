@@ -41,6 +41,8 @@ final class PageView {
 	private static final int TEXT = 0xFFE4E7EA;
 	private static final int CHOICE_MILLIS = 1200;
 	private static final float DRAG = 0.012F;
+	/** Whoever has turned a picture once does not need the hint any more, and it would cover the picture. */
+	private static boolean knowsHowToTurn;
 
 	/** One paragraph, picture or row of the page. */
 	private interface Piece {
@@ -324,6 +326,7 @@ final class PageView {
 		/** Turns the scene by a movement of the mouse in pixels. */
 		void turn(double way) {
 			yaw += (float) way * DRAG;
+			knowsHowToTurn = true;
 		}
 	}
 
@@ -571,7 +574,7 @@ final class PageView {
 
 		graphics.disableScissor();
 
-		if (hoveredPicture != null) {
+		if (hoveredPicture != null && !knowsHowToTurn) {
 			tooltip = List.of(Component.translatable(GuidePage.KEY + "turn_hint"));
 		}
 

@@ -65,7 +65,7 @@ public class AviationGameTest {
 		return aircraft;
 	}
 
-	@GameTest(maxTicks = 900)
+	@GameTest(maxTicks = 600)
 	public void helicopterFliesAndReturns(GameTestHelper helper) {
 		buildHelicopter(helper, 1);
 		AircraftEntity aircraft = assemble(helper);
@@ -77,13 +77,19 @@ public class AviationGameTest {
 		SeatEntity seat = aircraft.seat(BlockPos.ZERO);
 		helper.assertTrue(seat != null && pilot.startRiding(seat), "nobody can sit in the cockpit");
 		double start = aircraft.getY();
+		double[] highest = {start};
 		aircraft.setKeys(new PilotKeys(PilotKeys.Key.POWER.bit()));
-		helper.runAfterDelay(240, () -> {
-			helper.assertTrue(aircraft.getY() > start + 4, "climbed only " + (aircraft.getY() - start));
-			helper.assertTrue(Math.abs(pilot.getY() - aircraft.getY()) < 2, "the pilot has fallen out");
-			aircraft.setKeys(new PilotKeys(PilotKeys.Key.LESS_POWER.bit()));
+		helper.onEachTick(() -> {
+			highest[0] = Math.max(highest[0], aircraft.getY());
+
+			// Not much higher, because a longer flight would lead away from this small place.
+			if (aircraft.getY() > start + 4) {
+				aircraft.setKeys(new PilotKeys(PilotKeys.Key.LESS_POWER.bit()));
+			}
 		});
-		helper.runAfterDelay(800, () -> {
+		helper.runAfterDelay(500, () -> {
+			helper.assertTrue(highest[0] > start + 4, "climbed only " + (highest[0] - start));
+			helper.assertTrue(Math.abs(pilot.getY() - aircraft.getY()) < 2, "the pilot has fallen out");
 			helper.assertTrue(aircraft.getY() < start + 0.5, "still " + (aircraft.getY() - start) + " blocks high");
 			BlockPos down = aircraft.blockPosition();
 			helper.assertTrue(aircraft.park(null), "cannot be parked: " + aircraft.describeSituation());

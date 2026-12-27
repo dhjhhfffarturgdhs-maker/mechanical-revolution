@@ -1,0 +1,70 @@
+package dev.mechanicalrevolution.test;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.Block;
+
+import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+
+import dev.mechanicalrevolution.block.kinetic.FacingKineticBlock;
+import dev.mechanicalrevolution.blockentity.motion.LinearMoverBlockEntity;
+import dev.mechanicalrevolution.blockentity.power.CreativeMotorBlockEntity;
+import dev.mechanicalrevolution.registry.ModBlocks;
+
+/** Stands on the platform of a lift while it moves. The player must neither fall through it nor be left behind. */
+@SuppressWarnings("UnstableApiUsage")
+public class LiftClientTest implements FabricClientGameTest {
+	private static final BlockPos WINCH = new BlockPos(0, -48, 0);
+	private static final int GROUND = -60;
+
+	@Override
+	public void runTest(ClientGameTestContext context) {
+		try (TestSingleplayerContext world = context.worldBuilder().create()) {
+			world.getClientWorld().waitForChunksRender();
+			Stage.prepare(context, world.getServer(), "survival");
+			world.getServer().runOnServer(server -> build(server.overworld()));
+			world.getServer().runCommand("tp @a 0.5 " + (GROUND + 1) + " 0.5 0 0");
+			context.waitTicks(40);
+			ride(context, world.getServer(), GROUND + 8, "up");
+			ride(context, world.getServer(), GROUND + 1, "down");
+			ride(context, world.getServer(), GROUND + 5, "up again");
+		}
+	}
+
+	private static void build(ServerLevel level) {
+		for (BlockPos pos : BlockPos.betweenClosed(new BlockPos(-1, GROUND, -1), new BlockPos(1, GROUND, 1))) {
+			level.setBlock(pos.immutable(), ModBlocks.STEEL_TRUSS.defaultBlockState(), Block.UPDATE_ALL);
+		}
+
+		level.setBlock(WINCH, ModBlocks.WINCH.defaultBlockState().setValue(FacingKineticBlock.FACING, Direction.SOUTH), Block.UPDATE_ALL);
+		level.setBlock(WINCH.east(), ModBlocks.CREATIVE_MOTOR.defaultBlockState().setValue(FacingKineticBlock.FACING, Direction.WEST), Block.UPDATE_ALL);
+
+		if (level.getBlockEntity(WINCH) instanceof LinearMoverBlockEntity winch && level.getBlockEntity(WINCH.east()) instanceof CreativeMotorBlockEntity motor) {
+			winch.switchMode();
+			winch.call(GROUND + 1);
+			motor.setValue(128);
+		}
+	}
+
+	/** Calls the lift to a floor. The top of its platform ends up at this height. */
+	private static void ride(ClientGameTestContext context, TestServerContext world, int floor, String way) {
+		world.runOnServer(server -> {
+			if (server.overworld().getBlockEntity(WINCH) instanceof LinearMoverBlockEntity winch) {
+				winch.call(floor);
+			}
+		});
+		context.waitTicks(30);
+		context.takeScreenshot("lift-" + way.replace(' ', '-'));
+		context.waitTicks(130);
+		double here = context.computeOnClient(minecraft -> minecraft.player.getY());
+		double there = world.computeOnServer(server -> server.getPlayerList().getPlayers().getFirst().getY());
+		boolean arrived = world.computeOnServer(server -> server.overworld().getBlockState(new BlockPos(0, floor - 1, 0)).is(ModBlocks.STEEL_TRUSS));
+		Stage.check(arrived, "the platform has not arrived on its way " + way);
+		Stage.check(Math.abs(here - floor) < 0.01 && Math.abs(there - floor) < 0.01,
+				"on the way " + way + " the player stands at " + here + " for himself and at " + there + " for the server instead of " + floor);
+	}
+}

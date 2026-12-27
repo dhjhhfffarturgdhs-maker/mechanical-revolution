@@ -27,7 +27,10 @@
 			"dev.mechanicalrevolution.test.ShowroomClientTest",
 			"dev.mechanicalrevolution.test.CameraClientTest",
 			"dev.mechanicalrevolution.test.VehicleClientTest",
-			"dev.mechanicalrevolution.test.WindowClientTest"
+			"dev.mechanicalrevolution.test.LiftClientTest",
+			"dev.mechanicalrevolution.test.SaveClientTest",
+			"dev.mechanicalrevolution.test.WindowClientTest",
+			"dev.mechanicalrevolution.test.ServerClientTest"
 		]
 	},
 	"depends": {
