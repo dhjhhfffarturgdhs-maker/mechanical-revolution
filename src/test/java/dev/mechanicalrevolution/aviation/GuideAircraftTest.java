@@ -21,6 +21,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 
 import dev.mechanicalrevolution.aviation.Blueprint.Cell;
 import dev.mechanicalrevolution.aviation.Blueprint.Component;
+import dev.mechanicalrevolution.power.CombustionEngine;
 
 /** The vehicles shown in the encyclopedia have to work, because players build exactly these. */
 class GuideAircraftTest {
@@ -34,6 +35,11 @@ class GuideAircraftTest {
 
 		for (JsonElement entry : scenes.getAsJsonObject(scene).getAsJsonArray("blocks")) {
 			JsonArray block = entry.getAsJsonArray();
+
+			if (block.get(3).getAsString().startsWith("minecraft:") || block.get(3).getAsString().endsWith("train_station")) {
+				continue;
+			}
+
 			String name = block.get(3).getAsString().replace("mechanical_revolution:", "").replace("aircraft_tank", "fuel_tank").replace("red_envelope", "envelope")
 					.replace("passenger_seat", "seat");
 			name = name.endsWith("_airframe") ? "airframe" : name;
@@ -56,6 +62,19 @@ class GuideAircraftTest {
 		assertEquals(type, check.type());
 		assertTrue(check.lines().stream().allMatch(line -> line.level() == PreflightCheck.Level.GOOD || line.level() == PreflightCheck.Level.INFO),
 				"nothing to complain about: " + check.lines());
+	}
+
+	@Test
+	void theTrainOfTheLessonClimbsEverySlope() throws IOException {
+		Blueprint train = fromGuide("train");
+		double mass = train.parts().values().stream().mapToDouble(Component::mass).sum();
+		List<CombustionEngine.Design> engines = train.parts().values().stream().map(Component::kind).filter(PartKind::isEngine).map(Blueprint::engine).toList();
+		PreflightCheck check = PreflightCheck.ofTrain(mass, engines, 1, (int) train.count(PartKind.FUEL_TANK), 1);
+		System.out.println("train " + check.lines());
+		assertEquals(PreflightCheck.Type.TRAIN, check.type());
+		assertTrue(check.isReady());
+		assertEquals(4, train.count(PartKind.RAIL_BOGIE));
+		assertEquals(2, train.count(PartKind.COUPLER));
 	}
 
 	@Test

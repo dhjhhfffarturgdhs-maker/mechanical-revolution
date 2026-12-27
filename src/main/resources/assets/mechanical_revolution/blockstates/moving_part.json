@@ -179,6 +179,12 @@
     },
     "part=drive_wheel": {
       "model": "mechanical_revolution:block/moving/drive_wheel"
+    },
+    "part=bogie_frame": {
+      "model": "mechanical_revolution:block/moving/bogie_frame"
+    },
+    "part=rail_wheels": {
+      "model": "mechanical_revolution:block/moving/rail_wheels"
     }
   }
 }

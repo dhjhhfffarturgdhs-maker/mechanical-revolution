@@ -165,7 +165,33 @@ def clunk(seed):
     return result
 
 
-SOUNDS = {"item.wrench.use": ("item/wrench", ratchet, 3), "item.forge_hammer.strike": ("item/forge_hammer", clang, 3),
+def horn(seed):
+    """Three reeds in a chord that take a moment to find their pitch, with the breath of the compressed air."""
+    random = np.random.default_rng(1100 + seed)
+    size = int(RATE * 1.5)
+    time = np.arange(size) / RATE
+    result = np.zeros(size)
+    for index, tone in enumerate((311.1, 370.0, 466.2)):
+        pitch = tone * (1 - 0.05 * np.exp(-time / 0.06)) * (1 + 0.002 * np.sin(2 * np.pi * 5.5 * time + index))
+        phase = 2 * np.pi * np.cumsum(pitch) / RATE
+        for partial, strength in ((1, 1.0), (2, 0.62), (3, 0.45), (4, 0.22), (5, 0.13), (6, 0.07)):
+            result += strength * np.sin(partial * phase + random.uniform(0, 6.28))
+    air = band(1.5, 1200, 5200, random)
+    result += 0.25 * result.std() * air / max(1e-9, air.std())
+    return result * swell(size, 0.07, 0.35)
+
+
+def clack(seed):
+    """Two axles that roll over a joint, one shortly after the other."""
+    random = np.random.default_rng(1200 + seed)
+    result = np.zeros(int(RATE * 0.42))
+    for start, volume in ((0.0, 1.0), (0.14, 0.8)):
+        mix(result, ring(0.2, [(185, 0.9, 0.03), (430, 0.4, 0.022), (1320, 0.22, 0.02), (2870, 0.1, 0.014)], random), start, volume)
+        mix(result, knock(0.05, 0.006, random, smooth=5), start, 0.6 * volume)
+    return result
+
+
+SOUNDS = {"entity.train.horn": ("entity/horn", horn, 1), "entity.train.clack": ("entity/clack", clack, 3), "item.wrench.use": ("item/wrench", ratchet, 3), "item.forge_hammer.strike": ("item/forge_hammer", clang, 3),
           "block.part.break": ("block/part_break", snap, 2), "block.network.overload": ("block/overload", overload, 1),
           "block.boiler.steam": ("block/steam", steam, 2), "block.steam_engine.stroke": ("block/chuff", chuff, 3),
           "block.engine.run": ("block/engine", engine, 3), "block.press.strike": ("block/press", strike, 3),

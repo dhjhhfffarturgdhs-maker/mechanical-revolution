@@ -143,19 +143,39 @@ public final class RailRoute {
 		throw new IllegalStateException("a route is never empty");
 	}
 
-	/** Place of the middle of a rail, or NaN when the route does not lead over it. */
+	/**
+	 * Place of the middle of a rail, or NaN when the route does not lead over it. Loops may pass it several times, then the
+	 * place closest to the beginning of the route counts.
+	 */
 	public double find(Rail.Cell cell) {
 		double from = start;
+		double found = Double.NaN;
 
 		for (Piece piece : pieces) {
-			if (piece.rail.cell().equals(cell)) {
-				return from + piece.length() / 2;
+			double middle = from + piece.length() / 2;
+
+			if (piece.rail.cell().equals(cell) && !(Math.abs(middle) >= Math.abs(found))) {
+				found = middle;
 			}
 
 			from += piece.length();
 		}
 
-		return Double.NaN;
+		return found;
+	}
+
+	/** Place of the middle of the rail closest to another place. */
+	public double nearestMiddle(double place) {
+		double from = start;
+		double found = start;
+
+		for (Piece piece : pieces) {
+			double middle = from + piece.length() / 2;
+			found = Math.abs(middle - place) < Math.abs(found - place) ? middle : found;
+			from += piece.length();
+		}
+
+		return found;
 	}
 
 	/**

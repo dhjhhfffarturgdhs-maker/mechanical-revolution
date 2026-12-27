@@ -24,6 +24,9 @@ public enum PartKind {
 	LANDING_SKID(6, 0.05, 0.1),
 	DRIVE_WHEEL(35, 0.1, 0.3),
 	PONTOON(20, 0.12, 0.4),
+	/** Four steel wheels with their frame. */
+	RAIL_BOGIE(160, 0.2, 0.4),
+	COUPLER(30, 0.05, 0.1),
 	FUEL_TANK(15, 0.15, 0.5),
 	ENVELOPE(1.2, 0.12, 0.3),
 	/** Any other block. The mass is given separately. */

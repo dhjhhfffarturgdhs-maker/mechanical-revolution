@@ -31,7 +31,8 @@ public final class ServerConfig implements ConfigFile.Content {
 		AIRCRAFT_LIFT("aircraftLift", 1.0, 0.1, 10.0),
 		AIRCRAFT_DRAG("aircraftDrag", 1.0, 0.0, 10.0),
 		AIRCRAFT_GRAVITY("aircraftGravity", 1.0, 0.1, 3.0),
-		AIRCRAFT_MAX_SPEED("aircraftMaxSpeed", 60.0, 10.0, 120.0);
+		AIRCRAFT_MAX_SPEED("aircraftMaxSpeed", 60.0, 10.0, 120.0),
+		TRAIN_SPEED("trainSpeed", 20.0, 2.0, 25.0);
 
 		private final String key;
 		private final double standard;

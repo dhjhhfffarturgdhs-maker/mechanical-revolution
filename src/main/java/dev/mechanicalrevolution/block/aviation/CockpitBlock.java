@@ -12,7 +12,7 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 import dev.mechanicalrevolution.aviation.PartKind;
-import dev.mechanicalrevolution.entity.AircraftEntity;
+import dev.mechanicalrevolution.entity.VehicleEntity;
 
 /** The pilot's seat with the instruments. It decides where the nose of the aircraft is and opens the pre-flight check. */
 public class CockpitBlock extends SeatBlock {
@@ -25,7 +25,7 @@ public class CockpitBlock extends SeatBlock {
 	@Override
 	protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
 		if (player instanceof ServerPlayer pilot) {
-			AircraftEntity.examine(pilot, pos);
+			VehicleEntity.examine(pilot, pos);
 		}
 
 		return InteractionResult.SUCCESS;

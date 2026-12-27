@@ -55,6 +55,7 @@ import dev.mechanicalrevolution.blockentity.power.SteamBoilerBlockEntity;
 import dev.mechanicalrevolution.blockentity.power.SteamEngineBlockEntity;
 import dev.mechanicalrevolution.blockentity.power.WaterWheelBlockEntity;
 import dev.mechanicalrevolution.blockentity.power.WindmillBlockEntity;
+import dev.mechanicalrevolution.blockentity.rail.StationBlockEntity;
 import dev.mechanicalrevolution.blockentity.redstone.RadioLinkBlockEntity;
 import dev.mechanicalrevolution.blockentity.redstone.ShownBlockEntity;
 import dev.mechanicalrevolution.blockentity.redstone.TimerRelayBlockEntity;
@@ -155,7 +156,9 @@ public final class ModBlockEntities {
 	/** Propellers, rotors, flaps and wheels. */
 	public static final BlockEntityType<AircraftPartBlockEntity> AIRCRAFT_PART = register("aircraft_part", AircraftPartBlockEntity::new,
 			ModBlocks.AILERON, ModBlocks.ELEVATOR, ModBlocks.RUDDER, ModBlocks.PROPELLER, ModBlocks.LARGE_PROPELLER, ModBlocks.MAIN_ROTOR,
-			ModBlocks.LARGE_MAIN_ROTOR, ModBlocks.TAIL_ROTOR, ModBlocks.LANDING_GEAR, ModBlocks.DRIVE_WHEEL);
+			ModBlocks.LARGE_MAIN_ROTOR, ModBlocks.TAIL_ROTOR, ModBlocks.LANDING_GEAR, ModBlocks.DRIVE_WHEEL, ModBlocks.RAIL_BOGIE);
+	public static final BlockEntityType<StationBlockEntity> TRAIN_STATION = register("train_station", StationBlockEntity::new,
+			ModBlocks.TRAIN_STATION);
 
 	private ModBlockEntities() {
 	}

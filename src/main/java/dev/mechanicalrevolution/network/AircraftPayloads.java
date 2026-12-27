@@ -12,8 +12,8 @@ import net.minecraft.server.level.ServerPlayer;
 import dev.mechanicalrevolution.MechanicalRevolution;
 import dev.mechanicalrevolution.aviation.PilotKeys;
 import dev.mechanicalrevolution.aviation.PreflightCheck;
-import dev.mechanicalrevolution.entity.AircraftEntity;
 import dev.mechanicalrevolution.entity.SeatEntity;
+import dev.mechanicalrevolution.entity.VehicleEntity;
 import dev.mechanicalrevolution.physics.FlightTelemetry;
 import dev.mechanicalrevolution.physics.Rotation;
 import dev.mechanicalrevolution.physics.Vector3;
@@ -40,7 +40,7 @@ public final class AircraftPayloads {
 	 * @param rotation    rotation of the structure
 	 * @param velocity    speed in m/s
 	 * @param rate        turning rate in rad/s in the axes of the structure
-	 * @param rpm         speed of every engine
+	 * @param rpm         speed of every engine; trains tell the angle of every bogie in radians instead
 	 * @param deflections elevator, rudder and ailerons from -1 to 1
 	 * @param assist      whether the stabilisation is on
 	 * @param running     whether the engines run
@@ -154,8 +154,8 @@ public final class AircraftPayloads {
 		}
 
 		void handle(ServerPlayer player) {
-			if (player.getVehicle() instanceof SeatEntity seat && seat.carrier() instanceof AircraftEntity aircraft && aircraft.isPilotSeat(seat)) {
-				aircraft.setKeys(new PilotKeys(pressed));
+			if (player.getVehicle() instanceof SeatEntity seat && seat.carrier() instanceof VehicleEntity vehicle && vehicle.isPilotSeat(seat)) {
+				vehicle.setKeys(new PilotKeys(pressed));
 			}
 		}
 	}
@@ -188,11 +188,11 @@ public final class AircraftPayloads {
 		void handle(ServerPlayer player) {
 			if (action == Action.BOARD) {
 				if (player.isWithinBlockInteractionRange(cockpit, 4.0) && player.mayBuild() && player.level().isLoaded(cockpit)) {
-					AircraftEntity.board(player, cockpit);
+					VehicleEntity.board(player, cockpit);
 				}
-			} else if (player.getVehicle() instanceof SeatEntity seat && seat.carrier() instanceof AircraftEntity aircraft
-					&& aircraft.isPilotSeat(seat)) {
-				aircraft.command(action, player);
+			} else if (player.getVehicle() instanceof SeatEntity seat && seat.carrier() instanceof VehicleEntity vehicle
+					&& vehicle.isPilotSeat(seat)) {
+				vehicle.command(action, player);
 			}
 		}
 	}

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "P": "#c:plates/steel",
+    "R": "mechanical_revolution:steel_rod",
+    "I": "#c:ingots/steel"
+  },
+  "pattern": [
+    "PRI"
+  ],
+  "result": {
+    "count": 2,
+    "id": "mechanical_revolution:coupler"
+  }
+}

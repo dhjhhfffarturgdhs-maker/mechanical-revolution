@@ -1,4 +1,18 @@
 {
+  "entity.train.horn": {
+    "subtitle": "subtitles.mechanical_revolution.entity.train.horn",
+    "sounds": [
+      "mechanical_revolution:entity/horn1"
+    ]
+  },
+  "entity.train.clack": {
+    "subtitle": "subtitles.mechanical_revolution.entity.train.clack",
+    "sounds": [
+      "mechanical_revolution:entity/clack1",
+      "mechanical_revolution:entity/clack2",
+      "mechanical_revolution:entity/clack3"
+    ]
+  },
   "item.wrench.use": {
     "subtitle": "subtitles.mechanical_revolution.item.wrench.use",
     "sounds": [

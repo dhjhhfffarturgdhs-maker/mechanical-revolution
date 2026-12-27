@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "mechanical_revolution:block/station_top",
+    "bottom": "mechanical_revolution:block/plate_steel",
+    "side": "mechanical_revolution:block/station_yellow"
+  }
+}

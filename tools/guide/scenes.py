@@ -24,7 +24,8 @@ def scene(name, caption, text, turn=0):
 LETTERS = {"#": "airframe", "C": "cockpit", "S": "passenger_seat", "W": "wing", "a": "aileron", "T": "tailplane", "e": "elevator", "F": "tail_fin",
            "r": "rudder", "E": "piston_engine", "X": "turbine_engine", "p": "propeller", "P": "large_propeller", "M": "main_rotor", "t": "tail_rotor",
            "o": "landing_gear", "=": "landing_skid", "f": "aircraft_tank", "B": "envelope", "R": "red_envelope", "O": "drive_wheel", "u": "pontoon",
-           "K": "steel_container", "D": "drill", "h": "red_airframe", "y": "yellow_airframe", "b": "blue_airframe", "w": "white_airframe"}
+           "K": "steel_container", "D": "drill", "h": "red_airframe", "y": "yellow_airframe", "b": "blue_airframe", "w": "white_airframe",
+           "g": "rail_bogie", "c": "coupler", "k": "coupler", "|": "minecraft:rail", "m": "minecraft:stone", "x": "train_station"}
 
 
 def aircraft(name, caption, layers, turn=0):
@@ -36,8 +37,14 @@ def aircraft(name, caption, layers, turn=0):
                 if letter == " ":
                     continue
                 block = LETTERS[letter]
-                if block.endswith(("airframe", "envelope", "_tank")):
+                if block.endswith(("airframe", "envelope", "_tank", ":stone")):
                     properties = {}
+                elif block == "minecraft:rail":
+                    properties = {"shape": "north_south"}
+                elif block == "train_station":
+                    properties = {"mode": "load", "lit": "true"}
+                elif letter == "k":
+                    properties = {"facing": "south"}
                 elif block == "tail_rotor":
                     properties = {"facing": "east"}
                 elif block in ("main_rotor", "turbine_engine") and letter in "MX":
@@ -513,6 +520,26 @@ DECK = (0, -3, " w ", "wCw", "wSw", "wfw", "www", " w ")
 aircraft("boat_deck", ("Палуба з вузьким носом і кормою", "Палуба с узкими носом и кормой"), [DECK], turn=150)
 aircraft("boat", ("Поплавці під палубою, двигун і гвинт на кормі", "Поплавки под палубой, двигатель и винт на корме"),
          [DECK, (1, 1, "E", "p"), (-1, -3, "u u", "u u", "   ", "   ", "u u", "u u")], turn=150)
+
+LOCOMOTIVE = [(0, -4, "bbb", "bgb", "bbb", "bbb", "bgb", "bbb", " k "), (1, -3, "bEb", "bfb", "bCb", "bbb")]
+WAGON = [(0, 4, " c ", "yyy", "ygy", "yyy", "yyy", "ygy", "yyy"), (1, 6, "KKK", "KKK", "KKK", "KKK")]
+aircraft("locomotive", ("Локомотив: два візки на рейках, двигун, бак, кабіна й зчіпка позаду", "Локомотив: две тележки на рельсах, двигатель, бак, кабина и сцепка сзади"),
+         LOCOMOTIVE + [(-1, -5, *(" | ",) * 9)], turn=65)
+aircraft("train", ("Поїзд на станції: між зчіпками рівно один блок", "Поезд на станции: между сцепками ровно один блок"),
+         LOCOMOTIVE + WAGON + [(-1, -5, *(" | ",) * 17), (-2, -5, "   ", "   ", " x ", *("   ",) * 14)], turn=70)
+scene("station_scene", ("Станція під рейкою бере вантаж із ящика поруч", "Станция под рельсом берёт груз из ящика рядом"), """
+-2 0 0 minecraft:stone
+-1 0 0 minecraft:stone
+0 0 0 train_station lit=true,mode=load
+1 0 0 minecraft:stone
+2 0 0 minecraft:stone
+-2 1 0 minecraft:rail shape=east_west
+-1 1 0 minecraft:rail shape=east_west
+0 1 0 minecraft:rail shape=east_west
+1 1 0 minecraft:rail shape=east_west
+2 1 0 minecraft:rail shape=east_west
+0 0 1 crate facing=south
+""")
 
 # ---------------------------------------------------------------------------------------- signals and new logistics
 

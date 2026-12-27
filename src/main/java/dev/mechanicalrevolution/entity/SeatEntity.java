@@ -152,8 +152,8 @@ public class SeatEntity extends Entity {
 	public InteractionResult interact(Player player, InteractionHand hand) {
 		FrameEntity carrier = carrier();
 
-		if (carrier instanceof AircraftEntity aircraft) {
-			InteractionResult result = aircraft.useOnSeat(player, hand, this);
+		if (carrier instanceof VehicleEntity vehicle) {
+			InteractionResult result = vehicle.useOnSeat(player, hand, this);
 
 			if (result != InteractionResult.PASS) {
 				return result;
@@ -175,8 +175,8 @@ public class SeatEntity extends Entity {
 	protected void addPassenger(Entity passenger) {
 		super.addPassenger(passenger);
 
-		if (carrier() instanceof AircraftEntity aircraft) {
-			aircraft.boarded(this, passenger);
+		if (carrier() instanceof VehicleEntity vehicle) {
+			vehicle.boarded(this, passenger);
 		}
 	}
 
@@ -184,8 +184,8 @@ public class SeatEntity extends Entity {
 	protected void removePassenger(Entity passenger) {
 		super.removePassenger(passenger);
 
-		if (carrier() instanceof AircraftEntity aircraft) {
-			aircraft.left(this, passenger);
+		if (carrier() instanceof VehicleEntity vehicle) {
+			vehicle.left(this, passenger);
 		}
 	}
 

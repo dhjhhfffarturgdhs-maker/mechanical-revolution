@@ -17,6 +17,8 @@ public final class ModSounds {
 	public static final SoundEvent STEAM = register("block.boiler.steam");
 	public static final SoundEvent STEAM_ENGINE = register("block.steam_engine.stroke");
 	public static final SoundEvent ENGINE = register("block.engine.run");
+	public static final SoundEvent TRAIN_HORN = register("entity.train.horn");
+	public static final SoundEvent RAIL_CLACK = register("entity.train.clack");
 	public static final SoundEvent PRESS = register("block.press.strike");
 	public static final SoundEvent GRIND = register("block.machine.grind");
 	public static final SoundEvent SAW = register("block.saw.cut");

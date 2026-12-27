@@ -16,8 +16,8 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import dev.mechanicalrevolution.MechanicalRevolution;
 import dev.mechanicalrevolution.aviation.PilotKeys;
 import dev.mechanicalrevolution.aviation.PilotKeys.Key;
-import dev.mechanicalrevolution.entity.AircraftEntity;
 import dev.mechanicalrevolution.entity.SeatEntity;
+import dev.mechanicalrevolution.entity.VehicleEntity;
 import dev.mechanicalrevolution.network.AircraftPayloads;
 
 /** Reads the keys of a pilot and tells the server about them. */
@@ -49,17 +49,17 @@ public final class PilotInput {
 	}
 
 	/** The aircraft the player sits in, no matter in which seat. */
-	public static @Nullable AircraftEntity aircraft() {
+	public static @Nullable VehicleEntity aircraft() {
 		Minecraft minecraft = Minecraft.getInstance();
 		return minecraft.player != null && minecraft.player.getVehicle() instanceof SeatEntity seat
-				&& seat.carrier() instanceof AircraftEntity aircraft ? aircraft : null;
+				&& seat.carrier() instanceof VehicleEntity aircraft ? aircraft : null;
 	}
 
 	/** Whether the player sits in the pilot's seat. */
 	public static boolean isPilot() {
 		Minecraft minecraft = Minecraft.getInstance();
 		return minecraft.player != null && minecraft.player.getVehicle() instanceof SeatEntity seat
-				&& seat.carrier() instanceof AircraftEntity aircraft && aircraft.isPilotSeat(seat);
+				&& seat.carrier() instanceof VehicleEntity aircraft && aircraft.isPilotSeat(seat);
 	}
 
 	private static void tick(Minecraft minecraft) {

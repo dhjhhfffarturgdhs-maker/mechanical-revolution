@@ -58,6 +58,7 @@ import dev.mechanicalrevolution.block.logistics.JunctionBlock;
 import dev.mechanicalrevolution.block.logistics.TransferBlock;
 import dev.mechanicalrevolution.block.motion.LiftCallerBlock;
 import dev.mechanicalrevolution.block.motion.MoverBlock;
+import dev.mechanicalrevolution.block.rail.StationBlock;
 import dev.mechanicalrevolution.block.redstone.DisplayBoardBlock;
 import dev.mechanicalrevolution.block.redstone.RadioLinkBlock;
 import dev.mechanicalrevolution.block.redstone.SmoothLeverBlock;
@@ -250,6 +251,11 @@ public final class ModBlocks {
 	public static final Block TAIL_ROTOR = hub("tail_rotor", PartKind.TAIL_ROTOR);
 	public static final Block LANDING_GEAR = hinged("landing_gear", PartKind.LANDING_GEAR, Block.box(5, 0, 3, 11, 16, 13));
 	public static final Block DRIVE_WHEEL = hinged("drive_wheel", PartKind.DRIVE_WHEEL, Block.box(2, 0, 0, 14, 16, 16));
+	public static final Block RAIL_BOGIE = hinged("rail_bogie", PartKind.RAIL_BOGIE, Block.box(1, 0, 1, 15, 6, 15));
+	public static final Block COUPLER = directed("coupler", PartKind.COUPLER, Block.box(4, 4, 0, 12, 12, 16));
+	public static final Block TRAIN_STATION = register("train_station", properties -> new StationBlock(properties,
+			() -> ModBlockEntities.TRAIN_STATION), BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.0F, 6.0F).sound(SoundType.METAL)
+					.lightLevel(state -> state.getValue(StationBlock.LIT) ? 7 : 0));
 	public static final Block LANDING_SKID = directed("landing_skid", PartKind.LANDING_SKID, Block.box(6, 0, 0, 10, 16, 16));
 	public static final Block PONTOON = directed("pontoon", PartKind.PONTOON, Block.box(2, 0, 0, 14, 16, 16));
 	public static final Block AIRCRAFT_TANK = register("aircraft_tank", AircraftTankBlock::new, hull().noOcclusion());

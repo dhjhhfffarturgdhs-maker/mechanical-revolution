@@ -60,6 +60,11 @@ public final class AircraftPlan {
 		return state.getBlock() instanceof AircraftPartBlock part ? part.kind() : state.is(ModTags.HULL) ? PartKind.AIRFRAME : PartKind.CARGO;
 	}
 
+	/** Mass of a block in kg when it is part of a vehicle. */
+	public static double mass(BlockState state) {
+		return mass(kind(state), state);
+	}
+
 	/** Hard materials are heavy. */
 	private static double mass(PartKind kind, BlockState state) {
 		return kind != PartKind.CARGO ? kind.mass()

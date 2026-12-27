@@ -29,7 +29,7 @@ import dev.mechanicalrevolution.client.render.BlockRenderers;
 import dev.mechanicalrevolution.client.render.FluidRendering;
 import dev.mechanicalrevolution.config.ClientConfig;
 import dev.mechanicalrevolution.config.ConfigFile;
-import dev.mechanicalrevolution.entity.AircraftEntity;
+import dev.mechanicalrevolution.entity.VehicleEntity;
 import dev.mechanicalrevolution.network.AircraftPayloads;
 import dev.mechanicalrevolution.network.ClientBridge;
 import dev.mechanicalrevolution.registry.ModItems;
@@ -64,7 +64,7 @@ public final class MechanicalRevolutionClient implements ClientModInitializer {
 			FlightHud.tick();
 		});
 		ClientPlayNetworking.registerGlobalReceiver(AircraftPayloads.State.TYPE, (state, context) -> {
-			if (context.client().level != null && context.client().level.getEntity(state.entity()) instanceof AircraftEntity aircraft) {
+			if (context.client().level != null && context.client().level.getEntity(state.entity()) instanceof VehicleEntity aircraft) {
 				aircraft.receive(state);
 			}
 		});

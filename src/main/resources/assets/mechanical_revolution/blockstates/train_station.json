@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "lit=false,mode=stop": {
+      "model": "mechanical_revolution:block/station_stop_off"
+    },
+    "lit=true,mode=stop": {
+      "model": "mechanical_revolution:block/station_stop_on"
+    },
+    "lit=false,mode=load": {
+      "model": "mechanical_revolution:block/station_load_off"
+    },
+    "lit=true,mode=load": {
+      "model": "mechanical_revolution:block/station_load_on"
+    },
+    "lit=false,mode=unload": {
+      "model": "mechanical_revolution:block/station_unload_off"
+    },
+    "lit=true,mode=unload": {
+      "model": "mechanical_revolution:block/station_unload_on"
+    }
+  }
+}

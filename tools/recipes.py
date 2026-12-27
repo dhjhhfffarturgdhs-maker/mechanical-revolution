@@ -79,6 +79,11 @@ def extras(g):
     g.shaped("catapult", 1, ["PPP", "GSG", "RCR"], {"P": plate, "G": own("steel_gear"), "S": shaft, "R": rod, "C": own("copper_casing")},
              unlocked_by=own("copper_casing"))
     g.shaped("drive_wheel", 2, ["RRR", "RSR", "RRR"], {"R": own("rubber"), "S": shaft}, unlocked_by=own("rubber"))
+    g.shaped("rail_bogie", 1, ["PPP", "SGS", "BRB"], {"P": plate, "S": shaft, "G": own("steel_gear"), "B": "#c:ingots/steel", "R": own("rubber")},
+             unlocked_by=own("rubber"))
+    g.shaped("coupler", 2, ["PRI"], {"P": plate, "R": rod, "I": "#c:ingots/steel"}, unlocked_by=plate)
+    g.shaped("train_station", 1, ["PUP", "DCD", "PDP"], {"P": plate, "U": own("control_unit"), "D": redstone, "C": own("steel_casing")}, "redstone",
+             unlocked_by=own("control_unit"))
     g.shaped("goggles", 1, ["LBL", "GBG"], {"L": "#c:leathers", "B": brass, "G": "#c:glass_panes"}, "equipment", unlocked_by=brass)
     g.shaped("reach_extender", 1, [" BG", " RB", "R  "], {"B": brass, "G": own("brass_gear"), "R": rod}, "equipment", unlocked_by=own("brass_gear"))
 

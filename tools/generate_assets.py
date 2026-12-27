@@ -372,7 +372,7 @@ def write_tags():
 
     # What moving structures are made of
     tag("block", own("frames"), [own("steel_truss"), *(own(f"{tier}_casing") for tier in CASINGS),
-                                 *(own(name) for name in (*content_aviation.BLOCKS, "drive_wheel", *content_decor.FRAMES))])
+                                 *(own(name) for name in (*content_aviation.BLOCKS, "drive_wheel", "rail_bogie", "coupler", *content_decor.FRAMES))])
     decor_models.tags(sys.modules[__name__])
     tag("block", own("immovable"), [f"minecraft:{name}" for name in (
         "obsidian", "crying_obsidian", "respawn_anchor", "reinforced_deepslate", "spawner", "trial_spawner", "vault", "end_portal_frame",

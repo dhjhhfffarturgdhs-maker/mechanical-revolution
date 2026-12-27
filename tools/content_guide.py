@@ -22,7 +22,7 @@ CATEGORIES_OF_GUIDE = {
     "automation": ("mechanical_arm", "Автоматизація", "Автоматизация", [*transport.AUTOMATION, *extras.LOGISTICS]),
     "signals": ("radio_link", "Сигнали", "Сигналы", extras.SIGNALS),
     "fluids": ("fluid_tank", "Рідини", "Жидкости", transport.FLUIDS),
-    "vehicles": ("drive_wheel", "Автомобілі", "Автомобили", extras.VEHICLES),
+    "vehicles": ("rail_bogie", "Авто та залізниця", "Авто и железная дорога", extras.VEHICLES),
     "aviation": ("propeller", "Авіація", "Авиация", aviation.PAGES),
     "decoration": ("industrial_lamp", "Декор", "Декор", [*materials.DECORATION, *extras.decoration(COLOURS)]),
     "materials": ("brass_ingot", "Матеріали", "Материалы", materials.MATERIALS),

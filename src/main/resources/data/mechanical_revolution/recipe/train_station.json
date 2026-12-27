@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "P": "#c:plates/steel",
+    "U": "mechanical_revolution:control_unit",
+    "D": "#c:dusts/redstone",
+    "C": "mechanical_revolution:steel_casing"
+  },
+  "pattern": [
+    "PUP",
+    "DCD",
+    "PDP"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mechanical_revolution:train_station"
+  }
+}

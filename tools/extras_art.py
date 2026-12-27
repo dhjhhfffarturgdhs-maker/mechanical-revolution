@@ -154,7 +154,47 @@ def container_top():
     return sprite.image
 
 
-BLOCKS = {"relay_delay": lambda: relay("relay_delay", HOURGLASS), "relay_clock": lambda: relay("relay_clock", CLOCK), "latch_top": latch_top,
+def station_side(ramp):
+    """Riveted steel with a coloured band: white for stopping, green for loading and orange for unloading."""
+    sprite = Sprite(f"station_{ramp}")
+    sprite.grain(0, 0, 15, 15, "steel", (3, 3, 4, 3), run=5)
+    sprite.bevel(0, 0, 15, 15, "steel", 5, 1)
+    sprite.fill(1, 5, 14, 10, ramp, 3)
+    for x in range(1, 15):
+        sprite.set(x, 5, ramp, 5)
+        sprite.set(x, 10, ramp, 1)
+    up = ((7, 6), (8, 6), *((x, 7) for x in range(6, 10)), *((x, 8) for x in range(5, 11)), (7, 9), (8, 9))
+    marks = {"cloth": (), "green": up, "yellow": [(x, 15 - y) for x, y in up]}[ramp]
+    for x, y in marks:
+        sprite.set(x, y, "carbon", 1)
+    if not marks:
+        sprite.fill(4, 7, 11, 8, "carbon", 1)
+    for x, y in ((2, 2), (12, 2), (2, 12), (12, 12)):
+        sprite.rivet(x, y, "steel", 3)
+    return sprite.image
+
+
+def station_top(lit):
+    """Two bearings for the rails and a lamp in the middle."""
+    sprite = Sprite("station_top")
+    sprite.grain(0, 0, 15, 15, "steel", (2, 3, 3, 3), run=5)
+    sprite.bevel(0, 0, 15, 15, "steel", 5, 1)
+    for i in range(16):
+        for band in (2, 13):
+            sprite.set(i, band, "yellow", 4 if i // 2 % 2 else 0)
+            sprite.set(band, i, "yellow", 4 if i // 2 % 2 else 0)
+    for y in range(16):
+        for x in range(16):
+            distance = math.hypot(x - 7.5, y - 7.5)
+            if distance < 2.6:
+                sprite.set(x, y, "glow" if lit else "carbon", 5 if lit else 3 if x + y < 15 else 2)
+            elif distance < 3.6:
+                sprite.set(x, y, "brass", 4 if x + y < 15 else 2)
+    return sprite.image
+
+
+BLOCKS = {**{f"station_{ramp}": (lambda ramp=ramp: station_side(ramp)) for ramp in ("cloth", "green", "yellow")},
+          "station_top": lambda: station_top(False), "station_top_on": lambda: station_top(True), "relay_delay": lambda: relay("relay_delay", HOURGLASS), "relay_clock": lambda: relay("relay_clock", CLOCK), "latch_top": latch_top,
           "lever_top": lever_top, "radio_top": radio_top, "screen": screen, "container_side": container_side, "container_front": container_front,
           "container_top": container_top}
 

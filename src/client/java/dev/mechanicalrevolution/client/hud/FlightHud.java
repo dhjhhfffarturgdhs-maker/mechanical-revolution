@@ -18,7 +18,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import dev.mechanicalrevolution.MechanicalRevolution;
 import dev.mechanicalrevolution.client.flight.PilotInput;
 import dev.mechanicalrevolution.client.gui.Panels;
-import dev.mechanicalrevolution.entity.AircraftEntity;
+import dev.mechanicalrevolution.entity.VehicleEntity;
 import dev.mechanicalrevolution.physics.FlightTelemetry;
 
 /** The instruments of an aircraft: artificial horizon, compass, speed, height, engine and fuel. */
@@ -43,7 +43,7 @@ public final class FlightHud {
 
 	/** Counts how long the player has been flying. */
 	public static void tick() {
-		AircraftEntity aircraft = PilotInput.aircraft();
+		VehicleEntity aircraft = PilotInput.aircraft();
 
 		if (aircraft == null) {
 			airborneTicks = 0;
@@ -54,7 +54,7 @@ public final class FlightHud {
 
 	private static void render(GuiGraphics graphics, DeltaTracker delta) {
 		Minecraft minecraft = Minecraft.getInstance();
-		AircraftEntity aircraft = PilotInput.aircraft();
+		VehicleEntity aircraft = PilotInput.aircraft();
 
 		if (aircraft == null || aircraft.readings() == null || minecraft.options.hideGui) {
 			return;
@@ -123,7 +123,7 @@ public final class FlightHud {
 		}
 	}
 
-	private static void gauges(GuiGraphics graphics, Font font, int x, int y, FlightTelemetry readings, AircraftEntity aircraft) {
+	private static void gauges(GuiGraphics graphics, Font font, int x, int y, FlightTelemetry readings, VehicleEntity aircraft) {
 		Panels.plate(graphics, x, y, WIDTH, HORIZON);
 		double heat = (readings.engineTemperature() - 20) / 140;
 		gauge(graphics, font, x, y + 4, "power", readings.throttle(), Panels.BRASS);
@@ -139,7 +139,7 @@ public final class FlightHud {
 		Panels.bar(graphics, x + 5, y + 9, WIDTH - 10, 2, share, color);
 	}
 
-	private static void warnings(GuiGraphics graphics, Font font, FlightTelemetry readings, AircraftEntity aircraft) {
+	private static void warnings(GuiGraphics graphics, Font font, FlightTelemetry readings, VehicleEntity aircraft) {
 		List<String> warnings = new ArrayList<>();
 
 		if (readings.stalled()) {
@@ -160,7 +160,11 @@ public final class FlightHud {
 			warnings.add("warning_engines");
 		}
 
-		if (!aircraft.isAssisted()) {
+		if (aircraft.isTrain()) {
+			if (aircraft.isAssisted()) {
+				warnings.add("autopilot");
+			}
+		} else if (!aircraft.isAssisted()) {
 			warnings.add("warning_manual");
 		}
 
@@ -168,7 +172,7 @@ public final class FlightHud {
 		boolean shown = aircraft.tickCount % 10 < 7;
 
 		for (int i = 0; i < warnings.size(); i++) {
-			boolean calm = warnings.get(i).equals("warning_manual");
+			boolean calm = warnings.get(i).equals("warning_manual") || warnings.get(i).equals("autopilot");
 
 			if (shown || calm) {
 				graphics.drawCenteredString(font, Component.translatable(KEY + warnings.get(i)), graphics.guiWidth() / 2, 24 + i * LINE,
@@ -177,8 +181,14 @@ public final class FlightHud {
 		}
 	}
 
-	private static void hints(GuiGraphics graphics, Minecraft minecraft, AircraftEntity aircraft) {
+	private static void hints(GuiGraphics graphics, Minecraft minecraft, VehicleEntity aircraft) {
 		Options options = minecraft.options;
+
+		if (aircraft.isTrain()) {
+			show(graphics, minecraft, List.of(hint("drive", options.keyUp, options.keyDown), hint("train", options.keyJump, PilotInput.ASSIST),
+					hint("brake", PilotInput.BRAKE, PilotInput.PANEL)));
+			return;
+		}
 
 		if (aircraft.isGroundVehicle()) {
 			show(graphics, minecraft, List.of(hint("drive", options.keyUp, options.keyDown), hint("steer", options.keyLeft, options.keyRight),

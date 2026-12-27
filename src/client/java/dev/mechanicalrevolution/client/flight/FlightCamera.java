@@ -5,7 +5,7 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.util.Mth;
 
 import dev.mechanicalrevolution.client.MechanicalRevolutionClient;
-import dev.mechanicalrevolution.entity.AircraftEntity;
+import dev.mechanicalrevolution.entity.VehicleEntity;
 import dev.mechanicalrevolution.physics.Rotation;
 
 /** Tilts the view of people on board together with the aircraft. */
@@ -18,7 +18,7 @@ public final class FlightCamera {
 
 	/** Follows the aircraft a little more softly than it really moves, which is easier on the stomach. */
 	public static void tick() {
-		AircraftEntity aircraft = MechanicalRevolutionClient.config().tiltsCamera() ? PilotInput.aircraft() : null;
+		VehicleEntity aircraft = MechanicalRevolutionClient.config().tiltsCamera() ? PilotInput.aircraft() : null;
 		LocalPlayer player = Minecraft.getInstance().player;
 		double wanted = 0;
 

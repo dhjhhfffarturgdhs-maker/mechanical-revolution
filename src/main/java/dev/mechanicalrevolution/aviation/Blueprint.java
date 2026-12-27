@@ -432,6 +432,11 @@ public final class Blueprint {
 		}
 	}
 
+	/** A single engine of a kind, as trains use it. */
+	public static CombustionEngine.Design engine(PartKind kind) {
+		return engineDesign(List.of(Component.of(kind, new Cell(0, 0, 0), new Cell(0, 0, 1))));
+	}
+
 	private static CombustionEngine.Design engineDesign(List<Component> engines) {
 		double torque = 0;
 		double heatMass = 0;

@@ -14,6 +14,7 @@
 			"dev.mechanicalrevolution.test.DeviceGameTest",
 			"dev.mechanicalrevolution.test.MotionGameTest",
 			"dev.mechanicalrevolution.test.AviationGameTest",
+			"dev.mechanicalrevolution.test.TrainGameTest",
 			"dev.mechanicalrevolution.test.GuideGameTest"
 		],
 		"fabric-client-gametest": [

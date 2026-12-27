@@ -10,8 +10,10 @@ import dev.mechanicalrevolution.physics.ControlAxis;
 import dev.mechanicalrevolution.physics.MassProperties;
 import dev.mechanicalrevolution.physics.Propeller;
 import dev.mechanicalrevolution.physics.Rotor;
+import dev.mechanicalrevolution.physics.TrainMotion;
 import dev.mechanicalrevolution.physics.Vector3;
 import dev.mechanicalrevolution.physics.WheelDrive;
+import dev.mechanicalrevolution.power.CombustionEngine;
 
 /**
  * Tells the builder before take-off how the aircraft will behave: whether it is balanced, strong enough and complete. All
@@ -20,7 +22,7 @@ import dev.mechanicalrevolution.physics.WheelDrive;
 public record PreflightCheck(Type type, List<Line> lines) {
 	/** What the vehicle looks like. */
 	public enum Type {
-		UNFINISHED, AIRPLANE, HELICOPTER, AIRSHIP, CAR, BOAT
+		UNFINISHED, AIRPLANE, HELICOPTER, AIRSHIP, CAR, BOAT, TRAIN
 	}
 
 	/** How bad a finding is. */
@@ -49,6 +51,38 @@ public record PreflightCheck(Type type, List<Line> lines) {
 	 */
 	public static PreflightCheck of(Blueprint blueprint, double fuel) {
 		return new Examination(blueprint, fuel).run();
+	}
+
+	/**
+	 * Examines a train.
+	 *
+	 * @param mass   of all cars in kg
+	 * @param wagons number of cars behind and in front of the locomotive
+	 * @param fuel   filling of the tanks from 0 to 1
+	 */
+	public static PreflightCheck ofTrain(double mass, List<CombustionEngine.Design> engines, int wagons, int tanks, double fuel) {
+		List<Line> lines = new ArrayList<>();
+		lines.add(new Line(Level.INFO, "mass", Long.toString(Math.round(mass))));
+		lines.add(new Line(Level.INFO, "wagons", Integer.toString(wagons)));
+
+		if (engines.isEmpty()) {
+			lines.add(new Line(Level.PROBLEM, "no_engine", ""));
+		} else {
+			double speed = TrainMotion.topSpeed(mass, engines);
+			// Rails can only climb by a whole block per block, which is as steep as the diagonal of a square.
+			double reserve = TrainMotion.climb(mass, engines) / Math.sqrt(0.5);
+			lines.add(new Line(speed < 8 ? Level.WARNING : Level.GOOD, "top_speed", Long.toString(Math.round(speed * 3.6))));
+			lines.add(new Line(reserve < 1 ? Level.WARNING : Level.GOOD, reserve < 1 ? "too_heavy_for_slopes" : "rail_slopes",
+					Long.toString(Math.round((reserve < 1 ? Math.max(0, reserve) : reserve - 1) * 100))));
+		}
+
+		if (tanks == 0) {
+			lines.add(new Line(Level.PROBLEM, "no_tank", ""));
+		} else {
+			lines.add(new Line(fuel <= 0 ? Level.PROBLEM : fuel < 0.2 ? Level.WARNING : Level.GOOD, "fuel", Long.toString(Math.round(fuel * 100))));
+		}
+
+		return new PreflightCheck(Type.TRAIN, List.copyOf(lines));
 	}
 
 	private static final class Examination {

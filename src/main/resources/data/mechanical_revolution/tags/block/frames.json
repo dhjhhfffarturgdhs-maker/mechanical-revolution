@@ -33,6 +33,8 @@
     "mechanical_revolution:yellow_envelope",
     "mechanical_revolution:blue_envelope",
     "mechanical_revolution:drive_wheel",
+    "mechanical_revolution:rail_bogie",
+    "mechanical_revolution:coupler",
     "mechanical_revolution:white_airframe",
     "mechanical_revolution:white_airframe_stairs",
     "mechanical_revolution:white_airframe_slab",

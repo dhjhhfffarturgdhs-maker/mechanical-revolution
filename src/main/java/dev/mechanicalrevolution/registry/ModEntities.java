@@ -15,6 +15,7 @@ import dev.mechanicalrevolution.MechanicalRevolution;
 import dev.mechanicalrevolution.entity.AircraftEntity;
 import dev.mechanicalrevolution.entity.ContraptionEntity;
 import dev.mechanicalrevolution.entity.SeatEntity;
+import dev.mechanicalrevolution.entity.TrainEntity;
 import dev.mechanicalrevolution.entity.WeldEntity;
 import dev.mechanicalrevolution.motion.MovingStructure;
 
@@ -35,6 +36,13 @@ public final class ModEntities {
 	public static final EntityType<AircraftEntity> AIRCRAFT = register("aircraft",
 			EntityType.Builder.<AircraftEntity>of(AircraftEntity::new, MobCategory.MISC).sized(1, 1).clientTrackingRange(20)
 					.updateInterval(NEVER).fireImmune());
+	public static final EntityType<TrainEntity> TRAIN = register("train",
+			EntityType.Builder.<TrainEntity>of(TrainEntity::new, MobCategory.MISC).sized(1, 1).clientTrackingRange(20)
+					.updateInterval(NEVER).fireImmune());
+	/** Belongs to a train, which saves it and makes it anew. */
+	public static final EntityType<TrainEntity> WAGON = register("wagon",
+			EntityType.Builder.<TrainEntity>of(TrainEntity::new, MobCategory.MISC).sized(1, 1).clientTrackingRange(20)
+					.updateInterval(NEVER).fireImmune().noSave());
 	/** Always made anew by whatever carries it. */
 	public static final EntityType<SeatEntity> SEAT = register("seat",
 			EntityType.Builder.<SeatEntity>of(SeatEntity::new, MobCategory.MISC).sized(0.9F, 1.0F).clientTrackingRange(20)

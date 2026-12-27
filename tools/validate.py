@@ -198,12 +198,13 @@ def check_languages():
         for constant, prefix in re.findall(r'String (\w+) = "([\w.]+)\." \+ MechanicalRevolution\.MOD_ID \+ "\."', text):
             for name in re.findall(rf'\b{constant} \+ "(\w+)"', text):
                 check(any(key.startswith(f"{prefix}.{NAMESPACE}.{name}") for key in ukrainian), f"{path.stem}: no text for {prefix} {name}")
-    findings = set(re.findall(r'add\([^;]*?"([a-z_]+)"', java("aviation/PreflightCheck"))) | set(re.findall(r': "([a-z_]+)", ', java("aviation/PreflightCheck")))
+    findings = set(re.findall(r'(?:add|Line)\([^;]*?"([a-z_]+)"', java("aviation/PreflightCheck"))) | set(re.findall(r': "([a-z_]+)", ', java("aviation/PreflightCheck")))
     written = {key.split(".check_")[1] for key in ukrainian if key.startswith(f"aircraft.{NAMESPACE}.check_")}
     check(findings <= written, f"pre-flight check: no text for {findings - written}")
     check(written <= set(re.findall(r'"([a-z_]+)"', java("aviation/PreflightCheck"))), f"pre-flight check: texts without use {written}")
-    for name in re.findall(r'tell\(player, "(\w+)"', java("entity/AircraftEntity")):
-        check(f"message.{NAMESPACE}.aircraft.{name}" in ukrainian, f"no text for the aircraft message {name}")
+    for source in ("Aircraft", "Vehicle", "Train"):
+        for name in re.findall(r'(?:tell\(player, [^"]*|refuse\(player, |failed\()"(\w+)"', java(f"entity/{source}Entity")):
+            check(f"message.{NAMESPACE}.aircraft.{name}" in ukrainian, f"no text for the vehicle message {name}")
     check(set(INTERFACE) <= set(ukrainian), "interface texts are missing, run generate_assets.py")
     for key in (*(f"block.{NAMESPACE}.{name}" for name in BLOCKS), *(f"item.{NAMESPACE}.{name}" for name in ITEMS)):
         check(key in ukrainian and f"{key}.description" in ukrainian, f"{key} has no name or explanation")

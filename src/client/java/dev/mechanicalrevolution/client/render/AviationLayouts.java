@@ -34,6 +34,19 @@ final class AviationLayouts {
 						.mul(PartCollector.front(entity.getBlockState().getValue(DirectedPartBlock.FACING)))
 						// Stands on the lower edge of its block and leaves some room below the arch.
 						.translate(0, -0.8F / 16, 0).rotateY(entity.steering(partial)).rotateX(entity.angle(partial)))), ModBlocks.DRIVE_WHEEL);
+		MovingPartRenderer.setLayout(AviationLayouts::bogie, ModBlocks.RAIL_BOGIE);
+	}
+
+	/** The frame turns below the car, and two axles roll in it. Everything hangs down to the rails one block below. */
+	private static void bogie(AircraftPartBlockEntity entity, float partial, PartCollector parts) {
+		Matrix4f frame = PartCollector.centred().mul(PartCollector.front(entity.getBlockState().getValue(DirectedPartBlock.FACING)))
+				.rotateY(entity.steering(partial));
+		parts.add(Part.BOGIE_FRAME, PartCollector.uncentred(new Matrix4f(frame)));
+
+		for (int axle = -1; axle <= 1; axle += 2) {
+			parts.add(Part.RAIL_WHEELS, PartCollector.uncentred(new Matrix4f(frame).translate(0, -18.0F / 16, axle * 6.0F / 16)
+					.rotateX(entity.angle(partial))));
+		}
 	}
 
 	private static void propeller(Block block, Part part) {

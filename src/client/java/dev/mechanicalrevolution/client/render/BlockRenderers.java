@@ -61,6 +61,8 @@ public final class BlockRenderers {
 		EntityRendererRegistry.register(ModEntities.WELD, InvisibleRenderer::new);
 		EntityRendererRegistry.register(ModEntities.SEAT, InvisibleRenderer::new);
 		EntityRendererRegistry.register(ModEntities.AIRCRAFT, ContraptionRenderer::new);
+		EntityRendererRegistry.register(ModEntities.TRAIN, ContraptionRenderer::new);
+		EntityRendererRegistry.register(ModEntities.WAGON, ContraptionRenderer::new);
 		EntityRendererRegistry.register(ModEntities.CONTRAPTION, ContraptionRenderer::new);
 	}
 
