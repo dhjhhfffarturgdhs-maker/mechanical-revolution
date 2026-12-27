@@ -1,0 +1,25 @@
+# Builds the mod JAR in the cloud. Push the project to GitHub, open the "Actions" tab and
+# download the finished JAR from the "mechanical-revolution" artifact of the latest run.
+name: build
+
+on: [push, pull_request, workflow_dispatch]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Build and run unit tests
+        run: chmod +x ./gradlew && ./gradlew build --stacktrace
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: mechanical-revolution
+          path: build/libs/
