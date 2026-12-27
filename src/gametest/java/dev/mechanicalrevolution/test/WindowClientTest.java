@@ -4,9 +4,11 @@ import java.util.Set;
 import java.util.TreeSet;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
@@ -14,7 +16,9 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 
 import dev.mechanicalrevolution.block.electric.Electronics;
+import dev.mechanicalrevolution.block.kinetic.FacingKineticBlock;
 import dev.mechanicalrevolution.blockentity.power.AccumulatorBlockEntity;
+import dev.mechanicalrevolution.blockentity.power.CreativeMotorBlockEntity;
 import dev.mechanicalrevolution.registry.ModBlocks;
 
 /** Clicks every block of the mod with an empty hand, as a player would, and takes a picture of every window that opens. */
@@ -29,7 +33,27 @@ public class WindowClientTest implements FabricClientGameTest {
 			world.getClientWorld().waitForChunksRender();
 			Stage.prepare(context, world.getServer(), "creative");
 			openEverything(context, world.getServer(), true);
+			lookAtWind(context, world.getServer());
 		}
+	}
+
+	/** Only a fan that turns has something to tell. */
+	private static void lookAtWind(ClientGameTestContext context, TestServerContext server) {
+		server.runOnServer(running -> {
+			ServerLevel level = running.overworld();
+			level.setBlock(PLACE, ModBlocks.FAN.defaultBlockState().setValue(FacingKineticBlock.FACING, Direction.EAST), Block.UPDATE_ALL);
+			level.setBlock(PLACE.west(), ModBlocks.CREATIVE_MOTOR.defaultBlockState().setValue(FacingKineticBlock.FACING, Direction.EAST), Block.UPDATE_ALL);
+			level.setBlock(PLACE.east(2), Blocks.LAVA.defaultBlockState(), Block.UPDATE_ALL);
+
+			if (level.getBlockEntity(PLACE.west()) instanceof CreativeMotorBlockEntity motor) {
+				motor.setValue(128);
+			}
+		});
+		context.waitTicks(40);
+		Stage.click(context, PLACE);
+		context.waitTicks(10);
+		context.takeScreenshot("window-fan-turning");
+		Stage.close(context);
 	}
 
 	/** Opens the window of every block that has one and presses all its buttons. */
