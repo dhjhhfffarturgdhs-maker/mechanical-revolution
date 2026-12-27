@@ -1,8 +1,14 @@
 # Builds the mod JAR in the cloud. Push the project to GitHub, open the "Actions" tab and download the finished JAR from the
 # "mechanical-revolution" artifact of the latest run. The tests come after the JAR, so that a failing test never hides it.
+#
+# Java 25 is only for the build itself: Loom, the build tool of Fabric, asks for it. The mod is compiled for Java 21.
 name: build
 
 on: [push, pull_request, workflow_dispatch]
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
@@ -15,11 +21,12 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 21
+          java-version: 25
+          cache: gradle
       - name: Check assets, recipes and translations
         run: python3 tools/validate.py
       - name: Build the JAR
-        run: chmod +x ./gradlew && ./gradlew assemble --stacktrace
+        run: chmod +x ./gradlew && ./gradlew assemble --continue
       - uses: actions/upload-artifact@v4
         with:
           name: mechanical-revolution
@@ -33,7 +40,8 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 21
+          java-version: 25
+          cache: gradle
       - name: Unit tests and tests on a real server
         run: chmod +x ./gradlew && ./gradlew build --stacktrace
 
@@ -45,7 +53,8 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 21
+          java-version: 25
+          cache: gradle
       - name: Tests in a real game window
         run: |
           sudo apt-get update && sudo apt-get install -y xvfb libgl1-mesa-dri
