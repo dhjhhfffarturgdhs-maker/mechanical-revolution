@@ -527,7 +527,7 @@ aircraft("locomotive", ("Локомотив: два візки на рейках
          LOCOMOTIVE + [(-1, -5, *(" | ",) * 9)], turn=65)
 aircraft("train", ("Поїзд на станції: між зчіпками рівно один блок", "Поезд на станции: между сцепками ровно один блок"),
          LOCOMOTIVE + WAGON + [(-1, -5, *(" | ",) * 17), (-2, -5, "   ", "   ", " x ", *("   ",) * 14)], turn=70)
-scene("station_scene", ("Станція під рейкою бере вантаж із ящика поруч", "Станция под рельсом берёт груз из ящика рядом"), """
+scene("station_scene", ("Станція лежить під рейкою й бере вантаж із ящика внизу", "Станция лежит под рельсом и берёт груз из ящика внизу"), """
 -2 0 0 minecraft:stone
 -1 0 0 minecraft:stone
 0 0 0 train_station lit=true,mode=load
@@ -538,7 +538,7 @@ scene("station_scene", ("Станція під рейкою бере ванта�
 0 1 0 minecraft:rail shape=east_west
 1 1 0 minecraft:rail shape=east_west
 2 1 0 minecraft:rail shape=east_west
-0 0 1 crate facing=south
+0 -1 0 crate facing=south
 """)
 
 # ---------------------------------------------------------------------------------------- signals and new logistics

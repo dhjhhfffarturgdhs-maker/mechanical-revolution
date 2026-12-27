@@ -18,6 +18,7 @@ import net.minecraft.world.level.block.Block;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 
 import dev.mechanicalrevolution.MechanicalRevolution;
+import dev.mechanicalrevolution.registry.DecorBlocks;
 import dev.mechanicalrevolution.registry.ModBlocks;
 import dev.mechanicalrevolution.registry.ModItems;
 
@@ -28,7 +29,10 @@ public class ContentGameTest {
 		ServerLevel level = helper.getLevel();
 		ItemStack pickaxe = new ItemStack(Items.IRON_PICKAXE);
 
-		for (Block block : ModBlocks.all()) {
+		List<Block> blocks = new ArrayList<>(ModBlocks.all());
+		blocks.addAll(DecorBlocks.all());
+
+		for (Block block : blocks) {
 			helper.assertTrue(block.asItem() != Items.AIR, block + " has no item");
 			List<ItemStack> drops = Block.getDrops(block.defaultBlockState(), level, helper.absolutePos(BlockPos.ZERO),
 					null, null, pickaxe);

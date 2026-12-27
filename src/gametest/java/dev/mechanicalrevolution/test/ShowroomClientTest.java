@@ -1,5 +1,6 @@
 package dev.mechanicalrevolution.test;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import net.minecraft.core.BlockPos;
@@ -10,12 +11,13 @@ import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 
+import dev.mechanicalrevolution.registry.DecorBlocks;
 import dev.mechanicalrevolution.registry.ModBlocks;
 
 /** Puts all blocks of the mod and some machines of the encyclopedia into a world and takes pictures of them. */
 @SuppressWarnings("UnstableApiUsage")
 public class ShowroomClientTest implements FabricClientGameTest {
-	private static final int COLUMNS = 14;
+	private static final int COLUMNS = 20;
 
 	@Override
 	public void runTest(ClientGameTestContext context) {
@@ -24,13 +26,14 @@ public class ShowroomClientTest implements FabricClientGameTest {
 			world.getServer().runCommand("gamemode spectator @a");
 			world.getServer().runCommand("time set noon");
 			world.getServer().runOnServer(server -> {
-				List<Block> blocks = ModBlocks.all();
+				List<Block> blocks = new ArrayList<>(ModBlocks.all());
+				blocks.addAll(DecorBlocks.all());
 
 				for (int index = 0; index < blocks.size(); index++) {
 					server.overworld().setBlock(new BlockPos(index % COLUMNS * 2, -58, index / COLUMNS * 2), blocks.get(index).defaultBlockState(), Block.UPDATE_ALL);
 				}
 			});
-			picture(context, world, "showroom", "tp @a 13 -44 -6 0 50");
+			picture(context, world, "showroom", "tp @a 19 -38 -8 0 55");
 			build(world, "trainer", new BlockPos(100, -59, 0));
 			picture(context, world, "airplane", "tp @a 96 -52 -8 -35 30");
 			build(world, "helicopter", new BlockPos(140, -59, 0));
@@ -39,6 +42,14 @@ public class ShowroomClientTest implements FabricClientGameTest {
 			picture(context, world, "factory", "tp @a 184 -53 7 180 40");
 			build(world, "conveyor_line", new BlockPos(220, -59, 0));
 			picture(context, world, "conveyor", "tp @a 221 -55 9 180 40");
+			build(world, "train", new BlockPos(260, -60, 0));
+			picture(context, world, "train", "tp @a 252 -54 6 -75 25");
+			build(world, "car", new BlockPos(300, -59, 0));
+			picture(context, world, "car", "tp @a 296 -55 -4 -35 30");
+			build(world, "boat", new BlockPos(340, -59, 0));
+			picture(context, world, "boat", "tp @a 335 -54 -5 -35 30");
+			build(world, "bricks_scene", new BlockPos(380, -59, 0));
+			picture(context, world, "boiler_house", "tp @a 384 -55 7 150 25");
 		}
 	}
 

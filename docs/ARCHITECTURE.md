@@ -2,8 +2,8 @@
 
 ## Two layers
 
-**Simulation.** `mechanics`, `power` and `physics` contain no Minecraft code. They work with plain numbers in SI units, so
-they can be tested in seconds and survive Minecraft updates.
+**Simulation.** `mechanics`, `power`, `physics` and parts of `rail`, `logistics`, `motion`, `redstone` and `aviation` contain no
+Minecraft code. They work with plain numbers in SI units, so they can be tested in seconds and survive Minecraft updates.
 
 **Game.** Everything else connects the simulation to blocks, items, players and graphics. The server decides, clients only
 show the result. Code that needs graphics lives in `src/client` and can never be loaded by a dedicated server.
@@ -13,17 +13,18 @@ show the result. Code that needs graphics lives in `src/client` and can never be
 | Package | Content |
 |---|---|
 | *(root)* | mod entry point |
-| `registry` | all blocks, items, sounds, tags and the creative page |
-| `block`, `item`, `util` | block and item behaviour, turning blocks |
-| `worldgen` | ore generation |
-| `config`, `localization` | settings file, choice of language |
-| `mechanics` | rotation networks |
+| `registry` | all blocks, items, entities, sounds, tags and creative pages; `DecorBlocks` registers families of building blocks |
+| `block`, `blockentity`, `item` | behaviour of blocks and items, sorted by subject |
+| `mechanics`, `kinetic` | rotation networks and their connection to the world |
 | `power` | engines, wheels and generators |
-| `physics` | flight simulation |
-| `client`, `client.gui`, `client.localization`, `client.render`, `client.mixin` | screens, texts, rendering |
-
-Packages for machines, recipes, fluids, automation, contraptions, aviation, networking and the guidebook are added together
-with their content.
+| `machine`, `recipe` | the fifteen machines, their windows and recipes |
+| `logistics`, `fluid` | belts, arms, filters, liquids, search for pipes |
+| `motion`, `entity` | structures that leave the grid, collisions, seats, welds |
+| `aviation`, `physics` | from blocks to a blueprint, from a blueprint to a simulation, pre-flight check |
+| `rail` | rails, routes, position of cars, autopilot |
+| `redstone` | radio channels |
+| `network`, `config`, `localization`, `worldgen` | messages, settings, languages, ores |
+| `client.*` | windows, rendering, instruments, encyclopedia, language mixin |
 
 ## Rotation networks
 
@@ -36,12 +37,18 @@ demands two speeds at once is reported as jammed.
 
 Measured here: 20,000 parts in 200 networks take about 0.4 ms per tick (a tick has 50 ms).
 
-## Flight
+## Moving things
 
-A vehicle is a rigid body. Every wing, propeller, rotor, gas cell and wheel contributes a force where it is mounted; the sums
-move and turn the vehicle. The stabilisation only moves the same control surfaces the pilot has.
+`FrameEntity` is a group of blocks with a position and a rotation. It keeps creatures outside of its blocks and carries those
+who stand on them. `ContraptionEntity` is moved by a bearing or an actuator, `VehicleEntity` by its driver.
 
-Measured here: about 0.01 ms per aircraft and tick, with four physics steps in each tick.
+- `AircraftEntity` runs the full simulation of `physics.Aircraft`: every wing, propeller, rotor, gas cell, float and wheel
+  contributes a force where it is mounted. Cars and boats use the same simulation. About 0.01 ms per vehicle and tick.
+- `TrainEntity` only has one speed for the whole train. A `RailRoute` holds the rails below it and looks up those ahead in
+  every tick, `CarPose` puts every car onto its first and last bogie. The locomotive saves all cars; wagons are made again
+  after loading, just like seats.
+
+The server sends position, speed and turning rate. Clients move their copy on and pull it gently towards the truth.
 
 ## Languages
 
@@ -50,6 +57,10 @@ the language chosen in the settings, so the mod can speak another language than 
 
 ## Assets
 
-`tools/content.py` lists every block and item with its texts in both languages. `tools/generate_assets.py` turns that list
-and the drawings in `pixelart.py` and `models.py` into textures, models, recipes, tags and loot tables.
-`tools/synthesize_sounds.py` creates the sounds. The results are committed, so building the mod does not need Python.
+The modules `tools/content_*.py` list every block and item with its texts in both languages. `tools/generate_assets.py` turns them
+and the drawings in `*_art.py` and `*_models.py` into textures, models, recipes, tags and loot tables. `tools/guide` holds the
+pages and pictures of the encyclopedia, `tools/synthesize_sounds.py` creates the sounds. The results are committed, so
+building the mod does not need Python.
+
+`tools/validate.py` compares all of it with the Java code: names, texts, render layers, scenes, and whether every item can be
+obtained from ores.

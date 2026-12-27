@@ -11,6 +11,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import dev.mechanicalrevolution.client.gui.SettingsScreen;
 import dev.mechanicalrevolution.client.localization.ModTranslations;
 import dev.mechanicalrevolution.localization.LanguageChoice;
+import dev.mechanicalrevolution.registry.DecorBlocks;
 import dev.mechanicalrevolution.registry.ModBlocks;
 import dev.mechanicalrevolution.registry.ModItems;
 
@@ -39,6 +40,7 @@ public class SettingsClientTest implements FabricClientGameTest {
 			Language language = Language.getInstance();
 			ModItems.all().forEach(item -> check(language.has(item.getDescriptionId() + ".description"), item + " is not explained"));
 			ModBlocks.all().forEach(block -> check(language.has(block.getDescriptionId()), block + " has no name"));
+			DecorBlocks.all().forEach(block -> check(language.has(block.getDescriptionId()), block + " has no name"));
 			check(!language.getOrDefault("block.minecraft.stone").equals("block.minecraft.stone"), "vanilla texts still work");
 		});
 		context.setScreen(() -> null);

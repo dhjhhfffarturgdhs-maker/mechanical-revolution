@@ -26,7 +26,7 @@ public final class FlightHud {
 	private static final String KEY = "flight." + MechanicalRevolution.MOD_ID + ".";
 	private static final int SKY = 0xFF4A86B8;
 	private static final int EARTH = 0xFF7A5638;
-	private static final int HORIZON = 58;
+	private static final int HORIZON = 66;
 	private static final int WIDTH = 104;
 	private static final int LINE = 11;
 	/** Hints about the keys disappear once the vehicle has been on its way for a while. */
@@ -115,6 +115,7 @@ public final class FlightHud {
 		lines.add(Component.translatable(KEY + "heading", whole(readings.heading() % 360),
 				Component.translatable(KEY + "point_" + points[Math.floorMod(Math.round(readings.heading() / 45), 8)])));
 		lines.add(Component.translatable(KEY + "load", String.format(Locale.ROOT, "%.1f", readings.loadFactor())));
+		lines.add(Component.translatable(KEY + "engine_rpm", whole(readings.engineRpm())));
 		int width = lines.stream().mapToInt(font::width).max().orElse(0);
 		Panels.plate(graphics, x, y, Math.max(WIDTH, width + 10), HORIZON);
 
@@ -127,10 +128,10 @@ public final class FlightHud {
 		Panels.plate(graphics, x, y, WIDTH, HORIZON);
 		double heat = (readings.engineTemperature() - 20) / 140;
 		gauge(graphics, font, x, y + 4, "power", readings.throttle(), Panels.BRASS);
-		gauge(graphics, font, x, y + 17, "fuel", readings.fuel(), readings.fuel() < 0.15 ? Panels.RED : Panels.GREEN);
-		gauge(graphics, font, x, y + 30, "heat", heat, readings.engineTemperature() > 125 ? Panels.RED : readings.engineTemperature() > 110
+		gauge(graphics, font, x, y + 19, "fuel", readings.fuel(), readings.fuel() < 0.15 ? Panels.RED : Panels.GREEN);
+		gauge(graphics, font, x, y + 34, "heat", heat, readings.engineTemperature() > 125 ? Panels.RED : readings.engineTemperature() > 110
 				? Panels.YELLOW : Panels.GREEN);
-		gauge(graphics, font, x, y + 43, "condition", readings.condition(), readings.condition() < 0.5 ? Panels.RED : readings.condition() < 0.8
+		gauge(graphics, font, x, y + 49, "condition", readings.condition(), readings.condition() < 0.5 ? Panels.RED : readings.condition() < 0.8
 				? Panels.YELLOW : Panels.GREEN);
 	}
 

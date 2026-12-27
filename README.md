@@ -2,7 +2,8 @@
 
 **Механічна революція** · **Механическая революция**
 
-An engineering mod for Minecraft Java Edition 1.21.11 (Fabric). All code, textures, models and sounds are original.
+An engineering mod for Minecraft Java Edition 1.21.11 (Fabric): rotating shafts, factories, liquids, moving structures,
+cars, trains, ships and aircraft built from blocks. All code, textures, models and sounds are original.
 
 | | |
 |---|---|
@@ -11,8 +12,10 @@ An engineering mod for Minecraft Java Edition 1.21.11 (Fabric). All code, textur
 | Fabric API | 0.141.7+1.21.11 |
 | Java | 21 |
 | Languages in the game | Ukrainian, Russian |
+| Content | 220 blocks, 49 items, 396 recipes, 123 encyclopedia pages |
 
-The project is built in phases. What works today and what is still missing is listed in [docs/ROADMAP.md](docs/ROADMAP.md).
+**State:** the source is complete for all planned phases, but it has never been compiled against the real game. Everything
+that can be checked without Minecraft has been checked. Read [docs/ROADMAP.md](docs/ROADMAP.md) before relying on it.
 
 ## Building
 
@@ -22,15 +25,22 @@ You need Java 21 and an internet connection. The first build downloads Minecraft
 ./gradlew build          (Windows: gradlew.bat build)
 ```
 
-The finished mod is `build/libs/mechanical-revolution-0.1.0.jar`. Put it into the `mods` folder together with
+The finished mod is `build/libs/mechanical-revolution-0.2.0.jar`. Put it into the `mods` folder together with
 Fabric API. The file ending in `-sources.jar` is only for developers.
 
 No computer at hand? Push the project to a GitHub repository. The workflow in `.github/workflows/build.yml` builds the
-JAR there; download it from the latest run on the *Actions* page.
+JAR there; download it from the latest run on the *Actions* page. The same run also starts the game, runs all tests and
+stores screenshots.
+
+## First steps in the game
+
+- Everybody receives the engineer's handbook. Press **J** while looking at a block of the mod to open its page.
+- **K** opens the settings of the mod: language, explanations, sound volume, particles.
+- The first machine only needs wood: a hand crank, a wooden shaft and a saw.
 
 ## More
 
-- [docs/ROADMAP.md](docs/ROADMAP.md): state of every phase
+- [docs/ROADMAP.md](docs/ROADMAP.md): what exists and how well it has been checked
 - [docs/TESTING.md](docs/TESTING.md): automatic tests and a checklist for testing by hand
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): how the code is organised
 - [docs/CONFIGURATION.md](docs/CONFIGURATION.md): all settings
