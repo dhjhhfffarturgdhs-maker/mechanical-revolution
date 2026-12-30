@@ -156,7 +156,8 @@ public class NatureGameTest {
         expect(helper, "dn weather", "100 %");
         expect(helper, "dn weather clear", "Clear");
         expect(helper, "dn weather nonsense", "Incorrect argument");
-        expect(helper, "dn tornado clear", "0");
+        // How many there are depends on the other tests, which run at the same time.
+        expect(helper, "dn tornado clear", "dissolving");
         expect(helper, "dn reload", "settings");
         expect(helper, "dn season spring", "Spring");
     }

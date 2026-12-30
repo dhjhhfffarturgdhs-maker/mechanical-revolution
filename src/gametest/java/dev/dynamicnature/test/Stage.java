@@ -158,7 +158,9 @@ final class Stage {
             for (KeyMapping own : minecraft.options.keyMappings) {
                 if (!own.getName().startsWith("key.dynamicnature.")) continue;
                 for (KeyMapping other : minecraft.options.keyMappings) {
-                    if (other != own && other.getDefaultKey().equals(own.getDefaultKey())) found.append(own.getName()).append(" = ").append(other.getName()).append("; ");
+                    // Debug keys only work together with F3.
+                    if (other == own || other.getCategory() == KeyMapping.Category.DEBUG) continue;
+                    if (other.getDefaultKey().equals(own.getDefaultKey())) found.append(own.getName()).append(" = ").append(other.getName()).append("; ");
                 }
             }
             return found.toString();
