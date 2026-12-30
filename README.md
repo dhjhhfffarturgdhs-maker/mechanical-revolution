@@ -29,7 +29,17 @@ Four seasons, living weather, tornadoes, body temperature and built-in shaders f
 | Fabric API | for 1.21.11 |
 | Java | 21 |
 
-Put `dynamicnature-fabric-1.21.11-1.0.0.jar` and [Fabric API](https://modrinth.com/mod/fabric-api) into the folder `mods`. On a server, the server and every player need both.
+Put `dynamicnature-fabric-1.21.11-1.0.1.jar` and [Fabric API](https://modrinth.com/mod/fabric-api) into the folder `mods`. On a server, the server and every player need both.
+
+**Playing with a friend:** both need the same files. Open your world with `Esc` → **Open to LAN** → **Start LAN World**. In the same network the friend finds it under **Multiplayer**. For friends elsewhere, the host adds [e4mc](https://modrinth.com/mod/e4mc), which writes an address for **Direct Connection** into the chat. The guides explain it step by step: [українською](docs/uk/guide.md), [по-русски](docs/ru/guide.md).
+
+### New in 1.0.1
+
+- A tornado carries players for as long as its wind is strong enough. Before, each of its hits stopped the flight, and a server threw out whoever flew longer than four seconds.
+- `/dn tornado spawn` and `/dn weather tornado` create the tornado near whoever types the command, and not near a random player.
+- A tornado that leaves the simulated part of the world dies there. Before, it froze and stood in the landscape.
+- On an overloaded server the storms of the other players no longer run ahead and jump back.
+- Storms stop with `/tick freeze`.
 
 ## Building the JAR
 
@@ -46,11 +56,11 @@ Every push runs these tests on GitHub:
 
 - **Without the game:** unit tests for calendar, weather, storms, tornado wind and path, temperature, the sync between server and client, the settings files, and the maths of light and shadow.
 - **On a real server:** all commands, a winter and a summer, `/time add`, a tornado, all recipes, tags and loot files.
+- **With two players:** two real games, one opens its world to the network and the other joins. Both must see the same season, weather, storms and tornado, on an overloaded server as well. Also tested: body temperature and language of each player, who may use the commands, the settings of the host, a flight in a tornado, far apart, one in the Nether, leaving and coming back.
 - **In a real game window with the finished JAR:** the menu in three languages, every weather, the three keys, freezing with and without fur clothes, a tornado, the Nether, the End, a dedicated server, and pictures of an ordinary world through a year, each without and with the built-in shaders.
+- **Together with other mods:** the newest Sodium, Iris and e4mc and the mod Mechanical Revolution, the first two and the last also with two players. The built-in shaders work with Sodium, but without shadows. They step aside for a shader pack and come back afterwards.
 
-- **Together with other mods:** the newest Sodium and Iris and the mod Mechanical Revolution. The built-in shaders work with Sodium, but without shadows. They step aside for a shader pack and come back afterwards.
-
-The game window on GitHub has no graphics card. So **not tested** are the frame rate and the drivers of NVIDIA, AMD and Intel, the big shader packs, and a server with several players.
+The game window on GitHub has no graphics card. So **not tested** are the frame rate and the drivers of NVIDIA, AMD and Intel, the big shader packs, more than two players, and joining over the internet through e4mc.
 
 ## Limits you should know
 
