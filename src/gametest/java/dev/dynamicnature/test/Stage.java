@@ -15,6 +15,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.client.InactivityFpsLimit;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
 
@@ -146,7 +147,23 @@ final class Stage {
     static void checkConnections(ClientGameTestContext context) {
         String missing = context.computeOnClient(minecraft -> Hook.missing().toString());
         check(missing.equals("[]"), "these mixins never ran: " + missing);
+        checkKeys(context);
         check(context.computeOnClient(minecraft -> ClientNature.get().isActive()), "the client has not heard of the weather");
+    }
+
+    /** None of the own keys may be used by Minecraft or by another mod that is here. */
+    static void checkKeys(ClientGameTestContext context) {
+        String doubles = context.computeOnClient(minecraft -> {
+            StringBuilder found = new StringBuilder();
+            for (KeyMapping own : minecraft.options.keyMappings) {
+                if (!own.getName().startsWith("key.dynamicnature.")) continue;
+                for (KeyMapping other : minecraft.options.keyMappings) {
+                    if (other != own && other.getDefaultKey().equals(own.getDefaultKey())) found.append(own.getName()).append(" = ").append(other.getName()).append("; ");
+                }
+            }
+            return found.toString();
+        });
+        check(doubles.isEmpty(), "keys are used twice: " + doubles);
     }
 
     static void check(boolean condition, String message) {

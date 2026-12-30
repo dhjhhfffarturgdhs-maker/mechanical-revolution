@@ -16,8 +16,8 @@ Four seasons, living weather, tornadoes, body temperature and built-in shaders f
 - **Storm cells** that approach, pass over you and move on, with lightning, distant thunder and dark, low clouds.
 - **Tornadoes from EF0 to EF5** as real entities with a computed funnel, a wind field, whirling debris and configurable destruction. By default they only break plants.
 - **Body temperature** from season, biome, height, time, weather, wind, wetness, clothes and nearby fires. Fur clothes, a straw hat and a pocket weather station.
-- **Built-in shaders** (key `J`) that need no Iris: shadows of blocks and leaves, waves and reflections, puddles, soft clouds that follow the weather, mist with light rays, rainbow, northern lights, glow and seasonal colours. Three quality levels, and every effect has its own switch.
-- **Settings menu** (key `N`), a small display (key `H`), the command `/dn`, and texts in Ukrainian, Russian and English. Example settings files are in [docs/config](docs/config).
+- **Built-in shaders** (key `Y`) that need no Iris: shadows of blocks and leaves, waves and reflections, puddles, soft clouds that follow the weather, mist with light rays, rainbow, northern lights, glow and seasonal colours. Three quality levels, and every effect has its own switch.
+- **Settings menu** (key `I`), a small display (key `U`), the command `/dn`, and texts in Ukrainian, Russian and English. Example settings files are in [docs/config](docs/config).
 - **Multiplayer:** the server decides, clients continue the same formulas between small packets.
 
 ## Installing
@@ -48,7 +48,9 @@ Every push runs these tests on GitHub:
 - **On a real server:** all commands, a winter and a summer, `/time add`, a tornado, all recipes, tags and loot files.
 - **In a real game window with the finished JAR:** the menu in three languages, every weather, the three keys, freezing with and without fur clothes, a tornado, the Nether, the End, a dedicated server, and pictures of an ordinary world through a year, each without and with the built-in shaders.
 
-The game window on GitHub has no graphics card. So **not tested** are the frame rate and the drivers of NVIDIA, AMD and Intel, other mods such as Sodium and Iris, and a server with several players.
+- **Together with other mods:** the newest Sodium and Iris and the mod Mechanical Revolution. The built-in shaders work with Sodium, but without shadows. They step aside for a shader pack and come back afterwards.
+
+The game window on GitHub has no graphics card. So **not tested** are the frame rate and the drivers of NVIDIA, AMD and Intel, the big shader packs, and a server with several players.
 
 ## Limits you should know
 

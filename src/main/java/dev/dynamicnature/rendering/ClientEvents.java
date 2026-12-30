@@ -35,9 +35,10 @@ public final class ClientEvents {
     private static final int CHECK_HOOKS_AFTER = 200;
 
     private static final KeyMapping.Category KEYS = KeyMapping.Category.register(DynamicNature.id("main"));
-    private static final KeyMapping OPEN_SETTINGS = new KeyMapping("key.dynamicnature.settings", InputConstants.KEY_N, KEYS);
-    private static final KeyMapping TOGGLE_HUD = new KeyMapping("key.dynamicnature.toggle_hud", InputConstants.KEY_H, KEYS);
-    private static final KeyMapping TOGGLE_SHADERS = new KeyMapping("key.dynamicnature.toggle_shaders", InputConstants.KEY_J, KEYS);
+    /** Three keys side by side that neither Minecraft nor Iris nor Mechanical Revolution uses. */
+    private static final KeyMapping TOGGLE_SHADERS = new KeyMapping("key.dynamicnature.switch_shaders", InputConstants.KEY_Y, KEYS);
+    private static final KeyMapping TOGGLE_HUD = new KeyMapping("key.dynamicnature.switch_panel", InputConstants.KEY_U, KEYS);
+    private static final KeyMapping OPEN_SETTINGS = new KeyMapping("key.dynamicnature.open_settings", InputConstants.KEY_I, KEYS);
 
     private static SceneQuality lastQuality = SceneQuality.MEDIUM;
     private static boolean inWorld;

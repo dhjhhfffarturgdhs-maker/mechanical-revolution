@@ -54,15 +54,15 @@ public class WeatherClientTest implements FabricClientGameTest {
     private static void keys(ClientGameTestContext context) {
         Stage.shaders(context, SceneQuality.LOW);
         context.waitTicks(5);
-        context.getInput().pressKey(InputConstants.KEY_J);
+        context.getInput().pressKey(InputConstants.KEY_Y);
         context.waitTicks(3);
-        Stage.check(context.computeOnClient(minecraft -> ClientSettings.get().scene().quality()) == SceneQuality.OFF, "the key J does not switch the shaders off");
-        context.getInput().pressKey(InputConstants.KEY_J);
+        Stage.check(context.computeOnClient(minecraft -> ClientSettings.get().scene().quality()) == SceneQuality.OFF, "the key Y does not switch the shaders off");
+        context.getInput().pressKey(InputConstants.KEY_Y);
         context.waitTicks(3);
-        Stage.check(context.computeOnClient(minecraft -> ClientSettings.get().scene().quality()) == SceneQuality.LOW, "the key J does not bring the old quality back");
-        context.getInput().pressKey(InputConstants.KEY_N);
+        Stage.check(context.computeOnClient(minecraft -> ClientSettings.get().scene().quality()) == SceneQuality.LOW, "the key Y does not bring the old quality back");
+        context.getInput().pressKey(InputConstants.KEY_I);
         context.waitTicks(3);
-        Stage.check(context.computeOnClient(minecraft -> minecraft.screen != null), "the key N does not open the menu");
+        Stage.check(context.computeOnClient(minecraft -> minecraft.screen != null), "the key I does not open the menu");
         context.setScreen(() -> null);
         Stage.shaders(context, SceneQuality.OFF);
     }

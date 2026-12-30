@@ -73,6 +73,7 @@ jobs:
           - name: friends
             tests: Friends
             mods: sodium iris
+            neighbour: main
     name: ${{ matrix.name }}
     timeout-minutes: 40
     steps:
@@ -84,10 +85,21 @@ jobs:
             21
             25
           cache: gradle
+      # In the repository this branch comes from, another mod lives in the branch "main". Both are played together.
+      - uses: actions/checkout@v4
+        if: matrix.neighbour
+        continue-on-error: true
+        with:
+          ref: ${{ matrix.neighbour }}
+          path: neighbour
       - name: Get other mods
         if: matrix.mods
         run: |
           mkdir friends
+          if [ -f neighbour/gradlew ] && ! grep -q '"id": "dynamicnature"' neighbour/src/main/resources/fabric.mod.json; then
+            (cd neighbour && chmod +x ./gradlew && ./gradlew assemble)
+            cp $(ls neighbour/build/libs/*.jar | grep -v sources) friends/
+          fi
           for mod in ${{ matrix.mods }}; do
             url=$(curl -sfG "https://api.modrinth.com/v2/project/$mod/version" --data-urlencode 'loaders=["fabric"]' --data-urlencode 'game_versions=["1.21.11"]' \
               | jq -r '([.[] | select(.version_type == "release")][0] // .[0]).files | (map(select(.primary))[0] // .[0]).url')

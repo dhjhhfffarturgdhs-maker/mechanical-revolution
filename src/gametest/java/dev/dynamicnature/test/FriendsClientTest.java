@@ -9,6 +9,7 @@ import java.nio.file.Path;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.loader.api.FabricLoader;
+import net.fabricmc.loader.api.ModContainer;
 
 /**
  * Plays together with Sodium and Iris. While a shader pack is active, the built-in shaders must step aside, and afterwards
@@ -24,9 +25,9 @@ public class FriendsClientTest implements FabricClientGameTest {
             System.out.println("The test with Sodium and Iris is skipped, because they are not here");
             return;
         }
-        for (String mod : new String[] {"sodium", "iris"}) {
-            System.out.println("playing with " + mod + " " + FabricLoader.getInstance().getModContainer(mod).orElseThrow().getMetadata().getVersion());
-        }
+        System.out.println("playing with " + FabricLoader.getInstance().getAllMods().stream().map(ModContainer::getMetadata)
+                .filter(mod -> !mod.getId().startsWith("fabric") && !mod.getType().equals("builtin"))
+                .map(mod -> mod.getName() + " " + mod.getVersion()).sorted().toList());
         writeShaderPack();
         Scenery.visit(context, (scenery, server) -> {
             Stage.checkConnections(context);
@@ -79,11 +80,51 @@ public class FriendsClientTest implements FabricClientGameTest {
         context.waitTicks(60);
     }
 
-    /** The smallest possible shader pack. It makes the picture red when Minecraft tells it that it is raining. */
+    /** A very small shader pack. It makes the picture red when Minecraft tells it that it is raining. */
     private static void writeShaderPack() {
         Path folder = FabricLoader.getInstance().getGameDir().resolve("shaderpacks").resolve(PACK).resolve("shaders");
         try {
             Files.createDirectories(folder);
+            Files.writeString(folder.resolve("gbuffers_basic.vsh"), """
+                    #version 120
+                    varying vec4 tint;
+                    void main() {
+                        gl_Position = ftransform();
+                        tint = gl_Color;
+                    }
+                    """);
+            Files.writeString(folder.resolve("gbuffers_basic.fsh"), """
+                    #version 120
+                    varying vec4 tint;
+                    void main() {
+                        gl_FragData[0] = tint;
+                    }
+                    """);
+            Files.writeString(folder.resolve("gbuffers_textured.vsh"), """
+                    #version 120
+                    varying vec2 place;
+                    varying vec2 light;
+                    varying vec4 tint;
+                    void main() {
+                        gl_Position = ftransform();
+                        place = (gl_TextureMatrix[0] * gl_MultiTexCoord0).xy;
+                        light = (gl_TextureMatrix[1] * gl_MultiTexCoord1).xy;
+                        tint = gl_Color;
+                    }
+                    """);
+            Files.writeString(folder.resolve("gbuffers_textured.fsh"), """
+                    #version 120
+                    uniform sampler2D gtexture;
+                    uniform sampler2D lightmap;
+                    varying vec2 place;
+                    varying vec2 light;
+                    varying vec4 tint;
+                    void main() {
+                        vec4 color = texture2D(gtexture, place) * tint * texture2D(lightmap, light);
+                        if (color.a < 0.1) discard;
+                        gl_FragData[0] = color;
+                    }
+                    """);
             Files.writeString(folder.resolve("final.vsh"), """
                     #version 120
                     varying vec2 place;
