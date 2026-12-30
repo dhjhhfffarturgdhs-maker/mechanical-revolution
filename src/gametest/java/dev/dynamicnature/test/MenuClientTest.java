@@ -20,7 +20,7 @@ public class MenuClientTest implements FabricClientGameTest {
 
     @Override
     public void runTest(ClientGameTestContext context) {
-        context.getInput().resizeWindow(1280, 720);
+        Stage.large(context);
         for (String language : new String[] {"uk_ua", "ru_ru", "en_us"}) {
             context.runOnClient(minecraft -> {
                 minecraft.getLanguageManager().setSelected(language);

@@ -48,7 +48,8 @@ final class OptionFactory {
     <E extends Enum<E>> OptionInstance<E> choice(Choice<E> value) {
         List<E> all = value.all();
         return new OptionInstance<>(value.key(), tooltip(value),
-                (caption, chosen) -> Options.genericValueLabel(caption, Component.translatable(value.key() + "." + chosen.name().toLowerCase(Locale.ROOT))),
+                // Minecraft itself writes the name of the option in front of it.
+                (caption, chosen) -> Component.translatable(value.key() + "." + chosen.name().toLowerCase(Locale.ROOT)),
                 new OptionInstance.Enum<>(all, Codec.INT.xmap(all::get, Enum::ordinal)), value.get(), value::set);
     }
 

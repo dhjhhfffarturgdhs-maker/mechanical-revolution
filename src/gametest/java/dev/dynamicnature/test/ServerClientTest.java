@@ -30,6 +30,7 @@ public class ServerClientTest implements FabricClientGameTest {
             System.out.println("The test on a dedicated server is skipped. It needs -Pminecraft_eula=true, which means that you agree to https://aka.ms/MinecraftEULA");
             return;
         }
+        Stage.small(context);
         try (TestDedicatedServerContext server = context.worldBuilder().createServer(); TestServerConnection connection = server.connect()) {
             connection.getClientWorld().waitForChunksRender();
             Stage.prepare(context, server, "creative", 6);
@@ -43,6 +44,7 @@ public class ServerClientTest implements FabricClientGameTest {
             Stage.check(season == Season.AUTUMN, "the client believes that it is " + season);
             Stage.check(weather == WeatherType.THUNDERSTORM, "the client believes in " + weather);
             context.waitTicks(200);
+            Stage.large(context);
             Stage.picture(context, "server");
             server.runCommand("dn weather clear");
             context.waitTicks(20);

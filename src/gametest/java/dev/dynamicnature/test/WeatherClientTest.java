@@ -19,8 +19,12 @@ import net.minecraft.world.item.ItemStack;
 /** Plays on an empty meadow: every weather, a tornado, freezing, clothes, keys and the other dimensions. */
 @SuppressWarnings("UnstableApiUsage")
 public class WeatherClientTest implements FabricClientGameTest {
+    /** The client runs faster than the server here, so waiting for the server takes very many ticks. */
+    private static final int PATIENCE = 20 * 3600;
+
     @Override
     public void runTest(ClientGameTestContext context) {
+        Stage.small(context);
         try (TestSingleplayerContext world = context.worldBuilder().create()) {
             TestServerContext server = world.getServer();
             world.getClientWorld().waitForChunksRender();
@@ -73,7 +77,9 @@ public class WeatherClientTest implements FabricClientGameTest {
         server.runCommand("dn weather extreme_frost 1 60");
         context.waitTicks(400);
         double naked = body(server);
+        Stage.large(context);
         Stage.picture(context, "body-freezing");
+        Stage.small(context);
         server.runCommand("kill @a");
         context.waitTicks(5);
         context.runOnClient(minecraft -> {
@@ -104,10 +110,19 @@ public class WeatherClientTest implements FabricClientGameTest {
     }
 
     private static void tornado(ClientGameTestContext context, TestServerContext server) {
+        server.runCommand("time set 5000");
         server.runCommand("dn weather tornado 1 60");
-        server.runCommand("summon dynamicnature:tornado 45 -60 0");
-        context.waitTicks(300);
-        server.runCommand("tp @a 0.5 -60 0.5 -90 -8");
+        Stage.hurry(context, server, 900);
+        server.runCommand("dn tornado clear");
+        server.runCommand("kill @e[type=dynamicnature:tornado]");
+        server.runCommand("summon dynamicnature:tornado 60 -60 0");
+        context.waitTicks(500);
+        double[] place = server.computeOnServer(running -> {
+            var tornado = running.overworld().getEntities(ModEntities.TORNADO, one -> !one.isRemoved()).stream().findFirst();
+            return tornado.map(one -> new double[] {one.getX(), one.getZ()}).orElse(new double[] {60, 0});
+        });
+        // Always from the same distance, wherever it has gone.
+        server.runCommand("tp @a " + (place[0] - 55) + " -60 " + place[1] + " -90 -14");
         context.waitTicks(20);
         Stage.compare(context, "tornado", SceneQuality.LOW);
         int seen = context.computeOnClient(minecraft -> {
@@ -131,15 +146,15 @@ public class WeatherClientTest implements FabricClientGameTest {
         server.runCommand("gamemode spectator @a");
         for (String dimension : new String[] {"the_nether", "the_end"}) {
             server.runCommand("execute in minecraft:" + dimension + " run tp @a 0 80 0 0 20");
-            context.waitFor(minecraft -> minecraft.level != null && minecraft.level.dimension().identifier().getPath().equals(dimension), 20 * 60);
-            world.getClientWorld().waitForChunksRender();
+            context.waitFor(minecraft -> minecraft.level != null && minecraft.level.dimension().identifier().getPath().equals(dimension), PATIENCE);
+            world.getClientWorld().waitForChunksRender(PATIENCE);
             context.waitTicks(20);
             Stage.check(!context.computeOnClient(minecraft -> ClientNature.get().isActive()), "there is weather in " + dimension);
             Stage.compare(context, dimension, SceneQuality.LOW);
             Stage.shaders(context, SceneQuality.OFF);
         }
         server.runCommand("execute in minecraft:overworld run tp @a 0.5 -60 0.5 0 0");
-        context.waitFor(minecraft -> minecraft.level != null && minecraft.level.dimension().identifier().getPath().equals("overworld"), 20 * 60);
+        context.waitFor(minecraft -> minecraft.level != null && minecraft.level.dimension().identifier().getPath().equals("overworld"), PATIENCE);
         context.waitTicks(20);
         Stage.check(context.computeOnClient(minecraft -> ClientNature.get().isActive()), "after coming back there is no weather any more");
     }

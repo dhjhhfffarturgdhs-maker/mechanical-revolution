@@ -3,6 +3,7 @@ package dev.dynamicnature.shaders;
 import com.mojang.logging.LogUtils;
 import dev.dynamicnature.configuration.ClientSettings;
 import java.util.List;
+import java.util.Optional;
 import net.fabricmc.loader.api.FabricLoader;
 import org.slf4j.Logger;
 
@@ -59,8 +60,9 @@ public final class ShaderSupport {
         return bridge.isShaderPackActive();
     }
 
-    public static String detectedName() {
-        return bridge.name();
+    /** Name of the shader mod that was found, or nothing. */
+    public static Optional<String> detectedName() {
+        return bridge == ShaderBridge.NONE ? Optional.empty() : Optional.of(bridge.name());
     }
 
     static void warn(String message, Throwable problem) {

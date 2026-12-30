@@ -6,6 +6,7 @@ import dev.dynamicnature.registry.ModEntities;
 import dev.dynamicnature.registry.ModTags;
 import dev.dynamicnature.seasons.Season;
 import dev.dynamicnature.simulation.ServerNature;
+import dev.dynamicnature.tornado.TornadoEntity;
 import dev.dynamicnature.weather.WeatherType;
 import java.util.ArrayList;
 import java.util.List;
@@ -21,11 +22,12 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.TagKey;
-import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.Vec3;
 
 /** Checks the server side of the mod inside the real game, without players. */
 public class NatureGameTest {
@@ -64,10 +66,46 @@ public class NatureGameTest {
         helper.assertTrue(given.contains(answer), "/" + command + " answers \"" + given + "\" and not \"" + answer + "\"");
     }
 
-    @GameTest
-    public void commandsAnswer(GameTestHelper helper) {
-        ServerNature nature = ServerNature.get(helper.getLevel());
+    /**
+     * Goes through a year on the server. Weather changes slowly, so there is a pause after each command. All of this is one
+     * test, because there is only one weather in the world and tests run at the same time.
+     */
+    @GameTest(maxTicks = 5000, skyAccess = true)
+    public void aYearOnTheServer(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        ServerNature nature = ServerNature.get(level);
         helper.assertTrue(nature != null, "the mod is not active in the overworld");
+        BlockPos field = helper.absolutePos(new BlockPos(1, 3, 1));
+        helper.startSequence()
+                .thenExecute(() -> commands(helper, nature))
+                .thenExecute(() -> {
+                    run(level, "dn season winter 50");
+                    run(level, "dn weather blizzard 1 60");
+                })
+                .thenIdle(1300)
+                .thenExecute(() -> {
+                    Biome.Precipitation falls = level.precipitationAt(field);
+                    int waits = waits(level, field);
+                    System.out.println("winter: " + falls + ", wheat waits " + waits + " of 200 times, " + nature.weatherAt(level, field));
+                    helper.assertTrue(falls == Biome.Precipitation.SNOW, "in winter there is " + falls);
+                    helper.assertTrue(waits > 190, "in winter wheat waits only " + waits + " of 200 times");
+                    run(level, "dn season summer 50");
+                    run(level, "dn weather rain 1 60");
+                })
+                .thenIdle(1300)
+                .thenExecute(() -> {
+                    Biome.Precipitation falls = level.precipitationAt(field);
+                    int waits = waits(level, field);
+                    System.out.println("summer: " + falls + ", wheat waits " + waits + " of 200 times, " + nature.weatherAt(level, field));
+                    helper.assertTrue(falls == Biome.Precipitation.RAIN, "in summer there is " + falls);
+                    helper.assertTrue(waits < 60, "in summer wheat waits " + waits + " of 200 times");
+                    run(level, "dn weather clear");
+                    run(level, "dn season spring 50");
+                })
+                .thenSucceed();
+    }
+
+    private static void commands(GameTestHelper helper, ServerNature nature) {
         expect(helper, "dn", "year");
         expect(helper, "dn season autumn", "Autumn");
         expect(helper, "dn season winter 40", "Winter, day 7 of 16");
@@ -80,53 +118,16 @@ public class NatureGameTest {
         expect(helper, "dn tornado clear", "0");
         expect(helper, "dn reload", "settings");
         expect(helper, "dn season spring", "Spring");
-        helper.succeed();
     }
 
-    /** Rain in winter must fall as snow. Crops, animals and other mods ask Minecraft for this. */
-    @GameTest
-    public void theSeasonDecidesBetweenRainAndSnow(GameTestHelper helper) {
-        ServerLevel level = helper.getLevel();
-        ServerNature nature = ServerNature.get(level);
-        BlockPos sky = helper.absolutePos(BlockPos.ZERO).atY(level.getMaxY() - 40);
-        run(level, "dn season winter 50");
-        run(level, "dn weather blizzard 1 30");
-        level.setRainLevel(1.0F);
-        Biome.Precipitation winter = level.precipitationAt(sky);
-        run(level, "dn season summer 50");
-        run(level, "dn weather rain 1 30");
-        level.setRainLevel(1.0F);
-        Biome.Precipitation summer = level.precipitationAt(sky);
-        System.out.println("winter: " + winter + ", summer: " + summer + ", " + nature.snapshot().weather());
-        run(level, "dn weather clear");
-        run(level, "dn season spring 50");
-        helper.assertTrue(winter == Biome.Precipitation.SNOW, "in winter it is " + winter);
-        helper.succeed();
-    }
-
-    @GameTest
-    public void plantsWaitForSpring(GameTestHelper helper) {
-        ServerLevel level = helper.getLevel();
-        BlockPos pos = helper.absolutePos(new BlockPos(0, 60, 0));
-        run(level, "dn season winter 50");
-        run(level, "dn weather extreme_frost 1 30");
-        int waiting = 0;
-        int stones = 0;
-        for (int i = 0; i < 100; i++) {
-            if (SeasonalGrowth.hasToWait(level, pos, Blocks.WHEAT.defaultBlockState())) waiting++;
-            if (SeasonalGrowth.hasToWait(level, pos, Blocks.STONE.defaultBlockState())) stones++;
+    /** How often a plant has to wait out of 200 chances to grow. */
+    private static int waits(ServerLevel level, BlockPos pos) {
+        int waits = 0;
+        for (int i = 0; i < 200; i++) {
+            if (SeasonalGrowth.hasToWait(level, pos, Blocks.WHEAT.defaultBlockState())) waits++;
+            if (SeasonalGrowth.hasToWait(level, pos, Blocks.STONE.defaultBlockState())) throw new AssertionError("stones do not grow");
         }
-        run(level, "dn season spring 80");
-        run(level, "dn weather clear");
-        int spring = 0;
-        for (int i = 0; i < 100; i++) {
-            if (SeasonalGrowth.hasToWait(level, pos, Blocks.WHEAT.defaultBlockState())) spring++;
-        }
-        System.out.println("wheat waits " + waiting + " of 100 times in frost, " + spring + " times in spring");
-        helper.assertTrue(waiting > 90, "wheat waits only " + waiting + " of 100 times in frost");
-        helper.assertTrue(stones == 0, "stones do not grow");
-        helper.assertTrue(spring < waiting, "wheat does not grow better in spring");
-        helper.succeed();
+        return waits;
     }
 
     /** The game skips recipes it cannot read and only mentions it in the log. This makes such mistakes visible. */
@@ -170,20 +171,22 @@ public class NatureGameTest {
         return file.getPath().substring(folder.length() + 1, file.getPath().length() - ".json".length());
     }
 
-    /** Lets a tornado live for a while and looks whether it moves and becomes strong. */
-    @GameTest(maxTicks = 700)
-    public void aTornadoLivesAndDies(GameTestHelper helper) {
+    /** Lets a tornado live for a few seconds. Longer is not possible without players: it would leave the loaded world. */
+    @GameTest(maxTicks = 300)
+    public void aTornadoBecomesStrongAndMoves(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
-        BlockPos pos = helper.absolutePos(BlockPos.ZERO);
-        run(level, "summon dynamicnature:tornado " + pos.getX() + " " + pos.getY() + " " + pos.getZ());
-        helper.runAfterDelay(400, () -> {
-            var tornadoes = level.getEntities(ModEntities.TORNADO, tornado -> !tornado.isRemoved());
-            helper.assertFalse(tornadoes.isEmpty(), "the tornado has vanished");
-            var tornado = tornadoes.getFirst();
-            System.out.println("tornado after 20 seconds: " + tornado.scale() + ", strength " + tornado.strength() + ", at " + tornado.position());
-            helper.assertTrue(tornado.strength() > 0.05, "the tornado stays weak: " + tornado.strength());
-            run(level, "dn tornado clear");
-            tornadoes.forEach(Entity::discard);
+        TornadoEntity tornado = ModEntities.TORNADO.create(level, EntitySpawnReason.EVENT);
+        helper.assertTrue(tornado != null, "there is no tornado");
+        Vec3 start = helper.absolutePos(BlockPos.ZERO).getCenter();
+        tornado.snapTo(start.x, start.y, start.z);
+        level.addFreshEntity(tornado);
+        helper.runAfterDelay(100, () -> {
+            double way = tornado.position().distanceTo(start);
+            System.out.println("tornado after 5 seconds: " + tornado.scale() + ", strength " + tornado.strength() + ", moved " + way + " blocks, removed: " + tornado.isRemoved());
+            helper.assertTrue(tornado.tickCount > 50, "the tornado does not live: " + tornado.tickCount);
+            helper.assertTrue(tornado.strength() > 0.0, "the tornado stays weak");
+            helper.assertTrue(way > 1.0, "the tornado does not move");
+            tornado.discard();
             helper.succeed();
         });
     }

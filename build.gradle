@@ -81,6 +81,18 @@ jar {
     from('LICENSE')
 }
 
+// "-Ptests=Menu,Weather" runs only some of the tests in the game window. Without it all of them run.
+def windowTests = providers.gradleProperty('tests').orElse('Menu,Weather,Server,Scenery').get().split(',')
+
+processGametestResources {
+    def names = windowTests.collect { "\"dev.dynamicnature.test.${it}ClientTest\"" }.join(', ')
+    inputs.property 'names', names
+
+    filesMatching('fabric.mod.json') {
+        expand 'clientTests': names
+    }
+}
+
 tasks.register('gametestJar', Jar) {
     from sourceSets.gametest.output
     filteringCharset = 'UTF-8'

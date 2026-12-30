@@ -20,9 +20,18 @@ final class Stage {
 
     private Stage() {}
 
-    /** A larger window, a flying player who sees far enough, and nothing in the way of the picture. */
-    static void prepare(ClientGameTestContext context, TestServerContext server, String mode, int chunks) {
+    /** A small window needs little time for drawing. The server gets it instead, and worlds open faster. */
+    static void small(ClientGameTestContext context) {
+        context.getInput().resizeWindow(427, 240);
+        context.waitTicks(2);
+    }
+
+    static void large(ClientGameTestContext context) {
         context.getInput().resizeWindow(1280, 720);
+        context.waitTicks(2);
+    }
+
+    static void prepare(ClientGameTestContext context, TestServerContext server, String mode, int chunks) {
         server.runCommand("gamemode " + mode + " @a");
         context.runOnClient(minecraft -> {
             minecraft.options.renderDistance().set(chunks);
@@ -31,6 +40,15 @@ final class Stage {
             minecraft.gui.getChat().clearMessages(true);
         });
         context.waitTicks(5);
+    }
+
+    /** Lets the server run through some time as fast as it can. Then the client hears what has become of the weather. */
+    static void hurry(ClientGameTestContext context, TestServerContext server, int ticks) {
+        server.runCommand("tick sprint " + ticks);
+        context.waitTicks(3);
+        for (int i = 0; i < 5000 && server.computeOnServer(running -> running.tickRateManager().isSprinting()); i++) context.waitTicks(5);
+        server.runCommand("dn reload");
+        context.waitTicks(60);
     }
 
     static void shaders(ClientGameTestContext context, SceneQuality quality) {
@@ -45,6 +63,7 @@ final class Stage {
     /** Takes the same picture without and with the built-in shaders. */
     static void compare(ClientGameTestContext context, String name, SceneQuality quality) {
         shaders(context, SceneQuality.OFF);
+        large(context);
         context.waitTicks(3);
         picture(context, name + "-0-without");
         shaders(context, quality);
@@ -55,6 +74,7 @@ final class Stage {
         double milliseconds = (System.nanoTime() - start) / 1e6 / Math.max(1, painted);
         System.out.printf("%s: %d pictures with %s shaders, %.0f ms each on this computer without a graphics card%n", name, painted, quality, milliseconds);
         picture(context, name + "-1-with");
+        small(context);
         check(context.computeOnClient(minecraft -> SceneShaders.isActive()), name + ": the shaders have switched themselves off, see the log");
         check(painted > 5, name + ": the shaders have drawn only " + painted + " pictures");
     }

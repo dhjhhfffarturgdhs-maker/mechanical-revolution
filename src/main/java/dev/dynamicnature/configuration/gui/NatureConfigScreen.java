@@ -67,9 +67,15 @@ public final class NatureConfigScreen extends OptionsSubScreen {
                 list.addSmall(line(Component.translatable("config.dynamicnature.foreign_server"), font), null);
             }
             if (page == OptionPage.SHADERS) {
-                list.addSmall(line(Component.translatable("config.dynamicnature.shader_mod", ShaderSupport.detectedName()), font), null);
+                list.addSmall(line(shaderMod(), font), null);
             }
             list.addSmall(page.createOptions());
+        }
+
+        private static Component shaderMod() {
+            return ShaderSupport.detectedName()
+                    .map(name -> Component.translatable("config.dynamicnature.shader_mod", name))
+                    .orElseGet(() -> Component.translatable("config.dynamicnature.no_shader_mod"));
         }
 
         /** Called by Minecraft when the screen closes in any way. */

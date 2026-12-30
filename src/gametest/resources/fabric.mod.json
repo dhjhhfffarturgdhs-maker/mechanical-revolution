@@ -9,10 +9,7 @@
       "dev.dynamicnature.test.NatureGameTest"
     ],
     "fabric-client-gametest": [
-      "dev.dynamicnature.test.MenuClientTest",
-      "dev.dynamicnature.test.WeatherClientTest",
-      "dev.dynamicnature.test.ServerClientTest",
-      "dev.dynamicnature.test.SceneryClientTest"
+      ${clientTests}
     ]
   },
   "depends": {
