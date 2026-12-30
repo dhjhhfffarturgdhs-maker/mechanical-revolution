@@ -12,3 +12,6 @@ mutable field net/minecraft/client/renderer/LevelRenderer weatherEffectRenderer 
 # How much rain a biome gets.
 accessible class net/minecraft/world/level/biome/Biome$ClimateSettings
 accessible field net/minecraft/world/level/biome/Biome climateSettings Lnet/minecraft/world/level/biome/Biome$ClimateSettings;
+
+# Whether lightning makes the sky white at this moment.
+accessible method net/minecraft/client/multiplayer/ClientLevel getSkyFlashTime ()I
