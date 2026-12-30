@@ -55,11 +55,17 @@ vec4 readAir(float depth) {
 
 // In a blizzard or in thick fog one cannot see the clouds either, only the light air in front of them. In rain, only the
 // lower part of the sky disappears. Hills and trees there have the colour of the fog too, so they need it behind them.
+float thickAir() {
+    return max(Air.z, Air.x * 0.18 + Air.y * 0.45);
+}
+
+float lowFog(vec3 direction) {
+    return 1.0 - smoothstep(0.02 + 0.6 * thickAir(), 0.14 + 2.2 * thickAir(), direction.y);
+}
+
 vec3 behindFog(vec3 cloud, vec3 direction) {
     float everywhere = clamp01(max(Air.z * 1.1, max(Air.y, Air.x * 0.12) * 0.95));
-    float thick = max(Air.z, Air.x * 0.18 + Air.y * 0.45);
-    float low = 1.0 - smoothstep(0.02 + 0.6 * thick, 0.14 + 2.2 * thick, direction.y);
-    return mix(cloud, toLight(FogColor.rgb), max(everywhere, low));
+    return mix(cloud, toLight(FogColor.rgb), max(everywhere, lowFog(direction)));
 }
 
 vec4 readClouds() {
@@ -305,7 +311,7 @@ void main() {
     vec3 color = toLight(screen);
 
     if (sky) {
-        if (!dive) color += sunHalo(direction);
+        if (!dive) color = mix(color, toLight(FogColor.rgb), lowFog(direction) * clamp01(thickAir() * 6.0)) + sunHalo(direction);
     } else {
         Point p;
         p.color = color;

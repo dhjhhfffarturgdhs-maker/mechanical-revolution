@@ -48,7 +48,8 @@ public final class FogController {
         double share = Maths.smooth(0.0, 0.08, density);
         data.environmentalEnd = (float) Maths.lerp(share, data.environmentalEnd, end);
         data.environmentalStart = (float) Maths.lerp(share, data.environmentalStart, start);
-        data.skyEnd = Math.min(data.skyEnd, (float) (end * 1.6));
+        // High enough that hills and trees at the edge of the visible world have the fog behind them and not the dark sky.
+        data.skyEnd = Math.min(data.skyEnd, (float) (end * 0.9));
         data.cloudEnd = Math.min(data.cloudEnd, (float) (end * 2.2));
     }
 }
