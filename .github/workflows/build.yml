@@ -45,6 +45,7 @@ jobs:
   server:
     needs: jar
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v5
@@ -74,6 +75,10 @@ jobs:
             tests: Storms
           - name: friends
             tests: Friends
+            mods: sodium iris e4mc
+            neighbour: main
+          - name: together-mods
+            tests: Together
             mods: sodium iris
             neighbour: main
     name: ${{ matrix.name }}
@@ -115,7 +120,7 @@ jobs:
           chmod +x ./gradlew
           xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runFinishedMod -Ptests=${{ matrix.tests }} ${{ matrix.mods && '-Pfriends=friends' || '' }} -Pminecraft_eula=true --stacktrace
       - name: What the second game has written
-        if: always() && matrix.name == 'together'
+        if: always() && startsWith(matrix.name, 'together')
         run: cat build/run/finishedMod/friend/friend.log
       - uses: actions/upload-artifact@v4
         if: always()

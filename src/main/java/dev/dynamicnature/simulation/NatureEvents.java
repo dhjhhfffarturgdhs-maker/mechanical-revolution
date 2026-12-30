@@ -36,7 +36,8 @@ public final class NatureEvents {
 
     private static void afterLevelTick(ServerLevel level) {
         ServerNature nature = ServerNature.get(level);
-        if (nature != null) nature.tick();
+        // "/tick freeze" stops everything except the players, so the weather has to stop as well.
+        if (nature != null && level.tickRateManager().runsNormally()) nature.tick();
         for (ServerPlayer player : level.players()) TemperatureSystem.tick(player);
     }
 

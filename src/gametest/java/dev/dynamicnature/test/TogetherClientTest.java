@@ -18,6 +18,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.client.gui.screens.PauseScreen;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -36,6 +37,10 @@ public class TogetherClientTest implements FabricClientGameTest {
     private static final double STORM_ERROR = 20.0;
     /** With a slow server the comparison itself is less exact, because the server counts in whole seconds. */
     private static final double STORM_ERROR_OF_SLOW_SERVER = 32.0;
+
+    /** The way to a common world, as the guides describe it. */
+    private static final List<String> BUTTONS = List.of("menu.shareToLan", "selectWorld.allowCommands", "lanServer.start",
+            "menu.multiplayer", "selectServer.direct", "addServer.enterIp", "selectServer.select");
 
     /** Milliseconds the server wastes in every tick. */
     private static volatile int slowness;
@@ -93,7 +98,11 @@ public class TogetherClientTest implements FabricClientGameTest {
                 friend.sendHome();
             }
         }
-        Stage.language(context, "en_us");
+        for (String language : List.of("uk_ua", "ru_ru", "en_us")) {
+            Stage.language(context, language);
+            System.out.println("the buttons in " + language + ": " + context.computeOnClient(minecraft -> BUTTONS.stream()
+                    .map(key -> Component.translatable(key).getString()).toList()));
+        }
     }
 
     /** One part of the test. If it fails, the others are tried nevertheless, because two games need a long time to start. */
@@ -303,19 +312,20 @@ public class TogetherClientTest implements FabricClientGameTest {
         Report calm = friend.watch(40);
         Stage.check(calm.number("highest") < -58.0 && calm.number("weakest") > 19.0, "the tornado lifts the friend although the host has switched that off: " + calm.line());
 
-        liftPlayers(true);
-        toTornado(Friend.NAME, 4, 0);
-        Report first = friend.watch(14);
-        System.out.println("in the tornado the friend has at least " + first.text("weakest") + " health left");
-        Stage.check(first.number("weakest") < 20.0, "the tornado does not hurt the friend");
-        // For the rest of the flight nothing can hurt him.
+        // For the flight nothing can hurt him.
         server.runCommand("effect give " + Friend.NAME + " minecraft:resistance 60 4 true");
-        friend.ask("live");
+        liftPlayers(true);
         toTornado(Friend.NAME, 4, 0);
         Report flight = friend.watch(260);
         System.out.println("the friend was up to " + flight.text("highest") + " high and " + flight.text("longestFlight") + " ticks in the air");
         Stage.check(flight.number("highest") > -30.0, "the tornado does not lift the friend: " + flight.text("highest"));
         Stage.check(flight.number("longestFlight") > 90.0, "the flight was too short to say whether the server throws him out: " + flight.text("longestFlight"));
+        Stage.check(flight.number("weakest") > 19.0, "something hurts the friend although nothing can: " + flight.text("weakest"));
+        server.runCommand("effect clear " + Friend.NAME);
+        toTornado(Friend.NAME, 4, 0);
+        Report hurt = friend.watch(14);
+        System.out.println("in the tornado the friend has at least " + hurt.text("weakest") + " health left");
+        Stage.check(hurt.number("weakest") < 19.0, "the tornado does not hurt the friend");
     }
 
     private void liftPlayers(boolean lift) {
