@@ -99,7 +99,7 @@ record Scenery(ClientGameTestContext context, TestSingleplayerContext world, Tes
         Stage.hurry(context, server, ticks);
         // Leaves and grass get their new colours little by little.
         context.waitTicks(160);
-        Stage.waitForLand(context, world);
+        Stage.waitForQuiet(context);
     }
 
     void picture(String name, SceneQuality quality) {

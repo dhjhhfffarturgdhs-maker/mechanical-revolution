@@ -196,11 +196,23 @@ float fresnel(float facing, float least) {
     return least + (1.0 - least) * pow(1.0 - clamp01(facing), 5.0);
 }
 
-// Minecraft's water always ends a little below the full block, and it is not part of the roof map. Lava is neither blue.
+// Minecraft's water always ends a little below the full block.
+bool hasWaterLevel(vec3 offset, float away) {
+    return abs(fract(offset.y + CameraPosition.y) - 0.888) < 0.006 + away * away * 0.0000012;
+}
+
+// Water is flat, has that height, and is not part of the roof map. Lava is neither blue.
 bool isWater(Point p, vec3 screenColor) {
-    float height = fract(p.offset.y + CameraPosition.y);
-    float error = 0.006 + p.away * p.away * 0.0000012;
-    return p.normal.y > 0.9 && abs(height - 0.888) < error && p.roof < -0.05 && screenColor.b > screenColor.r * 0.95;
+    if (p.normal.y <= 0.9 || p.roof >= -0.05 || screenColor.b <= screenColor.r * 0.95 || !hasWaterLevel(p.offset, p.away)) return false;
+    // Between leaves, a single point can have this height by chance. Water has neighbours.
+    vec2 pixel = 1.0 / vec2(textureSize(DepthSampler, 0));
+    int around = 0;
+    for (int i = 0; i < 4; i++) {
+        vec2 uv = texCoord + vec2((i & 1) * 2 - 1, (i >> 1) * 2 - 1) * pixel;
+        vec3 there = toWorld(fromScreen(uv, textureLod(DepthSampler, uv, 0.0).r));
+        if (hasWaterLevel(there, length(there))) around++;
+    }
+    return around >= 2;
 }
 
 void water(inout Point p, float sunlight) {

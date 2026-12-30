@@ -95,7 +95,7 @@ record Viewpoint(int x, int y, int z, int yaw, double score) {
                 }
             }
             if (seen == 0 || near == 0 || water[row][column] || trees[row][column]) return new Viewpoint(0, 0, 0, yaw, -99.0);
-            double score = Math.min(0.55, nearWet / (double) near) * 3.0 + Math.min(0.30, green / (double) seen) * 4.0
+            double score = Math.min(0.30, nearWet / (double) near) * 4.0 + Math.min(0.45, green / (double) seen) * 5.0
                     + Math.min(30, highest - here) / 30.0 - Math.max(0.0, wet / (double) seen - 0.6) * 3.0 - hidden;
             return new Viewpoint(startX + column * STEP, here + ABOVE_GROUND, startZ + row * STEP, yaw, score);
         }

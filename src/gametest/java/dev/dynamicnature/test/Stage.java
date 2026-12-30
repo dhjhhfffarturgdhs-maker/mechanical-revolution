@@ -86,6 +86,11 @@ final class Stage {
         world.getClientWorld().waitForChunksRender(false, PATIENCE);
     }
 
+    /** Gives the game time to redraw the land, but not forever: while it is snowing, there is always something new. */
+    static void waitForQuiet(ClientGameTestContext context) {
+        for (int i = 0; i < 60 && !context.computeOnClient(minecraft -> minecraft.levelRenderer.hasRenderedAllSections()); i++) context.waitTicks(10);
+    }
+
     static void shaders(ClientGameTestContext context, SceneQuality quality) {
         context.runOnClient(minecraft -> ConfigFiles.chooseSceneQuality(quality));
     }
