@@ -5,18 +5,25 @@ import dev.dynamicnature.configuration.SceneQuality;
 import dev.dynamicnature.rendering.ClientNature;
 import dev.dynamicnature.rendering.Hook;
 import dev.dynamicnature.shaders.scene.SceneShaders;
+import dev.dynamicnature.simulation.FastForward;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.nio.file.Path;
 import javax.imageio.ImageIO;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.minecraft.client.InactivityFpsLimit;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.chunk.status.ChunkStatus;
 
 /** What all tests in a real game window need. */
 @SuppressWarnings("UnstableApiUsage")
 final class Stage {
     /** Ticks until the shadow maps are drawn and faded in. */
     private static final int SHADERS_NEED = 45;
+    /** Three minutes. */
+    static final int PATIENCE = 3 * 60 * 20;
 
     private Stage() {}
 
@@ -37,18 +44,40 @@ final class Stage {
             minecraft.options.renderDistance().set(chunks);
             minecraft.options.simulationDistance().set(5);
             minecraft.options.framerateLimit().set(260);
+            // Nobody touches the mouse here. Otherwise the game would slow down to ten pictures per second after a while.
+            minecraft.options.inactivityFpsLimit().set(InactivityFpsLimit.MINIMIZED);
             minecraft.gui.getChat().clearMessages(true);
         });
         context.waitTicks(5);
     }
 
-    /** Lets the server run through some time as fast as it can. Then the client hears what has become of the weather. */
+    /** Lets some time pass for the weather, but not for the player. */
     static void hurry(ClientGameTestContext context, TestServerContext server, int ticks) {
-        server.runCommand("tick sprint " + ticks);
-        context.waitTicks(3);
-        for (int i = 0; i < 5000 && server.computeOnServer(running -> running.tickRateManager().isSprinting()); i++) context.waitTicks(5);
-        server.runCommand("dn reload");
-        context.waitTicks(60);
+        for (int done = 0; done < ticks; done += 100) {
+            server.runOnServer(running -> FastForward.run(running, 100));
+            context.waitTick();
+        }
+        // The client hears of it within a second, and lets the picture follow slowly.
+        context.waitTicks(130);
+    }
+
+    /**
+     * Waits until the land around the camera is there and drawn. The test framework waits for a square of chunks. A server
+     * sends a circle, so with a normal view distance the corners would never come.
+     */
+    static void waitForLand(ClientGameTestContext context, TestSingleplayerContext world) {
+        context.waitFor(minecraft -> {
+            ChunkPos middle = minecraft.player.chunkPosition();
+            int radius = minecraft.options.getEffectiveRenderDistance() - 1;
+            for (int x = -radius; x <= radius; x++) {
+                for (int z = -radius; z <= radius; z++) {
+                    if (x * x + z * z > radius * radius) continue;
+                    if (minecraft.level.getChunkSource().getChunk(middle.x + x, middle.z + z, ChunkStatus.FULL, false) == null) return false;
+                }
+            }
+            return true;
+        }, PATIENCE);
+        world.getClientWorld().waitForChunksRender(false, PATIENCE);
     }
 
     static void shaders(ClientGameTestContext context, SceneQuality quality) {

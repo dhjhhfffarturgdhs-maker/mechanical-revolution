@@ -6,6 +6,7 @@ import dev.dynamicnature.particles.NatureParticles;
 import dev.dynamicnature.particles.VortexParticle;
 import dev.dynamicnature.particles.WeatherParticle;
 import dev.dynamicnature.registry.ModParticles;
+import dev.dynamicnature.shaders.scene.SceneShaders;
 import dev.dynamicnature.tornado.TornadoEntity;
 import dev.dynamicnature.tornado.TornadoField;
 import dev.dynamicnature.tornado.TornadoForces;
@@ -42,7 +43,8 @@ final class TornadoEffects {
             RandomSource random = level.getRandom();
             double share = strength * Maths.smooth(SEEN_FROM, 40.0, distance);
             debris(level, tornado, share, random);
-            if (ClientSettings.get().stormClouds()) wallCloud(tornado, strength, random);
+            // The built-in shaders paint clouds down to the funnel. In front of them a single cloud would look like cardboard.
+            if (ClientSettings.get().stormClouds() && !SceneShaders.drawsClouds()) wallCloud(tornado, strength, random);
         }
         pull(player, tornado);
     }

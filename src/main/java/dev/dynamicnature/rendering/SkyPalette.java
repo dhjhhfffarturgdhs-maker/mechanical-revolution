@@ -16,12 +16,17 @@ public final class SkyPalette {
     private static final int SNOW_AIR = 0xFFE3E8EE;
     private static final int WINTER_SKY = 0xFFB9CBDD;
     private static final int HEAT_AIR = 0xFFE2D6B8;
+    private static final int TORNADO_HORIZON = 0xFF9FA58F;
     private static final double DAYLIGHT_LUMINANCE = 175.0;
 
     private SkyPalette() {}
 
     /** What the weather does to the colours; all values from 0 to 1. */
-    public record Mood(double darkness, double storm, double fog, double snow, double dust, double heat, double tornado) {}
+    public record Mood(double darkness, double storm, double fog, double snow, double dust, double heat, double tornado) {
+        Mood withDarkness(double other) {
+            return new Mood(other, storm, fog, snow, dust, heat, tornado);
+        }
+    }
 
     public static int sky(int color, Mood mood, SeasonBlend season) {
         double light = light(color);
@@ -39,6 +44,8 @@ public final class SkyPalette {
         result = clouded(result, mood, light);
         result = Colors.lerpRgb(0.65 * mood.fog(), result, tint(MIST, light * overcast(mood)));
         result = Colors.lerpRgb(0.60 * mood.snow(), result, tint(SNOW_AIR, light * overcast(mood)));
+        // Behind a tornado the horizon is strangely bright, and the funnel stands dark in front of it.
+        result = Colors.lerpRgb(0.85 * Maths.clamp01(mood.tornado() * 1.6), result, tint(TORNADO_HORIZON, light * 0.85));
         return Colors.lerpRgb(0.85 * mood.dust(), result, tint(SAND, light * 0.85));
     }
 

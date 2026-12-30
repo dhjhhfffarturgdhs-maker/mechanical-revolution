@@ -3,7 +3,7 @@
   "id": "dynamicnature",
   "version": "${version}",
   "name": "Dynamic Nature",
-  "description": "Живі пори року, симуляція погоди, шторми, торнадо, температура тіла та власні шейдери.\nЖивые времена года, симуляция погоды, штормы, торнадо, температура тела и собственные шейдеры.\nLiving seasons, a real weather simulation, storms, tornadoes, body temperature and built-in shaders.",
+  "description": "Живі пори року, симуляція погоди, шторми, торнадо, температура тіла та власні шейдери. / Живые времена года, симуляция погоды, штормы, торнадо, температура тела и собственные шейдеры. / Living seasons, a real weather simulation, storms, tornadoes, body temperature and built-in shaders.",
   "authors": [
     "Dynamic Nature"
   ],

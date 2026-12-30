@@ -15,6 +15,18 @@ record Viewpoint(int x, int y, int z, int yaw, double score) {
         return "tp @a " + (x + 0.5) + " " + y + " " + (z + 0.5) + " " + yaw + " " + pitch;
     }
 
+    /** A place on the ground straight ahead, for commands. */
+    String ahead(double distance) {
+        double angle = Math.toRadians(yaw);
+        return (x - Math.sin(angle) * distance) + " " + y + " " + (z + Math.cos(angle) * distance);
+    }
+
+    /** Stays here and turns to another place. */
+    String lookingAt(double otherX, double otherZ, int pitch) {
+        double angle = Math.toDegrees(Math.atan2(x + 0.5 - otherX, otherZ - z - 0.5));
+        return "tp @a " + (x + 0.5) + " " + y + " " + (z + 0.5) + " " + angle + " " + pitch;
+    }
+
     /** What is known about the land around the start, one number for every square of 4 x 4 blocks. */
     static final class Map {
         private final int startX;
@@ -90,6 +102,7 @@ record Viewpoint(int x, int y, int z, int yaw, double score) {
                     for (int turn = -tolerance; turn <= tolerance; turn += 15) all.add(judge(row, column, yaw + turn));
                 }
             }
+            all.removeIf(one -> one.score < 0.0);
             all.sort((a, b) -> Double.compare(b.score, a.score));
             List<Viewpoint> chosen = new ArrayList<>();
             for (Viewpoint one : all) {

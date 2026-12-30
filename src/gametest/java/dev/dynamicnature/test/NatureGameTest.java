@@ -76,6 +76,10 @@ public class NatureGameTest {
         ServerNature nature = ServerNature.get(level);
         helper.assertTrue(nature != null, "the mod is not active in the overworld");
         BlockPos field = helper.absolutePos(new BlockPos(1, 3, 1));
+        TornadoEntity tornado = ModEntities.TORNADO.create(level, EntitySpawnReason.EVENT);
+        helper.assertTrue(tornado != null, "there is no tornado");
+        Vec3 start = helper.absolutePos(BlockPos.ZERO).getCenter();
+        long[] yearBefore = new long[1];
         helper.startSequence()
                 .thenExecute(() -> commands(helper, nature))
                 .thenExecute(() -> {
@@ -101,8 +105,29 @@ public class NatureGameTest {
                     helper.assertTrue(waits < 60, "in summer wheat waits " + waits + " of 200 times");
                     run(level, "dn weather clear");
                     run(level, "dn season spring 50");
+                    begin(helper, tornado, start);
+                    yearBefore[0] = nature.snapshot().seasonTicks();
+                    run(level, "time add 5d");
+                })
+                // Longer is not possible without players: the tornado would leave the loaded part of the world.
+                .thenIdle(100)
+                .thenExecute(() -> {
+                    double days = (nature.snapshot().seasonTicks() - yearBefore[0]) / 24000.0;
+                    System.out.println("/time add 5d moves the year by " + days + " days, now it is " + nature.snapshot().date());
+                    helper.assertTrue(days >= 5.0 && days < 5.1, "/time add 5d moves the year by " + days + " days");
+                    double way = tornado.position().distanceTo(start);
+                    System.out.println("tornado after 5 seconds: " + tornado.scale() + ", strength " + tornado.strength() + ", moved " + way + " blocks");
+                    helper.assertTrue(tornado.tickCount > 50 && !tornado.isRemoved(), "the tornado does not live: " + tornado.tickCount);
+                    helper.assertTrue(tornado.strength() > 0.0, "the tornado stays weak");
+                    helper.assertTrue(way > 1.0, "the tornado does not move");
+                    tornado.discard();
                 })
                 .thenSucceed();
+    }
+
+    private static void begin(GameTestHelper helper, TornadoEntity tornado, Vec3 start) {
+        tornado.snapTo(start.x, start.y, start.z);
+        helper.assertTrue(helper.getLevel().addFreshEntity(tornado), "the world does not accept the tornado");
     }
 
     private static void commands(GameTestHelper helper, ServerNature nature) {
@@ -169,25 +194,5 @@ public class NatureGameTest {
 
     private static String name(Identifier file, String folder) {
         return file.getPath().substring(folder.length() + 1, file.getPath().length() - ".json".length());
-    }
-
-    /** Lets a tornado live for a few seconds. Longer is not possible without players: it would leave the loaded world. */
-    @GameTest(maxTicks = 300)
-    public void aTornadoBecomesStrongAndMoves(GameTestHelper helper) {
-        ServerLevel level = helper.getLevel();
-        TornadoEntity tornado = ModEntities.TORNADO.create(level, EntitySpawnReason.EVENT);
-        helper.assertTrue(tornado != null, "there is no tornado");
-        Vec3 start = helper.absolutePos(BlockPos.ZERO).getCenter();
-        tornado.snapTo(start.x, start.y, start.z);
-        level.addFreshEntity(tornado);
-        helper.runAfterDelay(100, () -> {
-            double way = tornado.position().distanceTo(start);
-            System.out.println("tornado after 5 seconds: " + tornado.scale() + ", strength " + tornado.strength() + ", moved " + way + " blocks, removed: " + tornado.isRemoved());
-            helper.assertTrue(tornado.tickCount > 50, "the tornado does not live: " + tornado.tickCount);
-            helper.assertTrue(tornado.strength() > 0.0, "the tornado stays weak");
-            helper.assertTrue(way > 1.0, "the tornado does not move");
-            tornado.discard();
-            helper.succeed();
-        });
     }
 }

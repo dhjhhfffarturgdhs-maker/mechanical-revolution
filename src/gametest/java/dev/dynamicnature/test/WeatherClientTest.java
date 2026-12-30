@@ -19,9 +19,6 @@ import net.minecraft.world.item.ItemStack;
 /** Plays on an empty meadow: every weather, a tornado, freezing, clothes, keys and the other dimensions. */
 @SuppressWarnings("UnstableApiUsage")
 public class WeatherClientTest implements FabricClientGameTest {
-    /** The client runs faster than the server here, so waiting for the server takes very many ticks. */
-    private static final int PATIENCE = 20 * 3600;
-
     @Override
     public void runTest(ClientGameTestContext context) {
         Stage.small(context);
@@ -122,7 +119,7 @@ public class WeatherClientTest implements FabricClientGameTest {
             return tornado.map(one -> new double[] {one.getX(), one.getZ()}).orElse(new double[] {60, 0});
         });
         // Always from the same distance, wherever it has gone.
-        server.runCommand("tp @a " + (place[0] - 55) + " -60 " + place[1] + " -90 -14");
+        server.runCommand("tp @a " + (place[0] - 65) + " -60 " + place[1] + " -90 -16");
         context.waitTicks(20);
         Stage.compare(context, "tornado", SceneQuality.LOW);
         int seen = context.computeOnClient(minecraft -> {
@@ -146,15 +143,15 @@ public class WeatherClientTest implements FabricClientGameTest {
         server.runCommand("gamemode spectator @a");
         for (String dimension : new String[] {"the_nether", "the_end"}) {
             server.runCommand("execute in minecraft:" + dimension + " run tp @a 0 80 0 0 20");
-            context.waitFor(minecraft -> minecraft.level != null && minecraft.level.dimension().identifier().getPath().equals(dimension), PATIENCE);
-            world.getClientWorld().waitForChunksRender(PATIENCE);
+            context.waitFor(minecraft -> minecraft.level != null && minecraft.level.dimension().identifier().getPath().equals(dimension), Stage.PATIENCE);
+            Stage.waitForLand(context, world);
             context.waitTicks(20);
             Stage.check(!context.computeOnClient(minecraft -> ClientNature.get().isActive()), "there is weather in " + dimension);
             Stage.compare(context, dimension, SceneQuality.LOW);
             Stage.shaders(context, SceneQuality.OFF);
         }
         server.runCommand("execute in minecraft:overworld run tp @a 0.5 -60 0.5 0 0");
-        context.waitFor(minecraft -> minecraft.level != null && minecraft.level.dimension().identifier().getPath().equals("overworld"), PATIENCE);
+        context.waitFor(minecraft -> minecraft.level != null && minecraft.level.dimension().identifier().getPath().equals("overworld"), Stage.PATIENCE);
         context.waitTicks(20);
         Stage.check(context.computeOnClient(minecraft -> ClientNature.get().isActive()), "after coming back there is no weather any more");
     }

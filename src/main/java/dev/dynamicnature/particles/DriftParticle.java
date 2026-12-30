@@ -3,6 +3,7 @@ package dev.dynamicnature.particles;
 import dev.dynamicnature.rendering.ClientNature;
 import dev.dynamicnature.rendering.LocalWeather;
 import dev.dynamicnature.rendering.LocalWeather.Value;
+import dev.dynamicnature.shaders.scene.SceneShaders;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.ParticleRenderType;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
@@ -11,10 +12,12 @@ import org.jetbrains.annotations.Nullable;
 
 /** Everything that is simply carried by the wind: dust, blown snow, mist and storm clouds. */
 public final class DriftParticle extends WeatherParticle {
-    /** Share of the wind speed the particle reaches. Clouds are slow, dust is fast. */
     /** From this size on (half the width in blocks) a particle belongs to the group of large particles. */
     private static final float LARGE = 6.0F;
+    /** Ticks a cloud has left when the built-in shaders begin to paint the sky. */
+    private static final int LEAVING = 25;
 
+    /** Share of the wind speed the particle reaches. Clouds are slow, dust is fast. */
     private final double drift;
     private final double lift;
     private final float spin;
@@ -84,6 +87,7 @@ public final class DriftParticle extends WeatherParticle {
     @Override
     public void tick() {
         oRoll = roll;
+        if (quadSize > LARGE && SceneShaders.drawsClouds()) age = Math.max(age, lifetime - LEAVING);
         super.tick();
         if (center != null && !center.isRemoved()) {
             orbit(center);

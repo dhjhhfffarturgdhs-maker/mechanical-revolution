@@ -20,12 +20,23 @@ class SeasonClockTest {
     }
 
     @Test
-    void commandsThatChangeTheTimeDoNotChangeTheSeason() {
+    void addedDaysMoveTheYear() {
+        SeasonClock clock = new SeasonClock(SeasonCalendar.DEFAULT, 0);
+        clock.follow(1_000, true);
+        // "/time add 5d", and the usual second until the clock looks again.
+        clock.follow(1_020 + 5 * DAY, true);
+        assertEquals(5 * DAY + 20, clock.ticks());
+    }
+
+    @Test
+    void goingBackInTimeDoesNotChangeTheSeason() {
         SeasonClock clock = new SeasonClock(SeasonCalendar.DEFAULT, 5 * DAY);
         clock.follow(100_000, true);
+        // "/time set day" jumps back to the first morning of the world.
         clock.follow(1_000, true);
-        clock.follow(50 * DAY, true);
         assertEquals(5 * DAY, clock.ticks());
+        clock.follow(1_020, true);
+        assertEquals(5 * DAY + 20, clock.ticks());
     }
 
     @Test

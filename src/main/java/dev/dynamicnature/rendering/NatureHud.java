@@ -68,10 +68,13 @@ public final class NatureHud {
         Minecraft minecraft = Minecraft.getInstance();
         ClientNature nature = ClientNature.get();
         if (minecraft.options.hideGui || minecraft.player == null || !nature.isActive()) return;
-        if (alertTicks > 0) renderAlert(graphics, minecraft, delta);
         ClientSettings settings = ClientSettings.get();
-        if (!settings.hud() || hidden) return;
+        int bottom = settings.hud() && !hidden ? drawPanel(graphics, minecraft, nature, settings) : 0;
+        if (alertTicks > 0) renderAlert(graphics, minecraft, delta, Math.max(34, bottom + 14));
+    }
 
+    /** @return the lower edge if the panel is at the top of the screen, otherwise 0 */
+    private static int drawPanel(GuiGraphics graphics, Minecraft minecraft, ClientNature nature, ClientSettings settings) {
         Font font = minecraft.font;
         ClimateReading climate = nature.climate();
         WeatherSample sample = nature.sample();
@@ -120,6 +123,7 @@ public final class NatureHud {
             icon(graphics, "season/" + date.season().id(), x, y - 1, 0xFFFFFFFF);
             graphics.drawString(font, day, textX, y, SOFT_TEXT);
         }
+        return settings.hudCorner().bottom() ? 0 : top + height + PADDING * 2;
     }
 
     private static String temperature(double celsius, ClientSettings settings) {
@@ -158,7 +162,7 @@ public final class NatureHud {
         graphics.blitSprite(RenderPipelines.GUI_TEXTURED, DynamicNature.id("hud/" + name), x, y, ICON, ICON, color);
     }
 
-    private static void renderAlert(GuiGraphics graphics, Minecraft minecraft, DeltaTracker delta) {
+    private static void renderAlert(GuiGraphics graphics, Minecraft minecraft, DeltaTracker delta, int y) {
         float left = alertTicks - delta.getGameTimeDeltaPartialTick(false);
         double fade = Maths.clamp01(left / 20.0) * Maths.clamp01((ALERT_TICKS - left) / 8.0);
         int alpha = (int) (fade * 255.0);
@@ -166,7 +170,6 @@ public final class NatureHud {
         Component text = Messages.text("warning", Messages.weather(alertType));
         int width = minecraft.font.width(text);
         int center = graphics.guiWidth() / 2;
-        int y = 34;
         graphics.fill(center - width / 2 - 10, y - 6, center + width / 2 + 10, y + 14, (int) (fade * 150.0) << 24 | 0x2A0E0A);
         graphics.fill(center - width / 2 - 10, y + 13, center + width / 2 + 10, y + 14, alpha << 24 | 0xE0603A);
         graphics.drawCenteredString(minecraft.font, text, center, y, alpha << 24 | 0xFFD9A0);

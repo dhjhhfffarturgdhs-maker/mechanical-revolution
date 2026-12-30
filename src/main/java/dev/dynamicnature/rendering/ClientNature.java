@@ -91,17 +91,19 @@ public final class ClientNature implements NatureView {
         }
         weather.tick();
 
-        // Minecraft's own sky, light and rain follow these two values, and shader packs read them too.
-        level.setRainLevel((float) weather.precipitation());
+        // Minecraft hides sun, moon and stars after these two values, and shader packs read them too.
+        level.setRainLevel((float) weather.gloom());
         level.setThunderLevel((float) weather.get(Value.THUNDER));
     }
 
     private void look(ClientLevel level, BlockPos pos) {
         sample = weatherAt(level, pos);
-        weather.aim(Value.RAIN, sample.rain());
+        // A tornado hangs below the part of the storm where hardly any rain falls. That is why it can be seen from far away.
+        double dry = 1.0 - 0.65 * weather.get(Value.TORNADO);
+        weather.aim(Value.RAIN, sample.rain() * dry);
         weather.aim(Value.SNOW, sample.snow());
         weather.aim(Value.THUNDER, sample.thunder());
-        weather.aim(Value.FOG, sample.fog());
+        weather.aim(Value.FOG, sample.fog() * dry);
         weather.aim(Value.DARKNESS, sample.darkness());
         weather.aim(Value.DUST, sample.dust());
         weather.aim(Value.STORM, sample.storm());

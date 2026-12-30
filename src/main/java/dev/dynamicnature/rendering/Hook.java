@@ -11,13 +11,17 @@ import java.util.List;
  * this list makes it possible to say in the log which one is missing.</p>
  */
 public enum Hook {
-    SKY, FOG, CAMERA, SHADERS;
+    SKY, DAYLIGHT, FOG, CAMERA, SHADERS;
 
     private volatile boolean used;
 
     /** Called by the mixins every time they run. */
     public void use() {
         used = true;
+    }
+
+    boolean isUsed() {
+        return used;
     }
 
     public static List<Hook> missing() {

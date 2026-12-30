@@ -48,10 +48,10 @@ public final class PrecipitationRenderer extends WeatherEffectRenderer {
             super.extractRenderState(level, ticks, partialTick, camera, state);
             return;
         }
-        state.intensity = level.getRainLevel(partialTick);
+        LocalWeather weather = nature.weather();
+        state.intensity = (float) weather.precipitation(partialTick);
         if (state.intensity <= 0.0F) return;
 
-        LocalWeather weather = nature.weather();
         state.radius = Minecraft.getInstance().options.weatherRadius().get();
         lean(level, weather, partialTick);
 
@@ -115,11 +115,12 @@ public final class PrecipitationRenderer extends WeatherEffectRenderer {
         }
     }
 
-    /** Vanilla makes the drops on the ground and the sound of rain here. Both are wrong while it is snowing. */
+    /** Vanilla makes the drops on the ground and the sound of rain here. Both are wrong in snow and below a dry storm cloud. */
     @Override
     public void tickRainParticles(ClientLevel level, Camera camera, int ticks, ParticleStatus status, int radius) {
         ClientNature nature = ClientNature.get();
-        if (nature.isActive() && nature.weather().get(Value.SNOW) > nature.weather().get(Value.RAIN)) return;
+        double rain = nature.weather().get(Value.RAIN);
+        if (nature.isActive() && (rain < 0.05 || nature.weather().get(Value.SNOW) > rain)) return;
         super.tickRainParticles(level, camera, ticks, status, radius);
     }
 

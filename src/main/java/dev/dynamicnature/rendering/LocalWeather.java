@@ -69,7 +69,16 @@ public final class LocalWeather {
 
     /** Rain and snow together. */
     public double precipitation() {
-        return Maths.clamp01(get(Value.RAIN) + get(Value.SNOW));
+        return precipitation(1.0F);
+    }
+
+    public double precipitation(float partialTick) {
+        return Maths.clamp01(get(Value.RAIN, partialTick) + get(Value.SNOW, partialTick));
+    }
+
+    /** How much the clouds hide the sun, no matter whether something falls out of them. */
+    double gloom() {
+        return Math.max(precipitation(), Maths.smooth(0.30, 0.80, get(Value.DARKNESS)));
     }
 
     /** Wind in metres (blocks) per second. */

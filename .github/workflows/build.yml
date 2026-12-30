@@ -66,10 +66,12 @@ jobs:
         include:
           - name: window
             tests: Menu,Weather,Server
-          - name: scenery
-            tests: Scenery
+          - name: seasons
+            tests: Seasons
+          - name: storms
+            tests: Storms
     name: ${{ matrix.name }}
-    timeout-minutes: 60
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v5

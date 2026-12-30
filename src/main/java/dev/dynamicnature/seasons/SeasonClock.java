@@ -3,13 +3,11 @@ package dev.dynamicnature.seasons;
 /**
  * Counts the ticks of the year.
  *
- * <p>The clock follows the time of day of the world, so that sleeping through the night also moves the calendar by that
- * night. It deliberately does not read the season from the time of day directly: {@code /time set day} jumps back to
- * day zero, and that must not throw the world back into spring.</p>
+ * <p>The clock follows the time of day of the world, so sleeping through a night moves the calendar by that night, and
+ * {@code /time add 5d} moves it by five days. It deliberately does not read the season from the time of day directly:
+ * {@code /time set day} jumps back to the first day, and that must not throw the world back into spring.</p>
  */
 public final class SeasonClock {
-    /** Larger jumps are commands, not sleeping, and are ignored. */
-    private static final long LONGEST_NIGHT = SeasonCalendar.TICKS_PER_DAY;
     private static final long UNKNOWN = Long.MIN_VALUE;
 
     private SeasonCalendar calendar;
@@ -31,7 +29,7 @@ public final class SeasonClock {
     public void follow(long dayTime, boolean running) {
         if (running && lastDayTime != UNKNOWN) {
             long passed = dayTime - lastDayTime;
-            if (passed > 0L && passed <= LONGEST_NIGHT) advance(passed);
+            if (passed > 0L) advance(passed);
         }
         lastDayTime = dayTime;
     }

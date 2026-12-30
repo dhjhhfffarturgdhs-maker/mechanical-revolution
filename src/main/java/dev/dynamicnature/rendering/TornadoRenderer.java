@@ -144,10 +144,10 @@ public final class TornadoRenderer extends EntityRenderer<TornadoEntity, Tornado
                 + 0.45 * Math.sin(state.time * 0.057 + level * 5.3 + offset * 2.0));
     }
 
-    /** Brown with dust near the ground, grey like the clouds above. The ends fade out softly. */
+    /** Brown with dust near the ground, dark grey like the clouds above. The ends fade out softly. */
     private static int color(State state, Skin skin, double level, double lowest) {
-        int body = Colors.lerpRgb(Maths.smooth(0.0, 0.30, level), 0xFF6E6052, 0xFF6B7076);
-        body = Colors.lerpRgb(Maths.smooth(0.55, 1.0, level), body, 0xFF4C5157);
+        int body = Colors.lerpRgb(Maths.smooth(0.0, 0.30, level), 0xFF66584A, 0xFF555A5F);
+        body = Colors.lerpRgb(Maths.smooth(0.55, 1.0, level), body, 0xFF3C4146);
         double foot = lowest > 0.01 ? Maths.smooth(lowest, lowest + 0.12, level) : 1.0;
         double top = Maths.smooth(1.0, 0.82, level);
         double alpha = 255.0 * skin.opacity * foot * Maths.lerp(top, 0.25, 1.0) * Maths.smooth(0.0, 0.35, state.strength);

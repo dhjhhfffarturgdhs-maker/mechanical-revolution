@@ -38,7 +38,7 @@ public enum WeatherType {
             .moisture(-0.30).pressure(1034).minutes(6, 13).extreme()),
     HEAT_WAVE(calm().wind(0, 4).fog(0.05).temperature(12)
             .moisture(-0.35).pressure(1028).minutes(8, 16).extreme()),
-    TORNADO(calm().precipitation(0.75).thunder(0.85).wind(20, 32).fog(0.25).darkness(0.90).temperature(-6)
+    TORNADO(calm().precipitation(0.75).thunder(0.85).wind(20, 32).fog(0.12).darkness(0.90).temperature(-6)
             .moisture(0.20).pressure(972).minutes(3, 6).extreme()),
     SUPERSTORM(calm().precipitation(1.00).thunder(1.00).wind(26, 40).fog(0.50).darkness(1.00).temperature(-8)
             .moisture(0.30).pressure(966).minutes(4, 8).extreme());
