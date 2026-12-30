@@ -1,0 +1,64 @@
+{
+  "ambient.wind": {
+    "subtitle": "subtitles.dynamicnature.wind",
+    "sounds": [
+      {
+        "name": "dynamicnature:ambient/wind"
+      }
+    ]
+  },
+  "ambient.storm_wind": {
+    "subtitle": "subtitles.dynamicnature.storm_wind",
+    "sounds": [
+      {
+        "name": "dynamicnature:ambient/storm_wind"
+      }
+    ]
+  },
+  "ambient.heavy_rain": {
+    "subtitle": "subtitles.dynamicnature.heavy_rain",
+    "sounds": [
+      {
+        "name": "dynamicnature:ambient/heavy_rain"
+      }
+    ]
+  },
+  "ambient.blizzard": {
+    "subtitle": "subtitles.dynamicnature.blizzard",
+    "sounds": [
+      {
+        "name": "dynamicnature:ambient/blizzard"
+      }
+    ]
+  },
+  "ambient.summer_insects": {
+    "subtitle": "subtitles.dynamicnature.insects",
+    "sounds": [
+      {
+        "name": "dynamicnature:ambient/summer_insects"
+      }
+    ]
+  },
+  "tornado.roar": {
+    "subtitle": "subtitles.dynamicnature.tornado",
+    "sounds": [
+      {
+        "name": "dynamicnature:tornado/roar"
+      }
+    ]
+  },
+  "ambient.distant_thunder": {
+    "subtitle": "subtitles.dynamicnature.distant_thunder",
+    "sounds": [
+      {
+        "name": "dynamicnature:ambient/distant_thunder_1"
+      },
+      {
+        "name": "dynamicnature:ambient/distant_thunder_2"
+      },
+      {
+        "name": "dynamicnature:ambient/distant_thunder_3"
+      }
+    ]
+  }
+}

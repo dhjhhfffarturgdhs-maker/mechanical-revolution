@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "dynamicnature",
+  "version": "${version}",
+  "name": "Dynamic Nature",
+  "description": "Живі пори року, симуляція погоди, шторми, торнадо, температура тіла та власні шейдери.\nЖивые времена года, симуляция погоды, штормы, торнадо, температура тела и собственные шейдеры.\nLiving seasons, a real weather simulation, storms, tornadoes, body temperature and built-in shaders.",
+  "authors": [
+    "Dynamic Nature"
+  ],
+  "license": "MIT",
+  "icon": "assets/dynamicnature/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "dev.dynamicnature.DynamicNature"
+    ],
+    "client": [
+      "dev.dynamicnature.DynamicNatureClient"
+    ]
+  },
+  "mixins": [
+    "dynamicnature.mixins.json"
+  ],
+  "accessWidener": "dynamicnature.accesswidener",
+  "depends": {
+    "fabricloader": ">=0.19.2",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}

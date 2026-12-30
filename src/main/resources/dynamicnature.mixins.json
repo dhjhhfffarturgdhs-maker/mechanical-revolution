@@ -1,0 +1,20 @@
+{
+  "required": false,
+  "minVersion": "0.8.5",
+  "package": "dev.dynamicnature.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "BlockStateMixin",
+    "ItemStackMixin",
+    "LevelMixin"
+  ],
+  "client": [
+    "client.CameraMixin",
+    "client.ClientLevelMixin",
+    "client.FogRendererMixin",
+    "client.LevelRendererMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

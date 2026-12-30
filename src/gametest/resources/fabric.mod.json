@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "dynamicnature_test",
+  "version": "1.0.0",
+  "name": "Dynamic Nature tests",
+  "environment": "*",
+  "entrypoints": {
+    "fabric-gametest": [
+      "dev.dynamicnature.test.NatureGameTest"
+    ],
+    "fabric-client-gametest": [
+      "dev.dynamicnature.test.MenuClientTest",
+      "dev.dynamicnature.test.WeatherClientTest",
+      "dev.dynamicnature.test.ServerClientTest",
+      "dev.dynamicnature.test.SceneryClientTest"
+    ]
+  },
+  "depends": {
+    "dynamicnature": "*"
+  }
+}

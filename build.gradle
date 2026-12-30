@@ -1,0 +1,125 @@
+plugins {
+    id 'net.fabricmc.fabric-loom-remap' version "${loom_version}"
+}
+
+base.archivesName = "dynamicnature-fabric-${minecraft_version}"
+
+loom {
+    // Opens a few closed doors in Minecraft. Each of them is explained in the file.
+    accessWidenerPath = file('src/main/resources/dynamicnature.accesswidener')
+
+    mods {
+        'dynamicnature' {
+            sourceSet sourceSets.main
+        }
+    }
+}
+
+fabricApi {
+    // Tests that run inside the real game: on a server, and in a window that takes pictures.
+    configureTests {
+        createSourceSet = true
+        modId = 'dynamicnature_test'
+        enableGameTests = true
+        enableClientGameTests = true
+        // One of them starts a server of its own. That is only allowed after agreeing to https://aka.ms/MinecraftEULA
+        eula = providers.gradleProperty('minecraft_eula').map { it == 'true' }.orElse(false)
+    }
+}
+
+// Otherwise the server waits for each picture before it loads chunks, and then has no time left for them if the pictures are
+// drawn slowly, as on a computer without a graphics card. Worlds would never open.
+def withoutWaiting = '-Dfabric.client.gametest.disableNetworkSynchronizer=true'
+
+loom.runs.named('clientGameTest') {
+    vmArg withoutWaiting
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${minecraft_version}"
+    mappings loom.officialMojangMappings()
+    modImplementation "net.fabricmc:fabric-loader:${loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
+
+    // For the test of the finished file.
+    productionRuntimeMods "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
+    productionRuntimeMods(fabricApi.module('fabric-client-gametest-api-v1', fabric_api_version)) {
+        transitive = false
+    }
+
+    // For the unit tests, which run without Minecraft.
+    testImplementation platform("org.junit:junit-bom:${junit_version}")
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+processResources {
+    def modVersion = project.version
+    inputs.property 'version', modVersion
+    filteringCharset = 'UTF-8'
+
+    filesMatching('fabric.mod.json') {
+        expand 'version': modVersion
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 21
+    options.encoding = 'UTF-8'
+    // Show all mistakes at once and not only the first hundred.
+    options.compilerArgs += ['-Xmaxerrs', '5000']
+}
+
+java {
+    // The game itself runs with Java 21, so the mod is compiled and tested with it. Only Loom needs a newer one.
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+jar {
+    from('LICENSE')
+}
+
+tasks.register('gametestJar', Jar) {
+    from sourceSets.gametest.output
+    filteringCharset = 'UTF-8'
+
+    filesMatching('fabric.mod.json') {
+        // Only the tests in the window take part. In the game that players have, Java cannot read the annotation of the others.
+        filter { line -> line.replace('"fabric-gametest"', '"fabric-gametest-for-developers"') }
+    }
+
+    archiveClassifier = 'gametest'
+    destinationDirectory = layout.buildDirectory.dir('devlibs')
+}
+
+tasks.register('remapGametestJar', net.fabricmc.loom.task.RemapJarTask) {
+    dependsOn gametestJar
+    inputFile = gametestJar.archiveFile
+    archiveClassifier = 'gametest'
+    addNestedDependencies = false
+    classpath.from(sourceSets.gametest.compileClasspath)
+    // Players do not need it, so it stays away from the finished file.
+    destinationDirectory = layout.buildDirectory.dir('gametest')
+}
+
+tasks.register('runFinishedMod', net.fabricmc.loom.task.prod.ClientProductionRunTask) {
+    group = 'verification'
+    description = 'Runs the tests in the game window with the finished file in the same game that players have.'
+    mods.from remapGametestJar
+    runDir = layout.buildDirectory.dir('run/finishedMod')
+    jvmArgs.addAll(['-Dfabric.client.gametest', withoutWaiting])
+    useXVFB = false
+    javaLauncher = javaToolchains.launcherFor {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+test {
+    useJUnitPlatform()
+    testLogging {
+        events 'failed', 'skipped'
+        exceptionFormat = 'full'
+    }
+}

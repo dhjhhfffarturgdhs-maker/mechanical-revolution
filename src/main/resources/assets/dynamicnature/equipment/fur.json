@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "dynamicnature:fur"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "dynamicnature:fur"
+      }
+    ]
+  }
+}

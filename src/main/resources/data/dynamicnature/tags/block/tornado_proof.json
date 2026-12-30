@@ -1,0 +1,11 @@
+{
+  "values": [
+    "#minecraft:wither_immune",
+    "#minecraft:dragon_immune",
+    "minecraft:obsidian",
+    "minecraft:crying_obsidian",
+    "minecraft:respawn_anchor",
+    "minecraft:enchanting_table",
+    "minecraft:beacon"
+  ]
+}
