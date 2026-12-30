@@ -19,7 +19,7 @@ public final class SeasonPalette {
     private static final int SNOW = 0xFFECF1F5;
 
     /** Autumn leaves from early to late: yellow, orange, red, brown. */
-    private static final int[] AUTUMN = {0xFFE3B93B, 0xFFDE8E2C, 0xFFC4502A, 0xFF9A5B2F};
+    private static final int[] AUTUMN = {0xFFFFD23C, 0xFFFF9A2E, 0xFFE8502A, 0xFFB86A32};
 
     private SeasonPalette() {}
 

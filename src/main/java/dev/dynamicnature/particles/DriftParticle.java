@@ -16,14 +16,16 @@ import org.jetbrains.annotations.Nullable;
 public final class DriftParticle extends WeatherParticle {
     /** Block light and sky light at their brightest. */
     private static final int FULL_LIGHT = 0xF000F0;
-    /** Ticks a cloud has left when shaders begin to paint the sky. */
-    private static final int LEAVING = 25;
+    /** Ticks a cloud has left when shaders begin to paint the sky, or when the storm is over. */
+    private static final int LEAVING = 40;
+    private static final double FAIR_WEATHER = 0.30;
 
     /** Share of the wind speed the particle reaches. Clouds are slow, dust is fast. */
     private final double drift;
     private final double lift;
     private final float spin;
     private boolean cloud;
+    private @Nullable SingleQuadParticle.Layer layer;
     private @Nullable Entity center;
     private double turn;
 
@@ -40,6 +42,7 @@ public final class DriftParticle extends WeatherParticle {
     static DriftParticle dust(ClientLevel level, double x, double y, double z, TextureAtlasSprite sprite) {
         DriftParticle particle = new DriftParticle(level, x, y, z, sprite, 0.75, 0.004, 0.10F);
         particle.size(0.5 + particle.random.nextFloat() * 1.1).lasting(26 + particle.random.nextInt(24)).opacity(0.35).fading(6, 14);
+        particle.layer = SoftLayers.MIST;
         return particle;
     }
 
@@ -51,7 +54,8 @@ public final class DriftParticle extends WeatherParticle {
 
     static DriftParticle mist(ClientLevel level, double x, double y, double z, TextureAtlasSprite sprite) {
         DriftParticle particle = new DriftParticle(level, x, y, z, sprite, 0.45, 0.003, 0.01F);
-        particle.size(2.5 + particle.random.nextFloat() * 3.0).lasting(60 + particle.random.nextInt(50)).opacity(0.12).fading(20, 30);
+        particle.size(2.5 + particle.random.nextFloat() * 3.0).lasting(60 + particle.random.nextInt(50)).opacity(0.14).fading(20, 30);
+        particle.layer = SoftLayers.MIST;
         return particle;
     }
 
@@ -59,6 +63,7 @@ public final class DriftParticle extends WeatherParticle {
         DriftParticle particle = new DriftParticle(level, x, y, z, sprite, 0.30, 0.0, 0.002F);
         particle.size(30.0 + particle.random.nextFloat() * 26.0).lasting(360 + particle.random.nextInt(240)).opacity(0.62).fading(90, 110);
         particle.cloud = true;
+        particle.layer = SoftLayers.STORM_CLOUD;
         return particle;
     }
 
@@ -91,7 +96,7 @@ public final class DriftParticle extends WeatherParticle {
     @Override
     public SingleQuadParticle.Layer getLayer() {
         // Shader packs of other mods only know the ways of drawing that Minecraft has itself.
-        return cloud && !ShaderSupport.isShaderPackActive() ? LargeParticleGroup.LAYER : super.getLayer();
+        return layer != null && !ShaderSupport.isShaderPackActive() ? layer : super.getLayer();
     }
 
     /** Clouds already have the colour of the sky around them, which knows whether it is day or night. */
@@ -100,10 +105,15 @@ public final class DriftParticle extends WeatherParticle {
         return cloud ? FULL_LIGHT : super.getLightColor(partialTick);
     }
 
+    private static boolean isOutOfPlace() {
+        return SceneShaders.drawsClouds() || ShaderSupport.useCompatibleEffects()
+                || ClientNature.get().weather().get(Value.DARKNESS) < FAIR_WEATHER;
+    }
+
     @Override
     public void tick() {
         oRoll = roll;
-        if (cloud && (SceneShaders.drawsClouds() || ShaderSupport.useCompatibleEffects())) age = Math.max(age, lifetime - LEAVING);
+        if (cloud && isOutOfPlace()) age = Math.max(age, lifetime - LEAVING);
         super.tick();
         if (center != null && !center.isRemoved()) {
             orbit(center);

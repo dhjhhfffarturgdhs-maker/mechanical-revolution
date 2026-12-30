@@ -38,8 +38,8 @@ import org.slf4j.Logger;
 /**
  * The shaders that belong to this mod. They need no other mod.
  *
- * <p>Minecraft first draws its picture as always. Before the hand and the menus are drawn on top, a mixin calls
- * this class. It sends the finished picture through several small programs, one after the other:</p>
+ * <p>Minecraft first draws its picture as always. Before rain, the hand and the menus are drawn on top, a mixin calls
+ * this class. It sends the picture through several small programs, one after the other:</p>
  * <ol>
  *   <li>{@code shadow}: the world as the sun sees it, for the shadows</li>
  *   <li>{@code air}: mist, light shafts and dark corners, on a smaller picture</li>
@@ -136,8 +136,8 @@ public final class SceneShaders {
     }
 
     /**
-     * Called by a mixin in every frame, after Minecraft has planned all steps of its own picture and before it draws them.
-     * Adds one more step at the end of the plan, and tells which pictures that step needs.
+     * Called by a mixin in every frame, while Minecraft plans the steps of its own picture and before it draws them.
+     * Adds one more step to the plan, and tells which pictures that step needs.
      */
     public static void addTo(FrameGraphBuilder frame, LevelTargetBundle bundle, LevelRenderState state, DeltaTracker delta) {
         Hook.SHADERS.use();

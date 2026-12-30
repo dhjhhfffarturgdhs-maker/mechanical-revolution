@@ -1,18 +1,23 @@
 package dev.dynamicnature.rendering;
 
+import com.mojang.blaze3d.pipeline.BlendFunction;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.dynamicnature.DynamicNature;
+import dev.dynamicnature.shaders.ShaderSupport;
 import dev.dynamicnature.shaders.scene.SceneShaders;
 import dev.dynamicnature.tornado.TornadoEntity;
 import dev.dynamicnature.tornado.TornadoField;
 import dev.dynamicnature.util.Colors;
 import dev.dynamicnature.util.Maths;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.CameraRenderState;
@@ -30,7 +35,22 @@ import net.minecraft.world.phys.AABB;
  */
 public final class TornadoRenderer extends EntityRenderer<TornadoEntity, TornadoRenderer.State> {
     private static final Identifier TEXTURE = DynamicNature.id("textures/entity/tornado.png");
-    private static final RenderType RENDER_TYPE = RenderTypes.entityTranslucent(TEXTURE);
+    /** Like Minecraft's own way of drawing transparent creatures, only with less fog. */
+    private static final RenderType FUNNEL = RenderType.create("dynamicnature_funnel",
+            RenderSetup.builder(RenderPipelines.register(RenderPipeline.builder(RenderPipelines.ENTITY_SNIPPET)
+                            .withLocation(DynamicNature.id("pipeline/funnel"))
+                            .withFragmentShader(DynamicNature.id("core/funnel"))
+                            .withSampler("Sampler1")
+                            .withBlend(BlendFunction.TRANSLUCENT)
+                            .withCull(false)
+                            .build()))
+                    .withTexture("Sampler0", TEXTURE)
+                    .useLightmap()
+                    .useOverlay()
+                    .sortOnUpload()
+                    .createRenderSetup());
+    /** Shader packs of other mods only know the ways of drawing that Minecraft has itself. */
+    private static final RenderType FUNNEL_FOR_SHADER_PACKS = RenderTypes.entityTranslucent(TEXTURE);
 
     /** The visible funnel is narrower than the ring of the strongest wind, most of all at the ground. */
     private static final double WIDTH_AT_GROUND = 0.42;
@@ -104,9 +124,10 @@ public final class TornadoRenderer extends EntityRenderer<TornadoEntity, Tornado
         int segments = far ? 12 : 24;
         int rings = far ? 12 : 26;
         int skins = far ? 2 : SKINS.length;
+        RenderType type = ShaderSupport.isShaderPackActive() ? FUNNEL_FOR_SHADER_PACKS : FUNNEL;
         for (int i = 0; i < skins; i++) {
             Skin skin = SKINS[i];
-            collector.submitCustomGeometry(poseStack, RENDER_TYPE, (pose, vertices) -> drawSkin(state, skin, segments, rings, pose, vertices));
+            collector.submitCustomGeometry(poseStack, type, (pose, vertices) -> drawSkin(state, skin, segments, rings, pose, vertices));
         }
     }
 
@@ -161,10 +182,13 @@ public final class TornadoRenderer extends EntityRenderer<TornadoEntity, Tornado
                 + 0.45 * Math.sin(state.time * 0.057 + level * 5.3 + offset * 2.0));
     }
 
-    /** Brown with dust near the ground, dark grey like the clouds above. The ends fade out softly. */
+    /**
+     * Brown with dust near the ground, where it stands in front of the bright horizon, and pale above, where the clouds
+     * behind it are dark. The ends fade out softly.
+     */
     private static int color(State state, Skin skin, double level, double lowest) {
-        int body = Colors.lerpRgb(Maths.smooth(0.0, 0.30, level), 0xFF66584A, 0xFF555A5F);
-        body = Colors.lerpRgb(Maths.smooth(0.55, 1.0, level), body, 0xFF3C4146);
+        int body = Colors.lerpRgb(Maths.smooth(0.0, 0.45, level), 0xFF4E4236, 0xFF6C6D6B);
+        body = Colors.lerpRgb(Maths.smooth(0.40, 1.0, level), body, 0xFF8E9294);
         double foot = lowest > 0.01 ? Maths.smooth(lowest, lowest + 0.12, level) : 1.0;
         double top = state.softTop ? Maths.smooth(1.0, 0.74, level) : 1.0;
         double alpha = 255.0 * skin.opacity * foot * top * Maths.smooth(0.0, 0.35, state.strength);

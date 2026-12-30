@@ -31,7 +31,7 @@ import net.minecraft.world.phys.Vec3;
  */
 final class AmbientEffects {
     private static final double CLOUD_RADIUS = 120.0;
-    private static final double CLOUD_HEIGHT = 58.0;
+    private static final double CLOUD_HEIGHT = 68.0;
 
     private AmbientEffects() {}
 
@@ -89,7 +89,8 @@ final class AmbientEffects {
         double speed = weather.windSpeed();
         double strength = Maths.smooth(9.0, 26.0, speed);
         double dust = weather.get(Value.DUST);
-        if (strength <= 0.0 && dust <= 0.05) return;
+        boolean wet = weather.get(Value.RAIN) > 0.1;
+        if (wet || strength <= 0.0 && dust <= 0.05) return;
 
         int radius = Math.min(26, ClientSettings.get().effectDistance());
         // Particles start on the side the wind comes from, so that they fly past the camera.
@@ -108,7 +109,7 @@ final class AmbientEffects {
             if (snowy) {
                 WeatherParticle snow = NatureParticles.spawn(ModParticles.SNOW_DRIFT, x, above.getY() + 0.2 + random.nextDouble() * 1.8, z);
                 if (snow != null) snow.color(0xFFF2F6FA);
-            } else if (isLoose(ground)) {
+            } else if (isLoose(ground) || ground.is(BlockTags.DIRT) && random.nextInt(8) == 0) {
                 double height = random.nextDouble() * (1.0 + 7.0 * dust);
                 WeatherParticle grain = NatureParticles.spawn(ModParticles.DUST, x, above.getY() + 0.1 + height, z);
                 if (grain != null) grain.color(Colors.scaleRgb(ground.getMapColor(level, above.below()).col | 0xFF000000, 0.92)).opacity(0.25 + 0.35 * dust);
@@ -117,7 +118,8 @@ final class AmbientEffects {
     }
 
     private static boolean isLoose(BlockState ground) {
-        return ground.is(BlockTags.SAND) || ground.is(BlockTags.DIRT);
+        return ground.is(BlockTags.SAND) || ground.is(Blocks.GRAVEL) || ground.is(Blocks.DIRT) || ground.is(Blocks.COARSE_DIRT)
+                || ground.is(Blocks.DIRT_PATH) || ground.is(Blocks.FARMLAND);
     }
 
     private static void rain(ClientLevel level, Vec3 camera, LocalWeather weather, RandomSource random) {
@@ -132,6 +134,8 @@ final class AmbientEffects {
             BlockPos above = surface(level, x, z);
             if (Math.abs(above.getY() - camera.y) < 12.0) NatureParticles.spawn(ModParticles.SPLASH, x, above.getY() + 0.05, z);
         }
+        // The built-in shaders have mist of their own.
+        if (SceneShaders.isActive()) return;
         int mist = attempts(1.4 * Maths.smooth(0.7, 1.0, rain), random);
         for (int i = 0; i < mist; i++) {
             double x = camera.x + (random.nextDouble() * 2.0 - 1.0) * 22.0;
@@ -145,7 +149,8 @@ final class AmbientEffects {
 
     /** Large, dark, soft clouds that drift below the normal ones while a storm is near. */
     private static void clouds(Minecraft minecraft, ClientLevel level, Vec3 camera, LocalWeather weather, RandomSource random) {
-        double amount = Maths.smooth(0.45, 0.95, weather.get(Value.DARKNESS));
+        // Near a tornado there are fewer, because they must not hide it.
+        double amount = Maths.smooth(0.45, 0.95, weather.get(Value.DARKNESS)) * (1.0 - 0.6 * weather.get(Value.TORNADO));
         // For a moment lightning makes the sky white. Clouds of that colour would stay for half a minute.
         if (amount <= 0.0 || level.getSkyFlashTime() > 0) return;
         int sky = skyColor(minecraft);
