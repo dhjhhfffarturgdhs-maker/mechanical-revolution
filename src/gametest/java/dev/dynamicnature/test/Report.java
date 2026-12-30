@@ -121,6 +121,7 @@ final class Report {
                 place("tornado", tornado.position());
                 put("tornadoStrength", tornado.strength());
                 put("tornadoScale", tornado.scale());
+                put("tornadoTicks", tornado.tickCount);
             } else if (entity instanceof Player other && other != me) {
                 place("other", other.position());
             }

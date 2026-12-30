@@ -11,6 +11,7 @@ import dev.dynamicnature.localization.Messages;
 import dev.dynamicnature.seasons.Season;
 import dev.dynamicnature.simulation.ServerNature;
 import dev.dynamicnature.tornado.TornadoEntity;
+import dev.dynamicnature.tornado.TornadoRules;
 import dev.dynamicnature.tornado.TornadoScale;
 import dev.dynamicnature.tornado.TornadoSpawner;
 import dev.dynamicnature.weather.WeatherType;
@@ -148,8 +149,12 @@ public final class NatureCommand {
     private static int spawnTornado(CommandSourceStack source, @Nullable TornadoScale scale) {
         ServerNature nature = natureOrComplain(source);
         if (nature == null) return 0;
-        Optional<TornadoEntity> tornado = TornadoSpawner.spawnNearPlayer(source.getLevel(), nature.snapshot(),
-                NatureSettings.get().tornado(), scale, nature.random());
+        TornadoRules rules = NatureSettings.get().tornado();
+        // Whoever calls a tornado wants to see it. A command block or the console has no eyes, so chance decides there.
+        ServerPlayer caller = source.getPlayer();
+        Optional<TornadoEntity> tornado = caller != null && caller.level() == source.getLevel()
+                ? TornadoSpawner.spawnNear(caller, nature.snapshot(), rules, scale, nature.random())
+                : TornadoSpawner.spawnSomewhere(source.getLevel(), nature.snapshot(), rules, scale, nature.random());
         if (tornado.isEmpty()) {
             source.sendFailure(Messages.text("tornado_failed"));
             return 0;

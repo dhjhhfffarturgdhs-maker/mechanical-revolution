@@ -4,11 +4,15 @@ import dev.dynamicnature.configuration.CommonConfig;
 import dev.dynamicnature.configuration.ConfigFiles;
 import dev.dynamicnature.configuration.SceneQuality;
 import dev.dynamicnature.registry.ModItems;
+import dev.dynamicnature.simulation.ServerNature;
+import dev.dynamicnature.tornado.TornadoScale;
+import dev.dynamicnature.tornado.TornadoSpawner;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Random;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
@@ -16,6 +20,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
@@ -30,6 +35,8 @@ public class TogetherClientTest implements FabricClientGameTest {
     private static final String KILL_TORNADOES = "kill @e[type=dynamicnature:tornado]";
     /** The storms of a player may be this many blocks away from their real place. */
     private static final double STORM_ERROR = 20.0;
+    /** With a slow server the comparison itself is less exact, because the server counts in whole seconds. */
+    private static final double STORM_ERROR_OF_SLOW_SERVER = 32.0;
 
     /** Milliseconds the server wastes in every tick. */
     private static volatile int slowness;
@@ -76,6 +83,8 @@ public class TogetherClientTest implements FabricClientGameTest {
                 scene("settings of the host", this::shareSettings);
                 scene("a slow server", this::bearSlowServer);
                 scene("tornado", this::meetTornado);
+                scene("a tornado where nothing moves", this::summonBehindBorder);
+                scene("a tornado that goes away", this::letTornadoGo);
                 scene("far away", this::callTornadoFarAway);
                 scene("the Nether", this::visitNether);
                 scene("leaving and coming back", this::comeBack);
@@ -228,7 +237,7 @@ public class TogetherClientTest implements FabricClientGameTest {
         }
         slowness = 0;
         System.out.println("while the server was slow, the storms of the friend were up to " + farthest + " blocks away from their place");
-        Stage.check(farthest < STORM_ERROR, "with a slow server the storms of the friend are " + farthest + " blocks away from their place");
+        Stage.check(farthest < STORM_ERROR_OF_SLOW_SERVER, "with a slow server the storms of the friend are " + farthest + " blocks away from their place");
     }
 
     private static void beSlow() {
@@ -247,6 +256,8 @@ public class TogetherClientTest implements FabricClientGameTest {
         meet();
         server.runCommand("dn tornado spawn ef5");
         context.waitTicks(500);
+        double strength = Report.of(server).number("tornadoStrength");
+        Stage.check(strength > 0.4, "after 25 seconds the tornado has only a strength of " + strength);
         server.runCommand(String.format(Locale.ROOT, tornado, -66, 0, host));
         server.runCommand(String.format(Locale.ROOT, tornado, -58, -3, Friend.NAME));
         context.waitTicks(40);
@@ -282,6 +293,45 @@ public class TogetherClientTest implements FabricClientGameTest {
         friend.ask("live");
     }
 
+    /** A few chunks away from the players the world stands still. A tornado must not stand there for ever, like a picture. */
+    private void summonBehindBorder() {
+        server.runCommand("gamemode creative @a");
+        server.runCommand(KILL_TORNADOES);
+        meet();
+        server.runCommand("summon dynamicnature:tornado 104 -60 0");
+        Stage.check(Report.of(server).text("tornadoes").equals("1"), "there is no tornado to begin with");
+        context.waitTicks(120);
+        Stage.check(Report.of(server).text("tornadoes").equals("0"), "a tornado stands where nothing moves");
+    }
+
+    /** The wind carries a tornado away from the players. At the border it has to die, not to stop. */
+    private void letTornadoGo() {
+        server.runCommand(KILL_TORNADOES);
+        server.runCommand("dn weather strong_wind 1 60");
+        meet();
+        server.runOnServer(running -> {
+            ServerLevel level = running.overworld();
+            double angle = ServerNature.get(level).snapshot().windAt(0.0, 0.0).angle();
+            TornadoSpawner.spawnAt(level, Math.cos(angle) * 60.0, Math.sin(angle) * 60.0, TornadoScale.EF2, angle, new Random(1L));
+        });
+        String before = "";
+        int stands = 0;
+        int seconds = 0;
+        while (seconds < 120) {
+            context.waitTicks(20);
+            seconds++;
+            Report truth = Report.of(server);
+            if (truth.text("tornadoes").equals("0")) break;
+            String now = truth.text("tornadoX") + " " + truth.text("tornadoZ") + " strength " + truth.text("tornadoStrength");
+            stands = now.equals(before) ? stands + 1 : 0;
+            before = now;
+            Stage.check(stands < 5, "the tornado has frozen at " + now);
+        }
+        System.out.println("the tornado that went away was over after " + seconds + " seconds, last seen at " + before);
+        Stage.check(seconds < 120, "the tornado does not end: " + before);
+        server.runCommand("dn weather clear");
+    }
+
     /** The friend is far away. A tornado he calls belongs to the place where he is. */
     private void callTornadoFarAway() {
         server.runCommand("gamemode creative @a");
@@ -291,12 +341,13 @@ public class TogetherClientTest implements FabricClientGameTest {
         for (int i = 0; i < 6; i++) {
             server.runCommand(KILL_TORNADOES);
             context.waitTicks(2);
-            server.runCommand("execute as " + Friend.NAME + " at @s run dn tornado spawn ef0");
-            context.waitTicks(2);
+            server.runCommand("execute as " + Friend.NAME + " at @s run dn tornado spawn ef5");
+            context.waitTicks(40);
             Report truth = Report.of(server);
             Stage.check(truth.text("tornadoes").equals("1"), "the friend cannot call a tornado: " + truth.line());
             double away = Math.abs(truth.number("tornadoX") - 1500.0);
             Stage.check(away < 300.0, "the friend has called a tornado, and it appeared " + away + " blocks away from him");
+            Stage.check(truth.number("tornadoTicks") > 20, "the tornado has appeared " + away + " blocks away, where nothing moves");
         }
         server.runCommand(KILL_TORNADOES);
         agree("far away from each other");

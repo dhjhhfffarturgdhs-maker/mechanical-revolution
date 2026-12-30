@@ -147,7 +147,7 @@ public final class ServerNature implements NatureView {
 
     private void onNewWeather(NatureSettings settings) {
         if (snapshot.weather().type() == WeatherType.TORNADO && settings.tornado().enabled()) {
-            TornadoSpawner.spawnNearPlayer(level, snapshot, settings.tornado(), null, random);
+            TornadoSpawner.spawnSomewhere(level, snapshot, settings.tornado(), null, random);
         } else if (!snapshot.weather().type().hasStormCells()) {
             TornadoSpawner.dissipateAll(level);
         }

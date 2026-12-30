@@ -28,20 +28,27 @@ public final class TornadoSpawner {
     public static void step(ServerLevel level, NatureSnapshot nature, NatureSettings settings, double seconds, RandomGenerator random) {
         if (nature.weather().type() != WeatherType.SUPERSTORM || !settings.weather().extremes()) return;
         double chance = SUPERSTORM_CHANCE * settings.weather().tornadoFrequency() * seconds;
-        if (random.nextDouble() < chance) spawnNearPlayer(level, nature, settings.tornado(), null, random);
+        if (random.nextDouble() < chance) spawnSomewhere(level, nature, settings.tornado(), null, random);
+    }
+
+    /** Lets a tornado form near one of the players. Chance decides whom it meets. */
+    public static Optional<TornadoEntity> spawnSomewhere(ServerLevel level, NatureSnapshot nature, TornadoRules rules,
+                                                         @Nullable TornadoScale scale, RandomGenerator random) {
+        List<ServerPlayer> players = level.players().stream().filter(player -> !player.isSpectator()).toList();
+        if (players.isEmpty()) return Optional.empty();
+        return spawnNear(players.get(random.nextInt(players.size())), nature, rules, scale, random);
     }
 
     /**
-     * Lets a tornado form on the side of a random player from which the wind comes, so that it moves towards the player.
+     * Lets a tornado form on the side of a player from which the wind comes, so that it moves towards the player.
      *
      * @param scale the size, or {@code null} for a random one that fits the storm
      */
-    public static Optional<TornadoEntity> spawnNearPlayer(ServerLevel level, NatureSnapshot nature, TornadoRules rules,
-                                                          @Nullable TornadoScale scale, RandomGenerator random) {
-        List<ServerPlayer> players = level.players().stream().filter(player -> !player.isSpectator()).toList();
-        if (players.isEmpty() || active(level).size() >= rules.maxActive()) return Optional.empty();
+    public static Optional<TornadoEntity> spawnNear(ServerPlayer player, NatureSnapshot nature, TornadoRules rules,
+                                                    @Nullable TornadoScale scale, RandomGenerator random) {
+        ServerLevel level = player.level();
+        if (active(level).size() >= rules.maxActive()) return Optional.empty();
 
-        ServerPlayer player = players.get(random.nextInt(players.size()));
         double wind = nature.windAt(player.getX(), player.getZ()).angle();
         TornadoScale size = scale != null ? scale : TornadoScale.pick(random, nature.weather().intensity());
         for (int i = 0; i < ATTEMPTS; i++) {

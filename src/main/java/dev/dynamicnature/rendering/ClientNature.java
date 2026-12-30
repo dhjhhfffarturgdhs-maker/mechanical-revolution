@@ -5,6 +5,7 @@ import dev.dynamicnature.networking.NaturePacket;
 import dev.dynamicnature.rendering.LocalWeather.Value;
 import dev.dynamicnature.simulation.NatureSnapshot;
 import dev.dynamicnature.simulation.NatureView;
+import dev.dynamicnature.simulation.ServerClock;
 import dev.dynamicnature.temperature.ClimateReading;
 import dev.dynamicnature.temperature.LocalClimate;
 import dev.dynamicnature.util.Maths;
@@ -28,6 +29,7 @@ public final class ClientNature implements NatureView {
     private static final int SAMPLE_INTERVAL = 4;
 
     private final LocalWeather weather = new LocalWeather();
+    private final ServerClock clock = new ServerClock();
     /** Read by the threads that build chunk meshes, therefore volatile. */
     private volatile @Nullable NatureSnapshot snapshot;
     private ClimateReading climate = ClimateReading.NONE;
@@ -35,6 +37,8 @@ public final class ClientNature implements NatureView {
     private long lastDayTime;
     private int ticks;
     private boolean settled;
+    /** Whether the snapshot has just come from the server. */
+    private boolean arrived;
 
     private ClientNature() {}
 
@@ -49,7 +53,10 @@ public final class ClientNature implements NatureView {
 
     /** Asks Fabric for the packets of the server. They arrive on the main thread, like everything else in this class. */
     public void listen() {
-        ClientPlayNetworking.registerGlobalReceiver(NaturePacket.TYPE, (packet, context) -> snapshot = packet.snapshot());
+        ClientPlayNetworking.registerGlobalReceiver(NaturePacket.TYPE, (packet, context) -> {
+            snapshot = packet.snapshot();
+            arrived = true;
+        });
         ClientPlayNetworking.registerGlobalReceiver(ClimatePacket.TYPE, (packet, context) -> climate = packet.reading());
     }
 
@@ -78,9 +85,14 @@ public final class ClientNature implements NatureView {
         NatureSnapshot current = snapshot;
         if (current == null) return;
 
+        if (arrived) {
+            arrived = false;
+            clock.reset(level.getGameTime() - 1L);
+        }
         // The calendar stands still while the day-night cycle does.
         long dayTime = level.getDayTime();
-        snapshot = current.advance(1, dayTime != lastDayTime);
+        int passed = clock.advance(level.getGameTime());
+        if (passed > 0) snapshot = current.advance(passed, dayTime != lastDayTime);
         lastDayTime = dayTime;
 
         if (!settled || ticks % SAMPLE_INTERVAL == 0) look(level, BlockPos.containing(camera));
