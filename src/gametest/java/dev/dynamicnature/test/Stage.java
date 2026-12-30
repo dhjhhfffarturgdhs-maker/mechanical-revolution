@@ -46,6 +46,8 @@ final class Stage {
             minecraft.options.framerateLimit().set(260);
             // Nobody touches the mouse here. Otherwise the game would slow down to ten pictures per second after a while.
             minecraft.options.inactivityFpsLimit().set(InactivityFpsLimit.MINIMIZED);
+            // Also tells the server how far the player wants to see. Without that it would not send more chunks.
+            minecraft.options.save();
             minecraft.gui.getChat().clearMessages(true);
         });
         context.waitTicks(5);

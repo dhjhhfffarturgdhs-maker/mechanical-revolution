@@ -9,7 +9,11 @@ import net.minecraft.world.level.levelgen.Heightmap;
 /** A place from which a picture of the landscape looks good: water in front, trees and hills behind it. */
 record Viewpoint(int x, int y, int z, int yaw, double score) {
     private static final int STEP = 4;
-    private static final int SIZE = 96;
+    private static final int SIZE = 120;
+    /** Places at the edge of the map are not judged, because half of what they see is unknown. */
+    private static final int EDGE = 24;
+    /** The camera stands on a small hill, so that bushes do not hide the landscape. */
+    private static final int ABOVE_GROUND = 3;
 
     String command(int pitch) {
         return "tp @a " + (x + 0.5) + " " + y + " " + (z + 0.5) + " " + yaw + " " + pitch;
@@ -68,7 +72,7 @@ record Viewpoint(int x, int y, int z, int yaw, double score) {
             int nearWet = 0;
             int green = 0;
             int highest = here;
-            boolean blocked = false;
+            double hidden = 0.0;
             for (int r = 0; r < SIZE; r++) {
                 for (int c = 0; c < SIZE; c++) {
                     double dx = (c - column) * STEP;
@@ -76,7 +80,8 @@ record Viewpoint(int x, int y, int z, int yaw, double score) {
                     double distance = Math.hypot(dx, dz);
                     if (distance < 3.0 || distance > 95.0) continue;
                     double straight = (dx * looksX + dz * looksZ) / distance;
-                    if (distance < 9.0 && (trees[r][c] || straight > 0.6 && ground[r][c] > here + 1)) blocked = true;
+                    if (trees[r][c] && distance < 26.0 && straight > 0.5) hidden += distance < 9.0 ? 1.0 : 0.12;
+                    if (ground[r][c] > here + ABOVE_GROUND && distance < 14.0 && straight > 0.5) hidden += 0.6;
                     if (straight < 0.72) continue;
                     seen++;
                     if (water[r][c]) wet++;
@@ -88,21 +93,21 @@ record Viewpoint(int x, int y, int z, int yaw, double score) {
                     if (distance > 25.0) highest = Math.max(highest, ground[r][c]);
                 }
             }
-            if (blocked || seen == 0 || near == 0 || water[row][column]) return new Viewpoint(0, 0, 0, yaw, -1.0);
+            if (seen == 0 || near == 0 || water[row][column] || trees[row][column]) return new Viewpoint(0, 0, 0, yaw, -99.0);
             double score = Math.min(0.55, nearWet / (double) near) * 3.0 + Math.min(0.30, green / (double) seen) * 4.0
-                    + Math.min(30, highest - here) / 30.0 - Math.max(0.0, wet / (double) seen - 0.6) * 3.0;
-            return new Viewpoint(startX + column * STEP, here, startZ + row * STEP, yaw, score);
+                    + Math.min(30, highest - here) / 30.0 - Math.max(0.0, wet / (double) seen - 0.6) * 3.0 - hidden;
+            return new Viewpoint(startX + column * STEP, here + ABOVE_GROUND, startZ + row * STEP, yaw, score);
         }
 
         /** The best places that look into about this direction, far away from each other. */
         List<Viewpoint> best(int yaw, int tolerance, int count) {
             List<Viewpoint> all = new ArrayList<>();
-            for (int row = 26; row < SIZE - 26; row++) {
-                for (int column = 26; column < SIZE - 26; column++) {
+            for (int row = EDGE; row < SIZE - EDGE; row++) {
+                for (int column = EDGE; column < SIZE - EDGE; column++) {
                     for (int turn = -tolerance; turn <= tolerance; turn += 15) all.add(judge(row, column, yaw + turn));
                 }
             }
-            all.removeIf(one -> one.score < 0.0);
+            all.removeIf(one -> one.score < -50.0);
             all.sort((a, b) -> Double.compare(b.score, a.score));
             List<Viewpoint> chosen = new ArrayList<>();
             for (Viewpoint one : all) {

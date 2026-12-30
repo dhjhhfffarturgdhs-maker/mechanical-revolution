@@ -7,7 +7,6 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.client.gui.screens.worldselection.WorldCreationUiState;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.gamerules.GameRules;
 
 /** An ordinary world, always the same one, in which pictures of seasons and storms are taken. */
@@ -37,14 +36,9 @@ record Scenery(ClientGameTestContext context, TestSingleplayerContext world, Tes
         creator.getGameRules().set(GameRules.SPAWN_MOBS, false, null);
     }
 
-    /** Explores the land around the start. The rows are done one by one, so that the game does not stand still. */
+    /** Explores the middle of the world. The rows are done one by one, so that the game does not stand still. */
     private static Viewpoint.Map survey(ClientGameTestContext context, TestServerContext server) {
-        int[] start = server.computeOnServer(running -> {
-            ServerPlayer player = running.getPlayerList().getPlayers().getFirst();
-            return new int[] {player.getBlockX(), player.getBlockZ()};
-        });
-        System.out.println("the world begins at " + start[0] + ", " + start[1]);
-        Viewpoint.Map map = new Viewpoint.Map(start[0], start[1]);
+        Viewpoint.Map map = new Viewpoint.Map(0, 0);
         for (int row = 0; row < map.rows(); row++) {
             int now = row;
             server.runOnServer(running -> map.survey(running.overworld(), now));
@@ -54,7 +48,7 @@ record Scenery(ClientGameTestContext context, TestSingleplayerContext world, Tes
     }
 
     private static Viewpoint choose(Viewpoint.Map map, String name, int yaw) {
-        List<Viewpoint> best = map.best(yaw, 45, 3);
+        List<Viewpoint> best = map.best(yaw, 60, 3);
         System.out.println("places that look " + name + ": " + best);
         return best.getFirst();
     }
