@@ -64,8 +64,11 @@ public class ServerClientTest implements FabricClientGameTest {
     private static void fly(ClientGameTestContext context, TestServerContext server) {
         server.runCommand("gamemode survival @a");
         server.runCommand("effect give @a minecraft:resistance 600 4 true");
-        server.runCommand("dn tornado spawn ef3");
+        server.runCommand("dn tornado spawn ef5");
         context.waitTicks(500);
+        // At first he only sees it, so that his game gets to know it.
+        server.runCommand("execute at @e[type=dynamicnature:tornado,limit=1] run tp @a ~-70 ~ ~");
+        context.waitTicks(40);
         server.runCommand("execute at @e[type=dynamicnature:tornado,limit=1] run tp @a ~4 ~ ~");
         Report flight = Report.during(context, 260);
         System.out.println("on the server the player was up to " + flight.text("highest") + " high and " + flight.text("longestFlight") + " ticks in the air");

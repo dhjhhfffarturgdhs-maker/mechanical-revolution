@@ -6,6 +6,7 @@ import dev.dynamicnature.configuration.SceneQuality;
 import dev.dynamicnature.registry.ModItems;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
@@ -38,6 +39,7 @@ public class TogetherClientTest implements FabricClientGameTest {
     private Friend friend;
     private String host;
     private String address;
+    private final List<String> problems = new ArrayList<>();
 
     @Override
     public void runTest(ClientGameTestContext game) {
@@ -68,20 +70,32 @@ public class TogetherClientTest implements FabricClientGameTest {
             try (Friend second = Friend.invite(context)) {
                 friend = second;
                 arrive();
-                readTexts();
-                obeyRights();
-                freeze();
-                shareSettings();
-                bearSlowServer();
-                meetTornado();
-                callTornadoFarAway();
-                visitNether();
-                comeBack();
-                receiveRights();
+                scene("everybody reads the own language", this::readTexts);
+                scene("without permission", this::obeyRights);
+                scene("frost", this::freeze);
+                scene("settings of the host", this::shareSettings);
+                scene("a slow server", this::bearSlowServer);
+                scene("tornado", this::meetTornado);
+                scene("far away", this::callTornadoFarAway);
+                scene("the Nether", this::visitNether);
+                scene("leaving and coming back", this::comeBack);
+                scene("with permission", this::receiveRights);
+                Stage.check(problems.isEmpty(), "playing together does not work: " + problems);
                 friend.sendHome();
             }
         }
         Stage.language(context, "en_us");
+    }
+
+    /** One part of the test. If it fails, the others are tried nevertheless, because two games need a long time to start. */
+    private void scene(String name, Runnable scene) {
+        System.out.println("--- " + name);
+        try {
+            scene.run();
+        } catch (AssertionError problem) {
+            System.out.println("PROBLEM, " + name + ": " + problem.getMessage());
+            problems.add(name + ": " + problem.getMessage());
+        }
     }
 
     /** Opens the world like a player: Esc, "Open to LAN", "Start LAN World". */
@@ -231,7 +245,7 @@ public class TogetherClientTest implements FabricClientGameTest {
         server.runCommand("dn weather clear");
         server.runCommand("gamemode creative " + host);
         meet();
-        server.runCommand("dn tornado spawn ef3");
+        server.runCommand("dn tornado spawn ef5");
         context.waitTicks(500);
         server.runCommand(String.format(Locale.ROOT, tornado, -66, 0, host));
         server.runCommand(String.format(Locale.ROOT, tornado, -58, -3, Friend.NAME));
@@ -254,7 +268,7 @@ public class TogetherClientTest implements FabricClientGameTest {
         friend.ask("picture together-5-tornado-friend");
 
         server.runCommand(String.format(Locale.ROOT, tornado, 4, 0, Friend.NAME));
-        Report first = friend.watch(30);
+        Report first = friend.watch(14);
         System.out.println("in the tornado the friend has at least " + first.text("weakest") + " health left");
         Stage.check(first.number("weakest") < 20.0, "the tornado does not hurt the friend");
         // For the rest of the flight nothing can hurt him.

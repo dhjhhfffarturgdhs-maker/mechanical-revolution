@@ -106,7 +106,9 @@ final class Report {
         put("intensity", nature.weather().intensity());
         put("windEast", Math.cos(nature.air().windAngle()) * nature.air().windSpeed());
         put("windSouth", Math.sin(nature.air().windAngle()) * nature.air().windSpeed());
-        put("tuning", nature.tuning());
+        // Over the network these numbers are a little shorter.
+        put("tuning", String.format(Locale.ROOT, "storms %.2f, wind %.2f, pushes %s, lifts %s", nature.tuning().stormIntensity(),
+                nature.tuning().wind(), nature.tuning().windMovesPlayers(), nature.tuning().tornadoLiftPlayers()));
         put("storms", nature.storms().stream().map(StormCell::id).sorted().map(String::valueOf).collect(Collectors.joining(",")));
         for (StormCell storm : nature.storms()) place("storm" + storm.id(), new Vec3(storm.x(), 0.0, storm.z()));
     }

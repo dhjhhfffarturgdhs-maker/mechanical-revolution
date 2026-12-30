@@ -69,9 +69,10 @@ public class NatureGameTest {
 
     /**
      * Goes through a year on the server. Weather changes slowly, so there is a pause after each command. All of this is one
-     * test, because there is only one weather in the world and tests run at the same time.
+     * test, because there is only one weather in the world and tests run at the same time. Those with another environment run
+     * later: a command of this test lets every tornado in the world die.
      */
-    @GameTest(maxTicks = 5000, skyAccess = true)
+    @GameTest(maxTicks = 5000, skyAccess = true, environment = "dynamicnature_test:alone")
     public void aYearOnTheServer(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         ServerNature nature = ServerNature.get(level);
@@ -156,7 +157,6 @@ public class NatureGameTest {
         expect(helper, "dn weather", "100 %");
         expect(helper, "dn weather clear", "Clear");
         expect(helper, "dn weather nonsense", "Incorrect argument");
-        // How many there are depends on the other tests, which run at the same time.
         expect(helper, "dn tornado clear", "dissolving");
         expect(helper, "dn reload", "settings");
         expect(helper, "dn season spring", "Spring");
