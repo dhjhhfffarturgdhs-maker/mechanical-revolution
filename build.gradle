@@ -120,6 +120,9 @@ tasks.register('runFinishedMod', net.fabricmc.loom.task.prod.ClientProductionRun
     group = 'verification'
     description = 'Runs the tests in the game window with the finished file in the same game that players have.'
     mods.from remapGametestJar
+    // "-Pfriends=folder" adds the mods in this folder, to see whether they get along with each other.
+    def friends = providers.gradleProperty('friends').getOrNull()
+    if (friends) mods.from fileTree(friends) { include '*.jar' }
     runDir = layout.buildDirectory.dir('run/finishedMod')
     // One of the tests starts a server, which asks for this file. "-Pminecraft_eula=true" says that you agree.
     def agreed = providers.gradleProperty('minecraft_eula').map { it == 'true' }.orElse(false)

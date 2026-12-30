@@ -70,6 +70,9 @@ jobs:
             tests: Seasons
           - name: storms
             tests: Storms
+          - name: friends
+            tests: Friends
+            mods: sodium iris
     name: ${{ matrix.name }}
     timeout-minutes: 40
     steps:
@@ -81,12 +84,22 @@ jobs:
             21
             25
           cache: gradle
+      - name: Get other mods
+        if: matrix.mods
+        run: |
+          mkdir friends
+          for mod in ${{ matrix.mods }}; do
+            url=$(curl -sfG "https://api.modrinth.com/v2/project/$mod/version" --data-urlencode 'loaders=["fabric"]' --data-urlencode 'game_versions=["1.21.11"]' \
+              | jq -r '([.[] | select(.version_type == "release")][0] // .[0]).files | (map(select(.primary))[0] // .[0]).url')
+            echo "$mod: $url"
+            curl -sfL "$url" -o "friends/$mod.jar"
+          done
       # With minecraft_eula=true you agree to https://aka.ms/MinecraftEULA. One of the tests plays on a server of its own.
       - name: The finished file in a real game window
         run: |
           sudo apt-get update && sudo apt-get install -y xvfb libgl1-mesa-dri
           chmod +x ./gradlew
-          xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runFinishedMod -Ptests=${{ matrix.tests }} -Pminecraft_eula=true --stacktrace
+          xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runFinishedMod -Ptests=${{ matrix.tests }} ${{ matrix.mods && '-Pfriends=friends' || '' }} -Pminecraft_eula=true --stacktrace
       - uses: actions/upload-artifact@v4
         if: always()
         with:
