@@ -66,6 +66,8 @@ jobs:
         include:
           - name: window
             tests: Menu,Weather,Server
+          - name: together
+            tests: Together
           - name: seasons
             tests: Seasons
           - name: storms
@@ -112,6 +114,9 @@ jobs:
           sudo apt-get update && sudo apt-get install -y xvfb libgl1-mesa-dri
           chmod +x ./gradlew
           xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runFinishedMod -Ptests=${{ matrix.tests }} ${{ matrix.mods && '-Pfriends=friends' || '' }} -Pminecraft_eula=true --stacktrace
+      - name: What the second game has written
+        if: always() && matrix.name == 'together'
+        run: cat build/run/finishedMod/friend/friend.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:

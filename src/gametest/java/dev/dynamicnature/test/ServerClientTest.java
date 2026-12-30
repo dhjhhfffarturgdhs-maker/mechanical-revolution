@@ -7,10 +7,12 @@ import dev.dynamicnature.weather.WeatherType;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Properties;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestDedicatedServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerConnection;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 
 /** Plays on a dedicated server. Only there do all packets really go through a network. */
 @SuppressWarnings("UnstableApiUsage")
@@ -31,7 +33,10 @@ public class ServerClientTest implements FabricClientGameTest {
             return;
         }
         Stage.small(context);
-        try (TestDedicatedServerContext server = context.worldBuilder().createServer(); TestServerConnection connection = server.connect()) {
+        // The usual setting of a server: whoever floats for more than four seconds is thrown out as a cheater.
+        Properties properties = new Properties();
+        properties.setProperty("allow-flight", "false");
+        try (TestDedicatedServerContext server = context.worldBuilder().createServer(properties); TestServerConnection connection = server.connect()) {
             connection.getClientWorld().waitForChunksRender();
             Stage.prepare(context, server, "creative", 6);
             Stage.shaders(context, SceneQuality.OFF);
@@ -48,8 +53,23 @@ public class ServerClientTest implements FabricClientGameTest {
             Stage.picture(context, "server");
             server.runCommand("dn weather clear");
             context.waitTicks(20);
+            Stage.small(context);
+            fly(context, server);
         }
         context.waitTicks(20);
         Stage.check(!context.computeOnClient(minecraft -> ClientNature.get().isActive()), "the weather of the server goes on in the menu");
+    }
+
+    /** A tornado keeps a player in the air for longer than the server allows. That is no cheating. */
+    private static void fly(ClientGameTestContext context, TestServerContext server) {
+        server.runCommand("gamemode survival @a");
+        server.runCommand("effect give @a minecraft:resistance 600 4 true");
+        server.runCommand("dn tornado spawn ef3");
+        context.waitTicks(500);
+        server.runCommand("execute at @e[type=dynamicnature:tornado,limit=1] run tp @a ~4 ~ ~");
+        Report flight = Report.during(context, 260);
+        System.out.println("on the server the player was up to " + flight.text("highest") + " high and " + flight.text("longestFlight") + " ticks in the air");
+        Stage.check(flight.number("longestFlight") > 90.0, "the flight was too short to say anything: " + flight.text("longestFlight"));
+        server.runCommand("kill @e[type=dynamicnature:tornado]");
     }
 }

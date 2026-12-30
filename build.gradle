@@ -82,7 +82,7 @@ jar {
 }
 
 // "-Ptests=Menu,Weather" runs only some of the tests in the game window. Without it all of them run.
-def windowTests = providers.gradleProperty('tests').orElse('Menu,Weather,Server,Seasons,Storms').get().split(',')
+def windowTests = providers.gradleProperty('tests').orElse('Menu,Weather,Server,Together,Seasons,Storms').get().split(',')
 
 processGametestResources {
     def names = windowTests.collect { "\"dev.dynamicnature.test.${it}ClientTest\"" }.join(', ')

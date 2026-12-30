@@ -1,0 +1,338 @@
+package dev.dynamicnature.test;
+
+import dev.dynamicnature.configuration.CommonConfig;
+import dev.dynamicnature.configuration.ConfigFiles;
+import dev.dynamicnature.configuration.SceneQuality;
+import dev.dynamicnature.registry.ModItems;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Locale;
+import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.minecraft.client.gui.screens.PauseScreen;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.gamerules.GameRules;
+
+/**
+ * Two players in one world. This game opens its world to the network, starts a second game for a friend, and tells him what
+ * to do.
+ */
+@SuppressWarnings("UnstableApiUsage")
+public class TogetherClientTest implements FabricClientGameTest {
+    private static final String KILL_TORNADOES = "kill @e[type=dynamicnature:tornado]";
+    /** The storms of a player may be this many blocks away from their real place. */
+    private static final double STORM_ERROR = 20.0;
+
+    /** Milliseconds the server wastes in every tick. */
+    private static volatile int slowness;
+
+    private ClientGameTestContext context;
+    private TestServerContext server;
+    private Friend friend;
+    private String host;
+    private String address;
+
+    @Override
+    public void runTest(ClientGameTestContext game) {
+        context = game;
+        Stage.small(context);
+        Chat.listen();
+        if (Friend.isMe()) {
+            Friend.play(context);
+            return;
+        }
+        if (!Files.exists(Path.of("/proc/self/cmdline"))) {
+            System.out.println("The test with two players is skipped. It can only start a second game on Linux");
+            return;
+        }
+        ServerTickEvents.END_SERVER_TICK.register(running -> beSlow());
+        host = context.computeOnClient(minecraft -> minecraft.getUser().getName());
+        Stage.language(context, "uk_ua");
+        try (TestSingleplayerContext world = context.worldBuilder()
+                .adjustSettings(creator -> creator.getGameRules().set(GameRules.ADVANCE_TIME, true, null)).create()) {
+            server = world.getServer();
+            world.getClientWorld().waitForChunksRender();
+            Stage.prepare(context, server, "survival", 6);
+            Stage.shaders(context, SceneQuality.OFF);
+            server.runCommand("time set 3000");
+            server.runCommand("dn season autumn 40");
+            server.runCommand("dn weather storm 0.9 60");
+            address = openToNetwork();
+            try (Friend second = Friend.invite(context)) {
+                friend = second;
+                arrive();
+                readTexts();
+                obeyRights();
+                freeze();
+                shareSettings();
+                bearSlowServer();
+                meetTornado();
+                callTornadoFarAway();
+                visitNether();
+                comeBack();
+                receiveRights();
+                friend.sendHome();
+            }
+        }
+        Stage.language(context, "en_us");
+    }
+
+    /** Opens the world like a player: Esc, "Open to LAN", "Start LAN World". */
+    private String openToNetwork() {
+        // Nobody has an account here. At home Minecraft asks its own servers whether the friend is who he claims to be.
+        server.runOnServer(running -> running.setUsesAuthentication(false));
+        Stage.large(context);
+        context.setScreen(() -> new PauseScreen(true));
+        context.waitTicks(3);
+        Stage.picture(context, "together-1-pause");
+        context.clickScreenButton("menu.shareToLan");
+        context.waitTicks(2);
+        // The friend shall not be able to cheat at first.
+        if (server.computeOnServer(running -> running.getWorldData().isAllowCommands())) context.clickScreenButton("selectWorld.allowCommands");
+        context.waitTicks(2);
+        Stage.picture(context, "together-2-network");
+        context.clickScreenButton("lanServer.start");
+        context.waitTicks(20);
+        Stage.picture(context, "together-3-open");
+        Stage.small(context);
+        int port = server.computeOnServer(MinecraftServer::getPort);
+        System.out.println("the world is open at port " + port);
+        Stage.check(port > 0, "the world was not opened");
+        return "localhost:" + port;
+    }
+
+    /** Right after joining the friend must know everything, and both must see each other. */
+    private void arrive() {
+        int waited = Integer.parseInt(friend.ask("join " + address));
+        System.out.println("the friend knows the weather " + waited + " ticks after joining");
+        Stage.check(waited <= 20, "the friend had to wait " + waited + " ticks for the weather");
+        server.runCommand("gamemode survival @a");
+        meet();
+        agree("after joining");
+        Stage.check(Report.of(context).has("otherX"), "the host does not see the friend");
+        Stage.check(friend.look().has("otherX"), "the friend does not see the host");
+        Stage.large(context);
+        Stage.picture(context, "together-4-host");
+        Stage.small(context);
+        friend.ask("picture together-4-friend");
+    }
+
+    /** Puts both in front of each other. */
+    private void meet() {
+        server.runCommand("tp " + host + " 0.5 -60 0.5 0 0");
+        server.runCommand("tp " + Friend.NAME + " 0.5 -60 6.5 180 0");
+        context.waitTicks(40);
+    }
+
+    /** Season, weather, wind, storms and settings must be the same for the server and for both players. */
+    private void agree(String moment) {
+        Report friends = friend.look();
+        Report own = Report.of(context);
+        Report truth = Report.of(server);
+        System.out.println(moment + "\n    server: " + truth.line() + "\n    host: " + own.line() + "\n    friend: " + friends.line());
+        List<String> differences = friends.differences(truth, STORM_ERROR);
+        Stage.check(differences.isEmpty(), moment + " the friend sees " + differences);
+        differences = own.differences(truth, STORM_ERROR);
+        Stage.check(differences.isEmpty(), moment + " the host sees " + differences);
+    }
+
+    /** Everybody reads the messages in the own language, whatever the other one has chosen. */
+    private void readTexts() {
+        String own = Chat.command(context, "dn");
+        String friends = friend.ask("command dn");
+        System.out.println("the host reads: " + own + "\nthe friend reads: " + friends);
+        Stage.check(own.contains("Осінь"), "the host does not read Ukrainian: " + own);
+        Stage.check(friends.contains("Autumn"), "the friend does not read English: " + friends);
+    }
+
+    /** Cheats are off. The friend may ask for the weather, but not change it. */
+    private void obeyRights() {
+        String answer = friend.ask("command dn weather clear") + "\n" + friend.ask("command dn season winter")
+                + "\n" + friend.ask("command dn tornado spawn");
+        Report truth = Report.of(server);
+        System.out.println("without permission the friend reads: " + answer);
+        Stage.check(truth.text("weather").equals("THUNDERSTORM") && truth.text("season").equals("AUTUMN") && truth.text("tornadoes").equals("0"),
+                "the friend changes the weather without permission: " + truth.line());
+    }
+
+    /** In the same frost the player in a fur stays warmer than the one without. */
+    private void freeze() {
+        server.runCommand("dn season winter 50");
+        server.runCommand("dn weather extreme_frost 1 60");
+        server.runOnServer(running -> {
+            ServerPlayer player = running.getPlayerList().getPlayerByName(host);
+            player.setItemSlot(EquipmentSlot.HEAD, new ItemStack(ModItems.FUR_HAT));
+            player.setItemSlot(EquipmentSlot.CHEST, new ItemStack(ModItems.FUR_COAT));
+            player.setItemSlot(EquipmentSlot.LEGS, new ItemStack(ModItems.FUR_TROUSERS));
+            player.setItemSlot(EquipmentSlot.FEET, new ItemStack(ModItems.FUR_BOOTS));
+        });
+        context.waitTicks(400);
+        agree("in the frost");
+        double dressed = Report.of(context).number("body");
+        double naked = friend.look().number("body");
+        System.out.println("body temperature after 20 seconds: the host in a fur " + dressed + ", the friend without " + naked);
+        Stage.check(naked < -0.03, "the friend does not freeze: " + naked);
+        Stage.check(dressed > naked + 0.02, "both have the same body temperature: " + dressed + " and " + naked);
+    }
+
+    /** The settings of the host apply to both, at once. The friend can read in his menu that his own ones do not. */
+    private void shareSettings() {
+        String before = friend.look().text("tuning");
+        context.runOnClient(minecraft -> {
+            CommonConfig.WIND_STRENGTH.set(1.7);
+            ConfigFiles.applyCommon();
+        });
+        context.waitTicks(60);
+        agree("after a change in the settings of the host");
+        Stage.check(!friend.look().text("tuning").equals(before), "the friend has not heard of the new setting");
+        context.runOnClient(minecraft -> {
+            CommonConfig.WIND_STRENGTH.set(1.0);
+            ConfigFiles.applyCommon();
+        });
+        String menu = friend.ask("menu weather");
+        Stage.check(menu.contains("This server uses its own settings"), "the menu of the friend does not say whose settings apply:\n" + menu);
+    }
+
+    /** The computer of the host is overloaded, and the server falls behind. The storms of the friend must not run ahead. */
+    private void bearSlowServer() {
+        server.runCommand("dn season summer 50");
+        server.runCommand("dn weather storm 1 60");
+        context.waitTicks(60);
+        agree("before the server becomes slow");
+        double farthest = 0.0;
+        slowness = 100;
+        for (int i = 0; i < 16; i++) {
+            context.waitTicks(10);
+            farthest = Math.max(farthest, friend.look().stormsApart(Report.of(server)));
+        }
+        slowness = 0;
+        System.out.println("while the server was slow, the storms of the friend were up to " + farthest + " blocks away from their place");
+        Stage.check(farthest < STORM_ERROR, "with a slow server the storms of the friend are " + farthest + " blocks away from their place");
+    }
+
+    private static void beSlow() {
+        try {
+            if (slowness > 0) Thread.sleep(slowness);
+        } catch (InterruptedException stop) {
+            Thread.currentThread().interrupt();
+        }
+    }
+
+    /** Both see the tornado at the same place. It lifts the friend and hurts him, but he stays in the game. */
+    private void meetTornado() {
+        String tornado = "execute at @e[type=dynamicnature:tornado,limit=1] positioned ~%d ~ ~%d run tp %s ~ ~ ~ facing entity @e[type=dynamicnature:tornado,limit=1]";
+        server.runCommand("dn weather clear");
+        server.runCommand("gamemode creative " + host);
+        meet();
+        server.runCommand("dn tornado spawn ef3");
+        context.waitTicks(500);
+        server.runCommand(String.format(Locale.ROOT, tornado, -66, 0, host));
+        server.runCommand(String.format(Locale.ROOT, tornado, -58, -3, Friend.NAME));
+        context.waitTicks(40);
+        Report friends = friend.look();
+        Report own = Report.of(context);
+        Report truth = Report.of(server);
+        double friendsError = Report.distance(friends, "tornado", truth, "tornado");
+        double ownError = Report.distance(own, "tornado", truth, "tornado");
+        System.out.println("the tornado of the friend is " + friendsError + " blocks away from the real one, the one of the host " + ownError);
+        Stage.check(friendsError < 6.0 && ownError < 6.0, "the tornado is not at the same place for both: " + friendsError + " and " + ownError);
+        Stage.large(context);
+        server.runCommand(String.format(Locale.ROOT, tornado, -66, 0, host));
+        server.runCommand(String.format(Locale.ROOT, tornado, -58, -3, Friend.NAME));
+        context.waitTicks(4);
+        Stage.picture(context, "together-5-tornado-host");
+        Stage.small(context);
+        server.runCommand(String.format(Locale.ROOT, tornado, -66, 0, Friend.NAME));
+        server.runCommand(String.format(Locale.ROOT, tornado, -58, 3, host));
+        friend.ask("picture together-5-tornado-friend");
+
+        server.runCommand(String.format(Locale.ROOT, tornado, 4, 0, Friend.NAME));
+        Report first = friend.watch(30);
+        System.out.println("in the tornado the friend has at least " + first.text("weakest") + " health left");
+        Stage.check(first.number("weakest") < 20.0, "the tornado does not hurt the friend");
+        // For the rest of the flight nothing can hurt him.
+        server.runCommand("effect give " + Friend.NAME + " minecraft:resistance 60 4 true");
+        server.runCommand(String.format(Locale.ROOT, tornado, 4, 0, Friend.NAME));
+        Report flight = friend.watch(260);
+        System.out.println("the friend was up to " + flight.text("highest") + " high and " + flight.text("longestFlight") + " ticks in the air");
+        Stage.check(flight.number("highest") > -45.0, "the tornado does not lift the friend: " + flight.text("highest"));
+        Stage.check(flight.number("longestFlight") > 90.0, "the flight was too short to say whether the server throws him out: " + flight.text("longestFlight"));
+        server.runCommand(KILL_TORNADOES);
+        friend.ask("live");
+    }
+
+    /** The friend is far away. A tornado he calls belongs to the place where he is. */
+    private void callTornadoFarAway() {
+        server.runCommand("gamemode creative @a");
+        server.runCommand("tp " + host + " 0.5 -60 0.5 0 0");
+        server.runCommand("tp " + Friend.NAME + " 1500 -60 0");
+        context.waitTicks(100);
+        for (int i = 0; i < 6; i++) {
+            server.runCommand(KILL_TORNADOES);
+            context.waitTicks(2);
+            server.runCommand("execute as " + Friend.NAME + " at @s run dn tornado spawn ef0");
+            context.waitTicks(2);
+            Report truth = Report.of(server);
+            Stage.check(truth.text("tornadoes").equals("1"), "the friend cannot call a tornado: " + truth.line());
+            double away = Math.abs(truth.number("tornadoX") - 1500.0);
+            Stage.check(away < 300.0, "the friend has called a tornado, and it appeared " + away + " blocks away from him");
+        }
+        server.runCommand(KILL_TORNADOES);
+        agree("far away from each other");
+    }
+
+    /** In the Nether there is no weather. At home everything goes on, and the friend hears of it when he comes back. */
+    private void visitNether() {
+        server.runCommand("gamemode spectator " + Friend.NAME);
+        server.runCommand("execute in minecraft:the_nether run tp " + Friend.NAME + " 0 80 0");
+        waitForDimension("minecraft:the_nether");
+        Stage.check(!friend.look().is("active"), "in the Nether the friend still has the weather of the overworld");
+        Stage.check(Report.of(context).is("active"), "the host has lost the weather, because the friend went away");
+        server.runCommand("dn season spring 70");
+        server.runCommand("dn weather heavy_rain 0.8 60");
+        context.waitTicks(20);
+        server.runCommand("execute in minecraft:overworld run tp " + Friend.NAME + " 0.5 -60 6.5 180 0");
+        waitForDimension("minecraft:overworld");
+        context.waitTicks(20);
+        agree("after the visit to the Nether");
+    }
+
+    private void waitForDimension(String name) {
+        for (int i = 0; i < 120; i++) {
+            Report seen = friend.look();
+            if (seen.has("dimension") && seen.text("dimension").equals(name) && seen.text("screen").equals("none")) return;
+            context.waitTicks(20);
+        }
+        throw new AssertionError("the friend does not arrive in " + name + ": " + friend.look().line());
+    }
+
+    /** The friend leaves, the weather changes without him, and he comes back. */
+    private void comeBack() {
+        Report menu = Report.read(friend.ask("leave"));
+        Stage.check(!menu.is("active"), "in the menu the friend still has the weather of the world he has left");
+        context.waitFor(minecraft -> minecraft.player.connection.getOnlinePlayers().size() == 1, 400);
+        server.runCommand("dn season winter 20");
+        server.runCommand("dn weather blizzard 1 60");
+        context.waitTicks(100);
+        friend.ask("join " + address);
+        context.waitTicks(20);
+        agree("after coming back");
+    }
+
+    /** With cheats for everybody the friend may change the weather too. */
+    private void receiveRights() {
+        server.runOnServer(running -> running.getPlayerList().setAllowCommandsForAllPlayers(true));
+        friend.ask("leave");
+        friend.ask("join " + address);
+        System.out.println("with permission the friend reads: " + friend.ask("command dn weather clear"));
+        Stage.check(Report.of(server).text("weather").equals("CLEAR"), "the friend cannot change the weather although he may");
+        agree("after the friend has changed the weather");
+    }
+}

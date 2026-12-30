@@ -10,12 +10,21 @@ import dev.dynamicnature.simulation.FastForward;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.Collectors;
 import javax.imageio.ImageIO;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.client.InactivityFpsLimit;
 import net.minecraft.client.KeyMapping;
+import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.events.ContainerEventHandler;
+import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.input.MouseButtonInfo;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
 
@@ -42,6 +51,11 @@ final class Stage {
 
     static void prepare(ClientGameTestContext context, TestServerContext server, String mode, int chunks) {
         server.runCommand("gamemode " + mode + " @a");
+        settings(context, chunks);
+    }
+
+    /** Settings of the player at this computer. */
+    static void settings(ClientGameTestContext context, int chunks) {
         context.runOnClient(minecraft -> {
             // This computer is so slow that the mod would leave out most of the particles.
             ClientConfig.ADAPTIVE.set(false);
@@ -56,6 +70,46 @@ final class Stage {
             minecraft.gui.getChat().clearMessages(true);
         });
         context.waitTicks(5);
+    }
+
+    static void language(ClientGameTestContext context, String language) {
+        context.runOnClient(minecraft -> {
+            minecraft.getLanguageManager().setSelected(language);
+            minecraft.options.languageCode = language;
+            minecraft.reloadResourcePacks();
+        });
+        context.waitFor(minecraft -> minecraft.getOverlay() == null, 20 * 120);
+    }
+
+    /** Presses a button of the open screen, also one in a list. */
+    static void press(ClientGameTestContext context, String key) {
+        boolean pressed = context.computeOnClient(minecraft -> {
+            String text = Component.translatable(key).getString();
+            check(!text.equals(key), key + " is not translated");
+            for (AbstractWidget widget : widgets(minecraft.screen)) {
+                if (widget instanceof Button button && button.getMessage().getString().equals(text)) {
+                    button.onPress(new MouseButtonInfo(0, 0));
+                    return true;
+                }
+            }
+            return false;
+        });
+        check(pressed, "there is no button for " + key);
+    }
+
+    /** All texts of the open screen. */
+    static String texts(ClientGameTestContext context) {
+        return context.computeOnClient(minecraft -> widgets(minecraft.screen).stream()
+                .map(widget -> widget.getMessage().getString()).collect(Collectors.joining("\n")));
+    }
+
+    private static List<AbstractWidget> widgets(ContainerEventHandler parent) {
+        List<AbstractWidget> found = new ArrayList<>();
+        for (GuiEventListener child : parent.children()) {
+            if (child instanceof AbstractWidget widget) found.add(widget);
+            if (child instanceof ContainerEventHandler container) found.addAll(widgets(container));
+        }
+        return found;
     }
 
     /** Lets some time pass for the weather, but not for the player. */
