@@ -91,7 +91,7 @@ final class TornadoEffects {
     /** The low, turning cloud from which the funnel hangs. */
     private static void wallCloud(Minecraft minecraft, TornadoEntity tornado, double strength, RandomSource random) {
         int sky = AmbientEffects.skyColor(minecraft);
-        double height = tornado.scale().height();
+        double height = TornadoRenderer.visibleHeight(tornado);
         double radius = TornadoField.radiusAt(1.0, tornado.scale().coreRadius());
         int count = AmbientEffects.attempts(0.7 * strength, random);
         for (int i = 0; i < count; i++) {

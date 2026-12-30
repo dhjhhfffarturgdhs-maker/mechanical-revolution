@@ -1,9 +1,10 @@
 package dev.dynamicnature.rendering;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.util.ARGB;
 
 /**
- * Lets rain and snow lean with the wind.
+ * Lets rain and snow lean with the wind, and takes a little of the strong blue out of the rain.
  *
  * <p>Minecraft draws falling rain as upright strips. This class stands between Minecraft and the graphics card and moves
  * every corner sideways, the more the higher it is. All positions are relative to the camera, so at the height of the
@@ -13,11 +14,14 @@ final class SlantedVertices implements VertexConsumer {
     private final VertexConsumer target;
     private final float slopeX;
     private final float slopeZ;
+    private final int tint;
 
-    SlantedVertices(VertexConsumer target, float slopeX, float slopeZ) {
+    /** @param tint multiplied with the colour of the picture */
+    SlantedVertices(VertexConsumer target, float slopeX, float slopeZ, int tint) {
         this.target = target;
         this.slopeX = slopeX;
         this.slopeZ = slopeZ;
+        this.tint = tint;
     }
 
     @Override
@@ -28,13 +32,12 @@ final class SlantedVertices implements VertexConsumer {
 
     @Override
     public VertexConsumer setColor(int red, int green, int blue, int alpha) {
-        target.setColor(red, green, blue, alpha);
-        return this;
+        return setColor(ARGB.color(alpha, red, green, blue));
     }
 
     @Override
     public VertexConsumer setColor(int color) {
-        target.setColor(color);
+        target.setColor(ARGB.multiply(color, tint));
         return this;
     }
 

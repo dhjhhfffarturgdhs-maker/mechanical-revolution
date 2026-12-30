@@ -10,6 +10,7 @@ import dev.dynamicnature.tornado.TornadoEntity;
 import dev.dynamicnature.weather.WeatherType;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.commands.CommandSource;
 import net.minecraft.commands.CommandSourceStack;
@@ -130,7 +131,7 @@ public class NatureGameTest {
     public void aSummonedTornadoStaysAtItsPlace(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         Vec3 place = helper.absolutePos(new BlockPos(2, 0, 2)).getCenter();
-        run(level, "summon dynamicnature:tornado " + place.x + " " + place.y + " " + place.z);
+        expect(helper, String.format(Locale.ROOT, "summon dynamicnature:tornado %.1f %.1f %.1f", place.x, place.y, place.z), "Summoned");
         helper.runAfterDelay(20, () -> {
             var found = level.getEntities(ModEntities.TORNADO, one -> !one.isRemoved() && one.position().distanceTo(place) < 8.0);
             System.out.println("summoned at " + place + ", found " + found.size() + " there");

@@ -34,6 +34,9 @@ public final class PrecipitationRenderer extends WeatherEffectRenderer {
     private static final double RAIN_FALL = 17.0;
     private static final double SNOW_FALL = 11.0;
     private static final double STEEPEST = 1.15;
+    /** Heavy rain in Minecraft's strong blue looks like a neon sign. */
+    private static final int RAIN_TINT = 0xFFEDF0BE;
+    private static final int WHITE = 0xFFFFFFFF;
 
     private final KindCache kinds = new KindCache();
     private float slopeX;
@@ -108,11 +111,12 @@ public final class PrecipitationRenderer extends WeatherEffectRenderer {
 
     @Override
     public void render(MultiBufferSource buffers, Vec3 camera, WeatherRenderState state) {
-        if (slopeX == 0.0F && slopeZ == 0.0F) {
+        if (!ClientNature.get().isActive()) {
             super.render(buffers, camera, state);
-        } else {
-            super.render(type -> new SlantedVertices(buffers.getBuffer(type), slopeX, slopeZ), camera, state);
+            return;
         }
+        int tint = state.snowColumns.isEmpty() ? RAIN_TINT : WHITE;
+        super.render(type -> new SlantedVertices(buffers.getBuffer(type), slopeX, slopeZ, tint), camera, state);
     }
 
     /** Vanilla makes the drops on the ground and the sound of rain here. Both are wrong in snow and below a dry storm cloud. */

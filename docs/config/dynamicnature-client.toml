@@ -1,0 +1,93 @@
+# What you see and hear
+[effects]
+	# Multiplies the number of particles
+	# From 0.0 to 2.0
+	particleDensity = 1.0
+	# Most new particles per tick
+	# From 0 to 600
+	maxParticles = 160
+	# Distance in blocks in which particles appear
+	# From 12 to 96
+	effectDistance = 40
+	# Leaves fall from trees
+	fallingLeaves = true
+	# Dust, grass and snow fly in strong wind
+	windParticles = true
+	# Rain drops splash on the ground
+	rainSplashes = true
+	# Dark cloud banks above storms and tornadoes
+	stormClouds = true
+	# Rain and snow lean with the wind
+	slantedRain = true
+	# Multiplies the thickness of the fog. 0 = no fog from this mod
+	# From 0.0 to 1.5
+	fog = 1.0
+	# Weather and seasons tint sky, clouds and light
+	skyColors = true
+	# Leaves and grass change with the seasons
+	foliageColors = true
+	# Grass, flowers and crops lean with the wind
+	leaningPlants = true
+	# Shaking near a tornado. 0 = off
+	# From 0.0 to 1.0
+	cameraShake = 0.5
+	# Multiplies the volume of all sounds of this mod
+	# From 0.0 to 1.5
+	volume = 1.0
+
+# The display with thermometer, date and weather
+[hud]
+	# Show the display
+	hud = true
+	# Corner of the screen
+	# One of TOP_LEFT, TOP_RIGHT, BOTTOM_LEFT, BOTTOM_RIGHT
+	hudCorner = "TOP_LEFT"
+	# Distance from the side
+	# From 0 to 400
+	hudX = 6
+	# Distance from the top or bottom
+	# From 0 to 400
+	hudY = 6
+	# Show degrees Fahrenheit instead of Celsius
+	fahrenheit = false
+	# Show the date
+	hudSeason = true
+	# Show the weather and the wind
+	hudWeather = true
+
+# The shaders that belong to this mod. They need no other mod
+[scene]
+	# How detailed the shaders are. Lower is faster
+	# One of OFF, LOW, MEDIUM, HIGH
+	sceneQuality = "MEDIUM"
+	# Blocks and leaves throw shadows
+	sceneShadows = true
+	# Water and puddles mirror the world
+	sceneWater = true
+	# Soft clouds that follow the weather, instead of Minecraft's flat ones
+	sceneClouds = true
+	# Multiplies ground mist and light shafts. 0 = off
+	# From 0.0 to 2.0
+	sceneMist = 1.0
+	# Multiplies the glow around bright things. 0 = off
+	# From 0.0 to 2.0
+	sceneGlow = 1.0
+	# How strongly season and weather colour the picture. 0 = not at all
+	# From 0.0 to 1.5
+	sceneColors = 1.0
+	# Rain drops in the view and shimmering air in the heat
+	sceneLens = true
+
+# Frame rate and shader mods
+[performance]
+	# Create fewer particles while the frame rate is low
+	adaptiveParticles = true
+	# Frame rate the adaptive mode tries to keep
+	# From 20 to 144
+	targetFps = 45
+	# Chunk sections redrawn per tick while leaves change colour or plants lean. Lower is smoother
+	# From 1 to 64
+	recolorPerTick = 6
+	# AUTOMATIC = simple effects while a shader pack is active, COMPATIBLE = always simple, ALL_EFFECTS = always everything
+	# One of AUTOMATIC, COMPATIBLE, ALL_EFFECTS
+	shaders = "AUTOMATIC"

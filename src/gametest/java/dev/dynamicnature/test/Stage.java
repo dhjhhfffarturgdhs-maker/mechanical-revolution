@@ -111,6 +111,8 @@ final class Stage {
         picture(context, name + "-1-with");
         small(context);
         check(context.computeOnClient(minecraft -> SceneShaders.isActive()), name + ": the shaders have switched themselves off, see the log");
+        // The clouds of the game without shaders need time until they are there again.
+        shaders(context, SceneQuality.OFF);
         check(painted > 5, name + ": the shaders have drawn only " + painted + " pictures");
     }
 

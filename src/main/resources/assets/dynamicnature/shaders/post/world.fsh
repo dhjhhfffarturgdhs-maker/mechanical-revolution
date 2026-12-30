@@ -58,7 +58,7 @@ vec4 readAir(float depth) {
 vec3 behindFog(vec3 cloud, vec3 direction) {
     float everywhere = clamp01(max(Air.z * 1.1, max(Air.y, Air.x * 0.12) * 0.95));
     float thick = max(Air.z, Air.x * 0.18 + Air.y * 0.45);
-    float low = 1.0 - smoothstep(0.02 + 0.5 * thick, 0.10 + 1.7 * thick, direction.y);
+    float low = 1.0 - smoothstep(0.02 + 0.6 * thick, 0.14 + 2.2 * thick, direction.y);
     return mix(cloud, toLight(FogColor.rgb), max(everywhere, low));
 }
 
@@ -324,7 +324,8 @@ void main() {
 
     if (!dive) {
         float away = sky ? 100000.0 : length(offset);
-        if (away > 150.0) {
+        // The top of a tornado, or of a high mountain, is inside the clouds.
+        if (away > 150.0 || offset.y > CloudLayer.x - CameraPosition.y - 6.0) {
             vec4 cloud = readClouds();
             // At night the picture holds the northern lights too, and they are light that is added.
             color = Ground.w > 0.0 ? color * (1.0 - cloud.a) + cloud.rgb : mix(color, behindFog(cloud.rgb, direction), cloud.a);

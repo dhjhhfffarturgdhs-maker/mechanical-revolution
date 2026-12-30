@@ -3,10 +3,12 @@ package dev.dynamicnature.rendering;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.dynamicnature.DynamicNature;
+import dev.dynamicnature.shaders.scene.SceneShaders;
 import dev.dynamicnature.tornado.TornadoEntity;
 import dev.dynamicnature.tornado.TornadoField;
 import dev.dynamicnature.util.Colors;
 import dev.dynamicnature.util.Maths;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -16,6 +18,7 @@ import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.phys.AABB;
 
 /**
@@ -35,14 +38,18 @@ public final class TornadoRenderer extends EntityRenderer<TornadoEntity, Tornado
     /** The picture is repeated this many times around the funnel. The number of segments must be a multiple of it. */
     private static final int REPEAT = 4;
     private static final double FAR = 130.0;
+    /** How many blocks of the funnel are hidden in the clouds. */
+    private static final double IN_THE_CLOUDS = 12.0;
+    /** The funnel is stretched at most this much to reach the clouds. */
+    private static final double LONGEST = 1.7;
 
     /** One of the skins: its width, opacity, turning speed and how strongly it is twisted. */
     private record Skin(double width, double opacity, double spin, double twist) {}
 
     private static final Skin[] SKINS = {
-            new Skin(0.55, 0.92, 0.34, 5.2),
-            new Skin(0.80, 0.66, 0.25, 4.1),
-            new Skin(1.05, 0.38, 0.17, 3.0)
+            new Skin(0.60, 0.98, 0.34, 5.2),
+            new Skin(0.82, 0.82, 0.25, 4.1),
+            new Skin(1.05, 0.46, 0.17, 3.0)
     };
 
     public TornadoRenderer(EntityRendererProvider.Context context) {
@@ -58,6 +65,14 @@ public final class TornadoRenderer extends EntityRenderer<TornadoEntity, Tornado
         private double time;
         private double distance;
         private double phase;
+        private boolean softTop;
+    }
+
+    /** The funnel hangs from the clouds, and they are not always at the same height above the ground. */
+    static double visibleHeight(TornadoEntity tornado) {
+        double own = tornado.scale().height();
+        double clouds = Minecraft.getInstance().gameRenderer.getMainCamera().attributeProbe().getValue(EnvironmentAttributes.CLOUD_HEIGHT, 1.0F);
+        return Maths.clamp(clouds + IN_THE_CLOUDS - tornado.getY(), own * 0.75, own * LONGEST);
     }
 
     @Override
@@ -69,7 +84,9 @@ public final class TornadoRenderer extends EntityRenderer<TornadoEntity, Tornado
     public void extractRenderState(TornadoEntity tornado, State state, float partialTick) {
         super.extractRenderState(tornado, state, partialTick);
         state.core = tornado.scale().coreRadius();
-        state.height = tornado.scale().height();
+        state.height = visibleHeight(tornado);
+        // The built-in shaders draw their clouds around the top. Without them it has to dissolve by itself.
+        state.softTop = !SceneShaders.drawsClouds();
         state.strength = tornado.strength(partialTick);
         state.touchdown = tornado.touchdown(partialTick);
         state.time = tornado.tickCount + partialTick;
@@ -149,7 +166,7 @@ public final class TornadoRenderer extends EntityRenderer<TornadoEntity, Tornado
         int body = Colors.lerpRgb(Maths.smooth(0.0, 0.30, level), 0xFF66584A, 0xFF555A5F);
         body = Colors.lerpRgb(Maths.smooth(0.55, 1.0, level), body, 0xFF3C4146);
         double foot = lowest > 0.01 ? Maths.smooth(lowest, lowest + 0.12, level) : 1.0;
-        double top = Maths.smooth(1.0, 0.74, level);
+        double top = state.softTop ? Maths.smooth(1.0, 0.74, level) : 1.0;
         double alpha = 255.0 * skin.opacity * foot * top * Maths.smooth(0.0, 0.35, state.strength);
         return Colors.argb(alpha, Colors.red(body), Colors.green(body), Colors.blue(body));
     }
@@ -159,6 +176,6 @@ public final class TornadoRenderer extends EntityRenderer<TornadoEntity, Tornado
     protected AABB getBoundingBoxForCulling(TornadoEntity tornado) {
         double radius = TornadoField.radiusAt(1.0, tornado.scale().coreRadius()) + tornado.scale().coreRadius() * 2.0;
         return new AABB(tornado.getX() - radius, tornado.getY() - 2.0, tornado.getZ() - radius,
-                tornado.getX() + radius, tornado.getY() + tornado.scale().height(), tornado.getZ() + radius);
+                tornado.getX() + radius, tornado.getY() + tornado.scale().height() * LONGEST, tornado.getZ() + radius);
     }
 }

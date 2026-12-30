@@ -1,0 +1,126 @@
+# Length and effects of the seasons
+[seasons]
+	# Set to false to stop the calendar in the current season
+	enabled = true
+	# Length of spring in Minecraft days (20 minutes each)
+	# From 1 to 365
+	springDays = 16
+	# Length of summer in Minecraft days
+	# From 1 to 365
+	summerDays = 16
+	# Length of autumn in Minecraft days
+	# From 1 to 365
+	autumnDays = 16
+	# Length of winter in Minecraft days
+	# From 1 to 365
+	winterDays = 16
+	# Share of a season that is spent changing into the next one. 0 = sudden change, 0.5 = always changing
+	# From 0.0 to 0.5
+	transition = 0.35
+	# Season in which new worlds begin
+	# One of SPRING, SUMMER, AUTUMN, WINTER
+	startSeason = "SPRING"
+	# Crops under the open sky grow more slowly in the cold and in a drought
+	seasonalCrops = true
+
+# How often and how strongly the weather changes
+[weather]
+	# Set to false to keep the current weather until a command changes it
+	enabled = true
+	# How often it is not clear. 2 = twice as often
+	# From 0.0 to 4.0
+	frequency = 1.0
+	# Multiplies how long every weather lasts
+	# From 0.25 to 4.0
+	duration = 1.0
+	# Multiplies rain, thunder and darkness of storms
+	# From 0.25 to 2.0
+	stormIntensity = 1.0
+	# Multiplies the wind
+	# From 0.0 to 2.0
+	windStrength = 1.0
+	# Multiplies the number of lightning strikes
+	# From 0.0 to 3.0
+	lightning = 1.0
+	# Allows blizzards, extreme frost, heat waves, severe storms, superstorms and tornadoes
+	extremeWeather = true
+
+# Tornadoes
+[tornado]
+	# Whether tornadoes form by themselves. The command always works
+	enabled = true
+	# How often a severe storm produces a tornado. 0 = never
+	# From 0.0 to 5.0
+	frequency = 1.0
+	# Most tornadoes at the same time in one dimension
+	# From 1 to 4
+	maxActive = 1
+	# NONE = nothing breaks, PLANTS = leaves, grass, crops and snow, EVERYTHING = also buildings
+	# One of NONE, PLANTS, EVERYTHING
+	destruction = "PLANTS"
+	# Most blocks one tornado checks per tick. Lower is faster
+	# From 1 to 200
+	blocksPerTick = 24
+	# Most torn-out blocks in the air at the same time
+	# From 0 to 200
+	flyingBlocks = 40
+	# Tornadoes pull in animals, monsters and items
+	liftEntities = true
+	# Tornadoes pull in players
+	liftPlayers = true
+	# Multiplies the damage inside the funnel
+	# From 0.0 to 5.0
+	damage = 1.0
+	# Tornadoes break nothing this close to the world spawn
+	# From 0 to 1000
+	safeSpawnRadius = 64
+
+# Cold and heat
+[temperature]
+	# Whether players feel cold and heat
+	enabled = true
+	# 0.5 = gentle, 1 = normal, 2 = harsh
+	# From 0.25 to 3.0
+	difficulty = 1.0
+	# Cold and heat make players slow, weak and hungry
+	effects = true
+	# Freezing and heat stroke hurt
+	damage = true
+
+# Changes in the world
+[environment]
+	# Falling snow piles up
+	snowAccumulation = true
+	# Highest pile of snow in layers. 8 layers are one block
+	# From 1 to 8
+	maxSnowLayers = 5
+	# Warm weather melts snow layers under the open sky
+	snowMelting = true
+	# Open water freezes in frost
+	waterFreezing = true
+	# Warm weather melts ice under the open sky
+	iceMelting = true
+	# Strong wind pushes players, animals and items
+	windMovesEntities = true
+	# The strongest storms tear leaves and flowers away
+	stormsBreakPlants = true
+
+# Limits for the work of the server
+[performance]
+	# Ticks between two steps of the weather simulation
+	# From 5 to 100
+	simulationInterval = 20
+	# Block columns checked per tick for snow and ice
+	# From 0 to 1024
+	columnsPerTick = 96
+	# Distance in chunks around players in which snow and ice change
+	# From 2 to 16
+	processingRadius = 8
+	# Seconds between two routine packets to the clients
+	# From 5 to 60
+	syncSeconds = 15
+
+# Where the mod is active
+[dimensions]
+	# Dimensions with seasons and weather. Only useful for dimensions with a sky
+	active = ["minecraft:overworld"]
