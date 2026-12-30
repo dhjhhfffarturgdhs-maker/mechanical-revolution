@@ -53,9 +53,13 @@ vec4 readAir(float depth) {
     return sum / weights;
 }
 
-// In a blizzard or in thick fog one cannot see the clouds either, only the light air in front of them.
-vec3 behindFog(vec3 cloud) {
-    return mix(cloud, toLight(FogColor.rgb), clamp01(max(Air.z * 1.1, max(Air.y, Air.x * 0.4) * 0.95)));
+// In a blizzard or in thick fog one cannot see the clouds either, only the light air in front of them. In rain, only the
+// lower part of the sky disappears. Hills and trees there have the colour of the fog too, so they need it behind them.
+vec3 behindFog(vec3 cloud, vec3 direction) {
+    float everywhere = clamp01(max(Air.z * 1.1, max(Air.y, Air.x * 0.12) * 0.95));
+    float thick = max(Air.z, Air.x * 0.18 + Air.y * 0.45);
+    float low = 1.0 - smoothstep(0.02 + 0.5 * thick, 0.10 + 1.7 * thick, direction.y);
+    return mix(cloud, toLight(FogColor.rgb), max(everywhere, low));
 }
 
 vec4 readClouds() {
@@ -93,7 +97,7 @@ vec3 skyTowards(vec3 direction) {
         float seen = textureLod(BillowSampler, place / 2048.0, 0.0).r;
         float cover = clamp01((seen - 1.0 + CloudColor.w) * 3.0) * smoothstep(0.04, 0.42, direction.y);
         vec3 cloud = toLight(CloudColor.rgb) * mix(vec3(0.62), LightColor.rgb * 1.05, LightDirection.w) * mix(1.0, 0.6, Storm.x);
-        sky = mix(sky, behindFog(cloud), cover * 0.85);
+        sky = mix(sky, behindFog(cloud, direction), cover * 0.85);
     }
     return sky + northernGlow(direction) + sunHalo(direction);
 }
@@ -323,7 +327,7 @@ void main() {
         if (away > 150.0) {
             vec4 cloud = readClouds();
             // At night the picture holds the northern lights too, and they are light that is added.
-            color = Ground.w > 0.0 ? color * (1.0 - cloud.a) + cloud.rgb : mix(color, behindFog(cloud.rgb), cloud.a);
+            color = Ground.w > 0.0 ? color * (1.0 - cloud.a) + cloud.rgb : mix(color, behindFog(cloud.rgb, direction), cloud.a);
         }
         if (Ground.z > 0.0) color += rainbow(direction) * smoothstep(60.0, 260.0, away);
         // Mist: it hides what is behind it, and where the sun reaches it, it shines.

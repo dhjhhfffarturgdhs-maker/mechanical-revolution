@@ -41,7 +41,7 @@ record SceneAir(double clouds, double tower, double mist, double rainbow, double
         double damp = season.mix(0.75, 0.32, 1.0, 0.42) * Maths.smooth(0.10, 0.60, humidity);
         double steam = 0.40 * wetness * light.strength() * (light.day() > 0.5 ? 1.0 : 0.0) * (1.0 - falling);
         double mist = 0.62 * dawn(light) * damp * still + 0.16 * (1.0 - light.day()) * damp * still
-                + 0.85 * mood.fog() + 0.24 * falling + steam;
+                + 0.60 * mood.fog() + 0.10 * falling + steam;
 
         double lowSun = light.day() * (1.0 - Maths.smooth(0.50, 0.68, light.sun().y));
         double rainbow = Maths.smooth(0.12, 0.40, wetness) * (1.0 - Maths.smooth(0.05, 0.40, rain)) * light.strength() * lowSun * (1.0 - mood.snow());

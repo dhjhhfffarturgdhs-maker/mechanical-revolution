@@ -16,11 +16,11 @@ public enum WeatherType {
     CLEAR(calm().wind(0.5, 5.0).moisture(-0.10).pressure(1022).minutes(7, 18)),
     LIGHT_RAIN(calm().precipitation(0.40).wind(2, 7).fog(0.10).darkness(0.25).temperature(-2)
             .moisture(0.20).pressure(1008).minutes(4, 9)),
-    HEAVY_RAIN(calm().precipitation(0.90).wind(5, 12).fog(0.30).darkness(0.50).temperature(-4)
+    HEAVY_RAIN(calm().precipitation(0.90).wind(5, 12).fog(0.24).darkness(0.50).temperature(-4)
             .moisture(0.25).pressure(1000).minutes(4, 9)),
-    THUNDERSTORM(calm().precipitation(0.90).thunder(0.60).wind(8, 16).fog(0.28).darkness(0.65).temperature(-5)
+    THUNDERSTORM(calm().precipitation(0.90).thunder(0.60).wind(8, 16).fog(0.22).darkness(0.65).temperature(-5)
             .moisture(0.25).pressure(994).minutes(4, 8)),
-    SEVERE_THUNDERSTORM(calm().precipitation(1.00).thunder(1.00).wind(14, 25).fog(0.38).darkness(0.85).temperature(-7)
+    SEVERE_THUNDERSTORM(calm().precipitation(1.00).thunder(1.00).wind(14, 25).fog(0.28).darkness(0.85).temperature(-7)
             .moisture(0.25).pressure(984).minutes(3, 7).extreme()),
     STRONG_WIND(calm().wind(13, 23).darkness(0.10).temperature(-2)
             .moisture(-0.10).pressure(1001).minutes(3, 8)),
@@ -40,7 +40,7 @@ public enum WeatherType {
             .moisture(-0.35).pressure(1028).minutes(8, 16).extreme()),
     TORNADO(calm().precipitation(0.75).thunder(0.85).wind(20, 32).fog(0.12).darkness(0.90).temperature(-6)
             .moisture(0.20).pressure(972).minutes(3, 6).extreme()),
-    SUPERSTORM(calm().precipitation(1.00).thunder(1.00).wind(26, 40).fog(0.50).darkness(1.00).temperature(-8)
+    SUPERSTORM(calm().precipitation(1.00).thunder(1.00).wind(26, 40).fog(0.36).darkness(1.00).temperature(-8)
             .moisture(0.30).pressure(966).minutes(4, 8).extreme());
 
     private static final WeatherType[] VALUES = values();

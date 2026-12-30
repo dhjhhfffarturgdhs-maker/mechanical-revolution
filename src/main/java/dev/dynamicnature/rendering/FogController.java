@@ -41,9 +41,13 @@ public final class FogController {
     private static void thicken(FogData data, double density) {
         double clear = Math.max(THICKEST * 2.0, data.renderDistanceEnd);
         double end = clear * Math.pow(THICKEST / clear, density);
+        // Somebody who is blinded sees even less.
+        if (data.environmentalEnd <= end) return;
         double start = end * Maths.lerp(density, 0.55, 0.0);
-        data.environmentalEnd = Math.min(data.environmentalEnd, (float) end);
-        data.environmentalStart = Math.min(data.environmentalStart, (float) start);
+        // When a shower begins, Minecraft's own thin haze turns into this fog without a jump.
+        double share = Maths.smooth(0.0, 0.08, density);
+        data.environmentalEnd = (float) Maths.lerp(share, data.environmentalEnd, end);
+        data.environmentalStart = (float) Maths.lerp(share, data.environmentalStart, start);
         data.skyEnd = Math.min(data.skyEnd, (float) (end * 1.6));
         data.cloudEnd = Math.min(data.cloudEnd, (float) (end * 2.2));
     }

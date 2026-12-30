@@ -3,24 +3,27 @@ package dev.dynamicnature.particles;
 import dev.dynamicnature.rendering.ClientNature;
 import dev.dynamicnature.rendering.LocalWeather;
 import dev.dynamicnature.rendering.LocalWeather.Value;
+import dev.dynamicnature.shaders.ShaderSupport;
 import dev.dynamicnature.shaders.scene.SceneShaders;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.ParticleRenderType;
+import net.minecraft.client.particle.SingleQuadParticle;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.world.entity.Entity;
 import org.jetbrains.annotations.Nullable;
 
 /** Everything that is simply carried by the wind: dust, blown snow, mist and storm clouds. */
 public final class DriftParticle extends WeatherParticle {
-    /** From this size on (half the width in blocks) a particle belongs to the group of large particles. */
-    private static final float LARGE = 6.0F;
-    /** Ticks a cloud has left when the built-in shaders begin to paint the sky. */
+    /** Block light and sky light at their brightest. */
+    private static final int FULL_LIGHT = 0xF000F0;
+    /** Ticks a cloud has left when shaders begin to paint the sky. */
     private static final int LEAVING = 25;
 
     /** Share of the wind speed the particle reaches. Clouds are slow, dust is fast. */
     private final double drift;
     private final double lift;
     private final float spin;
+    private boolean cloud;
     private @Nullable Entity center;
     private double turn;
 
@@ -55,6 +58,7 @@ public final class DriftParticle extends WeatherParticle {
     static DriftParticle cloud(ClientLevel level, double x, double y, double z, TextureAtlasSprite sprite) {
         DriftParticle particle = new DriftParticle(level, x, y, z, sprite, 0.30, 0.0, 0.002F);
         particle.size(30.0 + particle.random.nextFloat() * 26.0).lasting(360 + particle.random.nextInt(240)).opacity(0.62).fading(90, 110);
+        particle.cloud = true;
         return particle;
     }
 
@@ -81,13 +85,25 @@ public final class DriftParticle extends WeatherParticle {
 
     @Override
     public ParticleRenderType getGroup() {
-        return quadSize > LARGE ? LargeParticleGroup.TYPE : super.getGroup();
+        return cloud ? LargeParticleGroup.TYPE : super.getGroup();
+    }
+
+    @Override
+    public SingleQuadParticle.Layer getLayer() {
+        // Shader packs of other mods only know the ways of drawing that Minecraft has itself.
+        return cloud && !ShaderSupport.isShaderPackActive() ? LargeParticleGroup.LAYER : super.getLayer();
+    }
+
+    /** Clouds already have the colour of the sky around them, which knows whether it is day or night. */
+    @Override
+    protected int getLightColor(float partialTick) {
+        return cloud ? FULL_LIGHT : super.getLightColor(partialTick);
     }
 
     @Override
     public void tick() {
         oRoll = roll;
-        if (quadSize > LARGE && SceneShaders.drawsClouds()) age = Math.max(age, lifetime - LEAVING);
+        if (cloud && (SceneShaders.drawsClouds() || ShaderSupport.useCompatibleEffects())) age = Math.max(age, lifetime - LEAVING);
         super.tick();
         if (center != null && !center.isRemoved()) {
             orbit(center);

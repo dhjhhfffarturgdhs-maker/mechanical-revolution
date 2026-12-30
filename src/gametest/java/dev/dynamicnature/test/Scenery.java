@@ -7,6 +7,8 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.client.gui.screens.worldselection.WorldCreationUiState;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.gamerules.GameRules;
 
 /** An ordinary world, always the same one, in which pictures of seasons and storms are taken. */
@@ -36,9 +38,14 @@ record Scenery(ClientGameTestContext context, TestSingleplayerContext world, Tes
         creator.getGameRules().set(GameRules.SPAWN_MOBS, false, null);
     }
 
-    /** Explores the middle of the world. The rows are done one by one, so that the game does not stand still. */
+    /** Explores the land around the next forest. The rows are done one by one, so that the game does not stand still. */
     private static Viewpoint.Map survey(ClientGameTestContext context, TestServerContext server) {
-        Viewpoint.Map map = new Viewpoint.Map(0, 0);
+        BlockPos forest = server.computeOnServer(running -> {
+            var found = running.overworld().findClosestBiome3d(biome -> biome.is(Biomes.FOREST), new BlockPos(0, 64, 0), 6400, 32, 64);
+            return found == null ? BlockPos.ZERO : found.getFirst();
+        });
+        System.out.println("there is a forest at " + forest);
+        Viewpoint.Map map = new Viewpoint.Map(forest.getX(), forest.getZ());
         for (int row = 0; row < map.rows(); row++) {
             int now = row;
             server.runOnServer(running -> map.survey(running.overworld(), now));

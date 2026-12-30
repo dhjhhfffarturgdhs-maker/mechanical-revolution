@@ -125,6 +125,21 @@ public class NatureGameTest {
                 .thenSucceed();
     }
 
+    /** The command of Minecraft must put a tornado where the player wants it. */
+    @GameTest(maxTicks = 100)
+    public void aSummonedTornadoStaysAtItsPlace(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        Vec3 place = helper.absolutePos(new BlockPos(2, 0, 2)).getCenter();
+        run(level, "summon dynamicnature:tornado " + place.x + " " + place.y + " " + place.z);
+        helper.runAfterDelay(20, () -> {
+            var found = level.getEntities(ModEntities.TORNADO, one -> !one.isRemoved() && one.position().distanceTo(place) < 8.0);
+            System.out.println("summoned at " + place + ", found " + found.size() + " there");
+            helper.assertTrue(!found.isEmpty(), "the summoned tornado is not at its place");
+            found.forEach(TornadoEntity::discard);
+            helper.succeed();
+        });
+    }
+
     private static void begin(GameTestHelper helper, TornadoEntity tornado, Vec3 start) {
         tornado.snapTo(start.x, start.y, start.z);
         helper.assertTrue(helper.getLevel().addFreshEntity(tornado), "the world does not accept the tornado");

@@ -21,6 +21,7 @@ public class MenuClientTest implements FabricClientGameTest {
     @Override
     public void runTest(ClientGameTestContext context) {
         Stage.large(context);
+        ClientSettings before = context.computeOnClient(minecraft -> ClientSettings.get());
         for (String language : new String[] {"uk_ua", "ru_ru", "en_us"}) {
             context.runOnClient(minecraft -> {
                 minecraft.getLanguageManager().setSelected(language);
@@ -41,7 +42,7 @@ public class MenuClientTest implements FabricClientGameTest {
             }
             context.setScreen(() -> null);
         }
-        Stage.check(context.computeOnClient(minecraft -> ClientSettings.get().equals(ClientSettings.DEFAULT)), "looking at the pages has changed a setting");
+        Stage.check(context.computeOnClient(minecraft -> ClientSettings.get()).equals(before), "looking at the pages has changed a setting");
     }
 
     private static void press(ClientGameTestContext context, String key) {

@@ -1,5 +1,6 @@
 package dev.dynamicnature.test;
 
+import dev.dynamicnature.configuration.ClientConfig;
 import dev.dynamicnature.configuration.ConfigFiles;
 import dev.dynamicnature.configuration.SceneQuality;
 import dev.dynamicnature.rendering.ClientNature;
@@ -41,6 +42,9 @@ final class Stage {
     static void prepare(ClientGameTestContext context, TestServerContext server, String mode, int chunks) {
         server.runCommand("gamemode " + mode + " @a");
         context.runOnClient(minecraft -> {
+            // This computer is so slow that the mod would leave out most of the particles.
+            ClientConfig.ADAPTIVE.set(false);
+            ConfigFiles.applyClient();
             minecraft.options.renderDistance().set(chunks);
             minecraft.options.simulationDistance().set(5);
             minecraft.options.framerateLimit().set(260);

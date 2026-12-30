@@ -121,6 +121,14 @@ tasks.register('runFinishedMod', net.fabricmc.loom.task.prod.ClientProductionRun
     description = 'Runs the tests in the game window with the finished file in the same game that players have.'
     mods.from remapGametestJar
     runDir = layout.buildDirectory.dir('run/finishedMod')
+    // One of the tests starts a server, which asks for this file. "-Pminecraft_eula=true" says that you agree.
+    def agreed = providers.gradleProperty('minecraft_eula').map { it == 'true' }.orElse(false)
+    def eula = layout.buildDirectory.file('run/finishedMod/eula.txt')
+    doFirst {
+        def file = eula.get().asFile
+        file.parentFile.mkdirs()
+        file.text = "eula=${agreed.get()}\n"
+    }
     jvmArgs.addAll(['-Dfabric.client.gametest', withoutWaiting])
     useXVFB = false
     javaLauncher = javaToolchains.launcherFor {

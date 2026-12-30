@@ -163,9 +163,12 @@ public final class TornadoEntity extends Entity {
 
     @Override
     protected void readAdditionalSaveData(ValueInput input) {
+        double lifetime = input.getDoubleOr("lifetime", 0.0);
+        // The command /summon comes here as well, without any data and before the tornado stands at its place.
+        if (lifetime <= 0.0) return;
         TornadoScale scale = TornadoScale.byOrdinal(input.getIntOr("scale", 0));
         start(new TornadoTrack(scale, input.getLongOr("seed", 0L), getX(), getZ(), input.getDoubleOr("heading", 0.0),
-                input.getDoubleOr("age", 0.0), input.getDoubleOr("lifetime", 60.0)));
+                input.getDoubleOr("age", 0.0), lifetime));
     }
 
     @Override

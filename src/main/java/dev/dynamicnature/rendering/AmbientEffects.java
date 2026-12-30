@@ -17,6 +17,7 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -48,7 +49,7 @@ final class AmbientEffects {
         if (settings.rainSplashes()) rain(level, camera, weather, random);
         // The built-in shaders draw the whole storm sky, so the single clouds would only be in the way.
         boolean simpleSky = ShaderSupport.useCompatibleEffects() || SceneShaders.drawsClouds();
-        if (settings.stormClouds() && !simpleSky) clouds(level, camera, weather, random);
+        if (settings.stormClouds() && !simpleSky) clouds(minecraft, level, camera, weather, random);
     }
 
     private static void leaves(Minecraft minecraft, ClientLevel level, Vec3 camera, ClientNature nature, RandomSource random) {
@@ -143,9 +144,11 @@ final class AmbientEffects {
     }
 
     /** Large, dark, soft clouds that drift below the normal ones while a storm is near. */
-    private static void clouds(ClientLevel level, Vec3 camera, LocalWeather weather, RandomSource random) {
-        double darkness = weather.get(Value.DARKNESS);
-        double amount = Maths.smooth(0.45, 0.95, darkness);
+    private static void clouds(Minecraft minecraft, ClientLevel level, Vec3 camera, LocalWeather weather, RandomSource random) {
+        double amount = Maths.smooth(0.45, 0.95, weather.get(Value.DARKNESS));
+        // For a moment lightning makes the sky white. Clouds of that colour would stay for half a minute.
+        if (amount <= 0.0 || level.getSkyFlashTime() > 0) return;
+        int sky = skyColor(minecraft);
         int attempts = attempts(0.55 * amount, random);
         for (int i = 0; i < attempts; i++) {
             double angle = random.nextDouble() * Maths.TWO_PI;
@@ -153,13 +156,14 @@ final class AmbientEffects {
             double base = Math.max(camera.y + CLOUD_HEIGHT * 0.7, level.getSeaLevel() + CLOUD_HEIGHT);
             WeatherParticle cloud = NatureParticles.spawn(ModParticles.STORM_CLOUD,
                     camera.x + Math.cos(angle) * distance, base + random.nextDouble() * 14.0, camera.z + Math.sin(angle) * distance);
-            if (cloud != null) cloud.color(cloudColor(darkness, random)).opacity(0.35 + 0.35 * amount);
+            // Some are a little lighter than the sky, most are darker.
+            if (cloud != null) cloud.color(Colors.scaleRgb(sky, 0.68 + random.nextDouble() * 0.54)).opacity(0.35 + 0.30 * amount);
         }
     }
 
-    static int cloudColor(double darkness, RandomSource random) {
-        double grey = Maths.lerp(darkness, 150.0, 58.0) * (0.88 + random.nextDouble() * 0.24);
-        return Colors.argb(255.0, grey * 0.96, grey, grey * 1.05);
+    /** The colour of the sky at this moment, with weather and time of day. */
+    static int skyColor(Minecraft minecraft) {
+        return minecraft.gameRenderer.getMainCamera().attributeProbe().getValue(EnvironmentAttributes.SKY_COLOR, 1.0F);
     }
 
     private static BlockPos surface(ClientLevel level, double x, double z) {

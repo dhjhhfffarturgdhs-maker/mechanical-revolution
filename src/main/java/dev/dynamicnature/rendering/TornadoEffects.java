@@ -6,6 +6,7 @@ import dev.dynamicnature.particles.NatureParticles;
 import dev.dynamicnature.particles.VortexParticle;
 import dev.dynamicnature.particles.WeatherParticle;
 import dev.dynamicnature.registry.ModParticles;
+import dev.dynamicnature.shaders.ShaderSupport;
 import dev.dynamicnature.shaders.scene.SceneShaders;
 import dev.dynamicnature.tornado.TornadoEntity;
 import dev.dynamicnature.tornado.TornadoField;
@@ -16,6 +17,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -27,6 +29,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 final class TornadoEffects {
     private static final double SEEN_FROM = 180.0;
     private static final double FELT_FROM = 150.0;
+    private static final int EARTH = 0xFF7A6148;
 
     private double closest;
 
@@ -44,7 +47,8 @@ final class TornadoEffects {
             double share = strength * Maths.smooth(SEEN_FROM, 40.0, distance);
             debris(level, tornado, share, random);
             // The built-in shaders paint clouds down to the funnel. In front of them a single cloud would look like cardboard.
-            if (ClientSettings.get().stormClouds() && !SceneShaders.drawsClouds()) wallCloud(tornado, strength, random);
+            boolean simpleSky = ShaderSupport.useCompatibleEffects() || SceneShaders.drawsClouds();
+            if (ClientSettings.get().stormClouds() && !simpleSky && level.getSkyFlashTime() == 0) wallCloud(minecraft, tornado, strength, random);
         }
         pull(player, tornado);
     }
@@ -69,14 +73,15 @@ final class TornadoEffects {
             int ground = level.getHeight(Heightmap.Types.MOTION_BLOCKING, blockX, blockZ);
             BlockPos below = new BlockPos(blockX, ground - 1, blockZ);
             BlockState state = level.getBlockState(below);
-            int color = state.getMapColor(level, below).col | 0xFF000000;
+            // Under the grass there is earth, and that is what flies.
+            int color = state.is(BlockTags.DIRT) ? EARTH : state.getMapColor(level, below).col | 0xFF000000;
 
             boolean dust = random.nextInt(3) != 0;
             WeatherParticle particle = NatureParticles.spawn(ModParticles.DEBRIS, x, ground + random.nextDouble() * 1.5, z);
             if (!(particle instanceof VortexParticle vortex)) continue;
             vortex.around(tornado, dust ? 0.30 : 0.14);
             if (dust) {
-                vortex.color(Colors.lerpRgb(0.45, color, 0xFF8C7B66)).size(1.0 + core * 0.16 + random.nextDouble()).opacity(0.55);
+                vortex.color(Colors.scaleRgb(color, 0.75 + random.nextDouble() * 0.40)).size(1.6 + core * 0.22 + random.nextDouble() * 1.6).opacity(0.62);
             } else {
                 vortex.color(Colors.scaleRgb(color, 0.7)).size(0.18 + random.nextDouble() * 0.35);
             }
@@ -84,7 +89,8 @@ final class TornadoEffects {
     }
 
     /** The low, turning cloud from which the funnel hangs. */
-    private static void wallCloud(TornadoEntity tornado, double strength, RandomSource random) {
+    private static void wallCloud(Minecraft minecraft, TornadoEntity tornado, double strength, RandomSource random) {
+        int sky = AmbientEffects.skyColor(minecraft);
         double height = tornado.scale().height();
         double radius = TornadoField.radiusAt(1.0, tornado.scale().coreRadius());
         int count = AmbientEffects.attempts(0.7 * strength, random);
@@ -97,7 +103,7 @@ final class TornadoEffects {
             if (!(cloud instanceof DriftParticle drifting)) continue;
             // The inner part turns faster, as in a real supercell.
             drifting.orbiting(tornado, 0.045 * strength * radius / (radius + distance));
-            drifting.color(AmbientEffects.cloudColor(0.95, random)).size(radius * (0.7 + random.nextDouble() * 0.5))
+            drifting.color(Colors.scaleRgb(sky, 0.55 + random.nextDouble() * 0.35)).size(radius * (0.7 + random.nextDouble() * 0.5))
                     .lasting(150).fading(45, 60).opacity(0.75);
         }
     }
