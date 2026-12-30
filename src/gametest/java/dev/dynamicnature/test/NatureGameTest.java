@@ -25,6 +25,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -107,11 +108,11 @@ public class NatureGameTest {
                     helper.assertTrue(waits < 60, "in summer wheat waits " + waits + " of 200 times");
                     run(level, "dn weather clear");
                     run(level, "dn season spring 50");
+                    makeRoom(level, start, true);
                     begin(helper, tornado, start);
                     yearBefore[0] = nature.snapshot().seasonTicks();
                     run(level, "time add 5d");
                 })
-                // Longer is not possible without players: the tornado would leave the loaded part of the world.
                 .thenIdle(100)
                 .thenExecute(() -> {
                     double days = (nature.snapshot().seasonTicks() - yearBefore[0]) / 24000.0;
@@ -123,6 +124,7 @@ public class NatureGameTest {
                     helper.assertTrue(tornado.strength() > 0.0, "the tornado stays weak");
                     helper.assertTrue(way > 1.0, "the tornado does not move");
                     tornado.discard();
+                    makeRoom(level, start, false);
                 })
                 .thenSucceed();
     }
@@ -132,14 +134,27 @@ public class NatureGameTest {
     public void aSummonedTornadoStaysAtItsPlace(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         Vec3 place = helper.absolutePos(new BlockPos(2, 0, 2)).getCenter();
+        makeRoom(level, place, true);
         expect(helper, String.format(Locale.ROOT, "summon dynamicnature:tornado %.1f %.1f %.1f", place.x, place.y, place.z), "Summoned");
         helper.runAfterDelay(20, () -> {
             var found = level.getEntities(ModEntities.TORNADO, one -> !one.isRemoved() && one.position().distanceTo(place) < 8.0);
             System.out.println("summoned at " + place + ", found " + found.size() + " there");
             helper.assertTrue(!found.isEmpty(), "the summoned tornado is not at its place");
             found.forEach(TornadoEntity::discard);
+            makeRoom(level, place, false);
             helper.succeed();
         });
+    }
+
+    /** Without players only the chunk of the test moves. A tornado needs the chunks around it as well, or it dies at the border. */
+    private static void makeRoom(ServerLevel level, Vec3 middle, boolean moving) {
+        ChunkPos chunk = new ChunkPos(BlockPos.containing(middle));
+        for (int x = -2; x <= 2; x++) {
+            for (int z = -2; z <= 2; z++) {
+                // The one in the middle belongs to the test itself.
+                if (x != 0 || z != 0) level.setChunkForced(chunk.x + x, chunk.z + z, moving);
+            }
+        }
     }
 
     private static void begin(GameTestHelper helper, TornadoEntity tornado, Vec3 start) {

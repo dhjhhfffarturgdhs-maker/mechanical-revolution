@@ -11,7 +11,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import java.util.Random;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
@@ -82,6 +81,7 @@ public class TogetherClientTest implements FabricClientGameTest {
                 scene("frost", this::freeze);
                 scene("settings of the host", this::shareSettings);
                 scene("a slow server", this::bearSlowServer);
+                scene("time stands still", this::stopTime);
                 scene("tornado", this::meetTornado);
                 scene("a tornado where nothing moves", this::summonBehindBorder);
                 scene("a tornado that goes away", this::letTornadoGo);
@@ -105,6 +105,9 @@ public class TogetherClientTest implements FabricClientGameTest {
             System.out.println("PROBLEM, " + name + ": " + problem.getMessage());
             problems.add(name + ": " + problem.getMessage());
         }
+        // The next part starts with two living players and without a tornado.
+        server.runCommand(KILL_TORNADOES);
+        friend.ask("live");
     }
 
     /** Opens the world like a player: Esc, "Open to LAN", "Start LAN World". */
@@ -248,18 +251,37 @@ public class TogetherClientTest implements FabricClientGameTest {
         }
     }
 
+    /** "/tick freeze" stops everything except the players. For both of them the storms have to stop as well. */
+    private void stopTime() {
+        server.runCommand("tick freeze");
+        context.waitTicks(80);
+        Report ownBefore = Report.of(context);
+        Report friendsBefore = friend.look();
+        Report truthBefore = Report.of(server);
+        context.waitTicks(120);
+        double own = Report.of(context).stormsApart(ownBefore);
+        double friends = friend.look().stormsApart(friendsBefore);
+        double truth = Report.of(server).stormsApart(truthBefore);
+        server.runCommand("tick unfreeze");
+        System.out.println("while time stood still, the storms moved " + truth + " blocks on the server, " + own + " for the host, " + friends + " for the friend");
+        Stage.check(truth < 1.0 && own < 1.0 && friends < 1.0, "the storms move although time stands still");
+        context.waitTicks(100);
+        agree("after time went on");
+    }
+
     /** Both see the tornado at the same place. It lifts the friend and hurts him, but he stays in the game. */
     private void meetTornado() {
-        String tornado = "execute at @e[type=dynamicnature:tornado,limit=1] positioned ~%d ~ ~%d run tp %s ~ ~ ~ facing entity @e[type=dynamicnature:tornado,limit=1]";
         server.runCommand("dn weather clear");
         server.runCommand("gamemode creative " + host);
+        // With this setting of the host they can watch it from a short distance.
+        liftPlayers(false);
         meet();
         server.runCommand("dn tornado spawn ef5");
         context.waitTicks(500);
         double strength = Report.of(server).number("tornadoStrength");
         Stage.check(strength > 0.4, "after 25 seconds the tornado has only a strength of " + strength);
-        server.runCommand(String.format(Locale.ROOT, tornado, -66, 0, host));
-        server.runCommand(String.format(Locale.ROOT, tornado, -58, -3, Friend.NAME));
+        toTornado(host, -66, 0);
+        toTornado(Friend.NAME, -58, -3);
         context.waitTicks(40);
         Report friends = friend.look();
         Report own = Report.of(context);
@@ -269,28 +291,45 @@ public class TogetherClientTest implements FabricClientGameTest {
         System.out.println("the tornado of the friend is " + friendsError + " blocks away from the real one, the one of the host " + ownError);
         Stage.check(friendsError < 6.0 && ownError < 6.0, "the tornado is not at the same place for both: " + friendsError + " and " + ownError);
         Stage.large(context);
-        server.runCommand(String.format(Locale.ROOT, tornado, -66, 0, host));
-        server.runCommand(String.format(Locale.ROOT, tornado, -58, -3, Friend.NAME));
+        toTornado(host, -66, 0);
+        toTornado(Friend.NAME, -58, -3);
         context.waitTicks(4);
         Stage.picture(context, "together-5-tornado-host");
         Stage.small(context);
-        server.runCommand(String.format(Locale.ROOT, tornado, -66, 0, Friend.NAME));
-        server.runCommand(String.format(Locale.ROOT, tornado, -58, 3, host));
+        toTornado(Friend.NAME, -66, 0);
+        toTornado(host, -58, 3);
         friend.ask("picture together-5-tornado-friend");
+        toTornado(Friend.NAME, 4, 0);
+        Report calm = friend.watch(40);
+        Stage.check(calm.number("highest") < -58.0 && calm.number("weakest") > 19.0, "the tornado lifts the friend although the host has switched that off: " + calm.line());
 
-        server.runCommand(String.format(Locale.ROOT, tornado, 4, 0, Friend.NAME));
+        liftPlayers(true);
+        toTornado(Friend.NAME, 4, 0);
         Report first = friend.watch(14);
         System.out.println("in the tornado the friend has at least " + first.text("weakest") + " health left");
         Stage.check(first.number("weakest") < 20.0, "the tornado does not hurt the friend");
         // For the rest of the flight nothing can hurt him.
         server.runCommand("effect give " + Friend.NAME + " minecraft:resistance 60 4 true");
-        server.runCommand(String.format(Locale.ROOT, tornado, 4, 0, Friend.NAME));
+        friend.ask("live");
+        toTornado(Friend.NAME, 4, 0);
         Report flight = friend.watch(260);
         System.out.println("the friend was up to " + flight.text("highest") + " high and " + flight.text("longestFlight") + " ticks in the air");
-        Stage.check(flight.number("highest") > -45.0, "the tornado does not lift the friend: " + flight.text("highest"));
+        Stage.check(flight.number("highest") > -30.0, "the tornado does not lift the friend: " + flight.text("highest"));
         Stage.check(flight.number("longestFlight") > 90.0, "the flight was too short to say whether the server throws him out: " + flight.text("longestFlight"));
-        server.runCommand(KILL_TORNADOES);
-        friend.ask("live");
+    }
+
+    private void liftPlayers(boolean lift) {
+        context.runOnClient(minecraft -> {
+            CommonConfig.TORNADO_LIFTS_PLAYERS.set(lift);
+            ConfigFiles.applyCommon();
+        });
+        context.waitTicks(40);
+    }
+
+    /** Puts somebody near the tornado, looking at it. */
+    private void toTornado(String player, int east, int south) {
+        String tornado = "@e[type=dynamicnature:tornado,limit=1]";
+        server.runCommand("execute at " + tornado + " positioned ~" + east + " ~ ~" + south + " run tp " + player + " ~ ~ ~ facing entity " + tornado);
     }
 
     /** A few chunks away from the players the world stands still. A tornado must not stand there for ever, like a picture. */

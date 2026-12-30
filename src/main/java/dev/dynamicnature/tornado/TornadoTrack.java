@@ -81,6 +81,14 @@ public final class TornadoTrack {
         age = end;
     }
 
+    /** Keeps the tornado at a place it cannot leave, and lets it die there. */
+    public void halt(double atX, double atZ) {
+        x = atX;
+        z = atZ;
+        speed = 0.0;
+        dissipate();
+    }
+
     public TornadoScale scale() {
         return scale;
     }

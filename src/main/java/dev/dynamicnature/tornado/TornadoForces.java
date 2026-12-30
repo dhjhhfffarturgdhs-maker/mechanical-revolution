@@ -5,6 +5,7 @@ import dev.dynamicnature.registry.ModTags;
 import dev.dynamicnature.util.Maths;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LightningBolt;
@@ -38,8 +39,13 @@ public final class TornadoForces {
             if (isPlayer ? !rules.liftPlayers() : !rules.liftEntities()) continue;
 
             TornadoField.Flow wind = tornado.windAt(entity.getX(), entity.getY(), entity.getZ());
-            // The client of a player moves the player itself, with the same formula.
-            if (!isPlayer) drag(entity, wind);
+            if (entity instanceof ServerPlayer player) {
+                // The client of a player moves the player itself, with the same formula. Most servers throw out whoever floats
+                // for more than four seconds, but this flight is no cheating.
+                if (speed(wind) >= WEAKEST_WIND) player.connection.aboveGroundTickCount = 0;
+            } else {
+                drag(entity, wind);
+            }
             if (wind.y() > WEAKEST_WIND) entity.resetFallDistance();
             hurt(level, tornado, entity, rules);
         }
@@ -47,7 +53,7 @@ public final class TornadoForces {
 
     /** Changes the movement of a body so that it follows the wind. Light things follow faster. */
     public static void drag(Entity entity, TornadoField.Flow wind) {
-        double speed = Math.sqrt(wind.x() * wind.x() + wind.y() * wind.y() + wind.z() * wind.z());
+        double speed = speed(wind);
         if (speed < WEAKEST_WIND) return;
 
         double grip = GRIP * Maths.smooth(WEAKEST_WIND, WEAKEST_WIND * 3.0, speed)
@@ -59,6 +65,10 @@ public final class TornadoForces {
                 movement.x + (wind.x() * toTicks - movement.x) * grip,
                 movement.y + (wind.y() * toTicks - movement.y) * grip + (wind.y() > WEAKEST_WIND ? 0.03 : 0.0),
                 movement.z + (wind.z() * toTicks - movement.z) * grip);
+    }
+
+    private static double speed(TornadoField.Flow wind) {
+        return Math.sqrt(wind.x() * wind.x() + wind.y() * wind.y() + wind.z() * wind.z());
     }
 
     /** Things without weight, paintings, passengers and people who fly in creative mode are left alone. */

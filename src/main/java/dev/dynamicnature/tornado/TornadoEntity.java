@@ -35,6 +35,8 @@ public final class TornadoEntity extends Entity {
     private static final float SYNC_STEP = 0.02F;
     private static final double MOST_CLIMB_PER_TICK = 0.35;
     private static final double VISIBLE_BLOCKS = 420.0;
+    /** After a world was opened, it takes a moment until everything in it moves. */
+    private static final int CHECKS_UNTIL_LEFT_BEHIND = 3;
 
     /** Particles, sound and the pull on the own player. Set by the client, empty on a dedicated server. */
     private static volatile Consumer<TornadoEntity> clientTick = tornado -> {};
@@ -42,6 +44,8 @@ public final class TornadoEntity extends Entity {
     private final InterpolationHandler interpolation = new InterpolationHandler(this, 3);
     private final TornadoDestruction destruction = new TornadoDestruction();
     private TornadoTrack track;
+    private int ticksAtLastCheck = -1;
+    private int checksWithoutLife;
 
     private float strengthBefore;
     private float strengthNow;
@@ -88,11 +92,16 @@ public final class TornadoEntity extends Entity {
         double stormHeading = nature == null ? track.heading() : nature.snapshot().windAt(getX(), getZ()).angle();
         track.tick(1.0 / 20.0, stormHeading);
 
-        BlockPos foot = BlockPos.containing(track.x(), getY(), track.z());
-        // A tornado that leaves the loaded part of the world is gone. It must not load new chunks on its way.
-        if (track.isOver() || !level.hasChunkAt(foot)) {
+        if (track.isOver()) {
             discard();
             return;
+        }
+        BlockPos foot = BlockPos.containing(track.x(), getY(), track.z());
+        // Some chunks away from the players the world stands still. Behind that border the tornado would be a picture in the
+        // landscape, so it stays in front of it and dies.
+        if (!level.isPositionEntityTicking(foot)) {
+            track.halt(getX(), getZ());
+            foot = blockPosition();
         }
         double ground = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, foot.getX(), foot.getZ());
         setPos(track.x(), Maths.approach(getY(), ground, MOST_CLIMB_PER_TICK), track.z());
@@ -154,6 +163,16 @@ public final class TornadoEntity extends Entity {
     public TornadoField.Flow windAt(double x, double y, double z) {
         TornadoScale scale = scale();
         return TornadoField.at(x - getX(), y - getY(), z - getZ(), scale.coreRadius(), scale.maxWind(), scale.height(), strength());
+    }
+
+    /**
+     * Called once per step of the simulation, to find tornadoes that have been left behind by all players. They cannot notice it
+     * themselves, because nothing in their part of the world moves any more.
+     */
+    boolean isLeftBehind() {
+        checksWithoutLife = tickCount == ticksAtLastCheck ? checksWithoutLife + 1 : 0;
+        ticksAtLastCheck = tickCount;
+        return checksWithoutLife >= CHECKS_UNTIL_LEFT_BEHIND;
     }
 
     /** Lets the tornado die within the next seconds. */

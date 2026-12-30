@@ -120,6 +120,7 @@ public final class ServerNature implements NatureView {
         applyVanillaWeather();
         if (newWeather) onNewWeather(settings);
 
+        TornadoSpawner.removeLeftBehind(level);
         double seconds = passed / (double) TICKS_PER_SECOND;
         if (!players.isEmpty()) {
             LightningDirector.step(level, this, players, settings.weather().lightning(), seconds, random);

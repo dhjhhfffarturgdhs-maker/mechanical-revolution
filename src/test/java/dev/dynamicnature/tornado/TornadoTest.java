@@ -87,6 +87,24 @@ class TornadoTest {
         }
     }
 
+    /** At the border of the simulated part of the world it can go no further. */
+    @Test
+    void itDiesWhereItIsHalted() {
+        TornadoTrack track = new TornadoTrack(TornadoScale.EF3, 11L, 0, 0, 0, 40, 160);
+        double seconds = 0;
+        double last = track.strength();
+        while (!track.isOver()) {
+            track.tick(0.05, 0.0);
+            track.halt(3.0, 4.0);
+            seconds += 0.05;
+            assertEquals(3.0, track.x(), 1.0e-9);
+            assertEquals(4.0, track.z(), 1.0e-9);
+            assertTrue(track.strength() <= last + 0.02, "it becomes stronger while it dies, at second " + seconds);
+            last = track.strength();
+        }
+        assertTrue(seconds > 3 && seconds <= 26, "needs " + seconds + " s to disappear");
+    }
+
     @Test
     void strongTornadoesAreRare() {
         Random random = new Random(3);

@@ -19,6 +19,8 @@ public final class TornadoSpawner {
     private static final int ATTEMPTS = 12;
     private static final double NEAREST = 45.0;
     private static final double FARTHEST = 105.0;
+    /** The last attempt is almost this share closer than the first one. */
+    private static final double CLOSEST_SHARE = 0.6;
     /** Chance per second that a superstorm produces a tornado. */
     private static final double SUPERSTORM_CHANCE = 0.004;
 
@@ -53,10 +55,12 @@ public final class TornadoSpawner {
         TornadoScale size = scale != null ? scale : TornadoScale.pick(random, nature.weather().intensity());
         for (int i = 0; i < ATTEMPTS; i++) {
             double angle = wind + Math.PI + (random.nextDouble() - 0.5) * 1.6;
-            double distance = NEAREST + size.coreRadius() + random.nextDouble() * (FARTHEST - NEAREST);
+            // With a short simulation distance the world stands still not far from here. Then it has to be closer.
+            double closer = 1.0 - CLOSEST_SHARE * i / ATTEMPTS;
+            double distance = (NEAREST + size.coreRadius() + random.nextDouble() * (FARTHEST - NEAREST)) * closer;
             double x = player.getX() + Math.cos(angle) * distance;
             double z = player.getZ() + Math.sin(angle) * distance;
-            if (!level.hasChunkAt(BlockPos.containing(x, player.getY(), z))) continue;
+            if (!level.isPositionEntityTicking(BlockPos.containing(x, player.getY(), z))) continue;
             return spawnAt(level, x, z, size, wind, random);
         }
         return Optional.empty();
@@ -70,6 +74,13 @@ public final class TornadoSpawner {
         tornado.snapTo(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, foot.getX(), foot.getZ()), z);
         tornado.start(new TornadoTrack(scale, random.nextLong(), x, z, heading, 0.0, scale.lifetimeSeconds(random)));
         return level.addFreshEntity(tornado) ? Optional.of(tornado) : Optional.empty();
+    }
+
+    /** Removes tornadoes in parts of the world that all players have left. */
+    public static void removeLeftBehind(ServerLevel level) {
+        for (TornadoEntity tornado : active(level)) {
+            if (tornado.isLeftBehind()) tornado.discard();
+        }
     }
 
     public static List<? extends TornadoEntity> active(ServerLevel level) {
